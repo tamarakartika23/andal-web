@@ -1,0 +1,666 @@
+{
+ "marks": {
+  "e:FLIP-001#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-001#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-004#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-005#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-012#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-014#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-014#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-015#C01": {
+   "v": "no",
+   "cr": "Produk memiliki ukuran yang besar",
+   "aspect": "product"
+  },
+  "e:FLIP-015#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-015#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-015#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-018#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-018#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-018#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-018#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-018#C05": {
+   "v": "ok"
+  },
+  "e:FLIP-026#C01": {
+   "v": "hm"
+  },
+  "e:FLIP-026#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-026#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-026#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-028#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-028#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-028#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-028#C04": {
+   "v": "no",
+   "cr": "Kapasitas tangki dipertahankan",
+   "aspect": "product",
+   "why": "masih memberikan solusi, bukan kebutuhan"
+  },
+  "e:FLIP-029#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-030#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-030#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-032#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-032#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-036#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-054#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-054#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-054#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-054#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-054#C05": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C05": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C06": {
+   "v": "ok"
+  },
+  "e:FLIP-055#C07": {
+   "v": "ok"
+  },
+  "e:FLIP-058#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-058#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-058#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-058#C04": {
+   "v": "hm"
+  },
+  "e:FLIP-065#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-065#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-065#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-070#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-072#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-072#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-072#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-076#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-078#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-078#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-078#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-078#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-078#C05": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C03": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C04": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C05": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C06": {
+   "v": "ok"
+  },
+  "e:FLIP-082#C07": {
+   "v": "no",
+   "drop": true,
+   "why": "Tidak make sense untuk menonton air cooler"
+  },
+  "e:FLIP-085#C01": {
+   "v": "no",
+   "drop": true,
+   "why": "Pengguna hanya menyampaikan keheranannya, bukan kebutuhan"
+  },
+  "e:FLIP-085#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-089#C01": {
+   "v": "no",
+   "cr": "Produk mampu mendinginkan ruangan yang luas",
+   "aspect": "product",
+   "why": "terlalu spesifik untuk pengalaman pribadi"
+  },
+  "e:FLIP-090#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-090#C02": {
+   "v": "ok"
+  },
+  "e:FLIP-094#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-096#C01": {
+   "v": "ok"
+  },
+  "e:FLIP-098#C01": {
+   "v": "ok"
+  },
+  "p:FLIP-001#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-001#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-004#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-005#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-012#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-014#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-014#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-015#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-015#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-015#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-018#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-018#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-018#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-018#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-018#C05@E05": {
+   "v": "ok"
+  },
+  "p:FLIP-026#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-026#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-026#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-026#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-028#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-028#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-028#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-029#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-030#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-032#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-032#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-036#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-054#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-054#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-054#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-054#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-054#C05@E05": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C05@E05": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C06@E06": {
+   "v": "ok"
+  },
+  "p:FLIP-055#C07@E07": {
+   "v": "ok"
+  },
+  "p:FLIP-058#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-058#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-058#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-058#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-065#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-065#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-070#C01@E01": {
+   "v": "no",
+   "skor": -0.5,
+   "why": "Pengguna menyatakan bahwa seharusnya aliran airnya lebih lambat, tetapi tidak terlalu mempermasalahkannya (keluhan ringan)"
+  },
+  "p:FLIP-072#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-072#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-076#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-078#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-078#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-078#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-078#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-078#C05@E05": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C03@E03": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C04@E04": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C05@E05": {
+   "v": "ok"
+  },
+  "p:FLIP-082#C06@E06": {
+   "v": "ok"
+  },
+  "p:FLIP-085#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-090#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-090#C02@E02": {
+   "v": "ok"
+  },
+  "p:FLIP-094#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-096#C01@E01": {
+   "v": "ok"
+  },
+  "p:FLIP-098#C01@E01": {
+   "v": "ok"
+  },
+  "k:MP0012": {
+   "v": "no",
+   "keep": [
+    "P0012",
+    "P0015",
+    "P0041",
+    "P0044",
+    "P0051"
+   ],
+   "rep": "P0015",
+   "join": [
+    "MP0025"
+   ]
+  },
+  "k:MP0001": {
+   "v": "ok"
+  },
+  "k:MP0025": {
+   "v": "ok"
+  },
+  "k:MP0033": {
+   "v": "ok"
+  },
+  "k:MP0002": {
+   "v": "ok"
+  },
+  "k:MP0003": {
+   "v": "ok"
+  },
+  "k:MP0006": {
+   "v": "ok"
+  },
+  "k:MP0022": {
+   "v": "ok"
+  },
+  "k:MP0023": {
+   "v": "no",
+   "keep": [
+    "P0023",
+    "P0052"
+   ],
+   "rep": "P0052",
+   "join": [
+    "MP0012",
+    "MP0025"
+   ]
+  },
+  "k:MP0035": {
+   "v": "ok"
+  },
+  "k:MP0038": {
+   "v": "ok"
+  },
+  "k:MP0064": {
+   "v": "ok"
+  },
+  "k:MP0007": {
+   "v": "ok"
+  },
+  "k:MP0008": {
+   "v": "ok"
+  },
+  "k:MP0009": {
+   "v": "ok"
+  },
+  "k:MP0010": {
+   "v": "ok"
+  },
+  "k:MP0011": {
+   "v": "ok"
+  },
+  "k:MP0013": {
+   "v": "no",
+   "keep": [
+    "P0013"
+   ],
+   "rep": "P0013",
+   "join": [
+    "MP0033"
+   ]
+  },
+  "k:MP0014": {
+   "v": "hm"
+  },
+  "k:MP0017": {
+   "v": "ok"
+  },
+  "k:MP0018": {
+   "v": "ok"
+  },
+  "k:MP0019": {
+   "v": "ok"
+  },
+  "k:MP0020": {
+   "v": "ok"
+  },
+  "k:MP0021": {
+   "v": "no",
+   "keep": [
+    "P0021"
+   ],
+   "rep": "P0021",
+   "join": [
+    "MP0026"
+   ]
+  },
+  "k:MP0024": {
+   "v": "ok"
+  },
+  "k:MP0026": {
+   "v": "ok"
+  },
+  "k:MP0027": {
+   "v": "ok"
+  },
+  "k:MP0029": {
+   "v": "ok"
+  },
+  "k:MP0031": {
+   "v": "ok"
+  },
+  "k:MP0032": {
+   "v": "ok"
+  },
+  "k:MP0030": {
+   "v": "hm"
+  },
+  "k:MP0036": {
+   "v": "ok"
+  },
+  "k:MP0037": {
+   "v": "ok"
+  },
+  "k:MP0039": {
+   "v": "ok"
+  },
+  "k:MP0042": {
+   "v": "no",
+   "keep": [
+    "P0042"
+   ],
+   "rep": "P0042",
+   "join": [
+    "MP0012"
+   ]
+  },
+  "k:MP0045": {
+   "v": "ok"
+  },
+  "k:MP0046": {
+   "v": "ok"
+  },
+  "k:MP0047": {
+   "v": "ok"
+  },
+  "k:MP0048": {
+   "v": "ok"
+  },
+  "k:MP0050": {
+   "v": "ok"
+  },
+  "k:MP0055": {
+   "v": "ok"
+  },
+  "k:MP0056": {
+   "v": "ok"
+  },
+  "k:MP0057": {
+   "v": "ok"
+  },
+  "k:MP0059": {
+   "v": "ok"
+  },
+  "k:MP0061": {
+   "v": "ok"
+  },
+  "k:MP0062": {
+   "v": "ok"
+  },
+  "k:MP0065": {
+   "v": "ok"
+  }
+ },
+ "added": {
+  "FLIP-072": [
+   {
+    "quote": "use any cooler ventilation os a must without ventilation no cooler will work especially in rainy season",
+    "cr": "Produk memiliki ventilasi",
+    "aspect": "product"
+   }
+  ],
+  "FLIP-015": [
+   {
+    "quote": "cooler is big and wide",
+    "cr": "Produk memiliki ukuran yang lebar",
+    "aspect": "product"
+   }
+  ]
+ },
+ "finished": [
+  "FLIP-001",
+  "FLIP-004",
+  "FLIP-005",
+  "FLIP-012",
+  "FLIP-014",
+  "FLIP-015",
+  "FLIP-018",
+  "FLIP-026",
+  "FLIP-028",
+  "FLIP-029",
+  "FLIP-030",
+  "FLIP-032",
+  "FLIP-036",
+  "FLIP-054",
+  "FLIP-055",
+  "FLIP-058",
+  "FLIP-065",
+  "FLIP-070",
+  "FLIP-072",
+  "FLIP-076",
+  "FLIP-078",
+  "FLIP-082",
+  "FLIP-085",
+  "FLIP-087",
+  "FLIP-089",
+  "FLIP-090",
+  "FLIP-094",
+  "FLIP-095",
+  "FLIP-096",
+  "FLIP-098"
+ ],
+ "updated": "2026-12-30T16:16:31.862465+07:00"
+}
