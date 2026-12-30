@@ -17,7 +17,7 @@ const KEYS = {
   konsolidasi: (d) => d.masters.map((m) => "k:" + m.id),
 };
 const INTRO = {
-  ekstraksi: "Baca ulasannya, lalu periksa setiap CR. Kalau ada kebutuhan yang tidak muncul di kanan, tambahkan.",
+  ekstraksi: "Baca ulasannya, lalu periksa setiap CR. Kalau ada kebutuhan yang tidak muncul di kanan, tambahkan. Setelah seluruh ulasan dibaca dan semua CR-nya ditandai, centang “Ulasan ini selesai diperiksa”.",
   polaritas: "Nilai seberapa terpenuhi CR itu menurut ulasan, bukan nada seluruh ulasan. CR yang Anda koreksi tidak muncul di sini, karena polaritasnya dinilai ulang di versi terkoreksi.",
   konsolidasi: "Periksa apakah semua anggota menyatakan kebutuhan yang sama, dan apakah ada Master CR lain yang seharusnya digabung.",
 };
@@ -35,7 +35,7 @@ export default function Review({ page, run }) {
 
   if (!loaded) return loadError ? <Alert>{loadError}</Alert> : <p className="muted">Memuat...</p>;
   const data = { ...loaded, ...saved };
-  const { marks, added } = data;
+  const { marks, added, finished } = data;
   const keys = KEYS[page](data);
   const count = (v) => keys.filter((k) => marks[k]?.v === v).length;
   const [ok, no, hm] = ["ok", "no", "hm"].map(count);
@@ -45,8 +45,8 @@ export default function Review({ page, run }) {
   /** Simpan ke server. Mengembalikan pesan galat, atau "" bila berhasil. */
   const send = async (path, body) => {
     try {
-      const { marks, added } = await post(`/runs/${run.id}/review/${path}`, body);
-      setSaved({ marks, added });
+      const { marks, added, finished } = await post(`/runs/${run.id}/review/${path}`, body);
+      setSaved({ marks, added, finished });
       setError("");
       return "";
     } catch (e) {
@@ -110,6 +110,12 @@ export default function Review({ page, run }) {
               </article>
             ))}
             {!polarity && <button className="add" onClick={() => setDialog({ kind: "add", review: r })}>+ Tambah CR yang terlewat</button>}
+            {!polarity && !run.parent && (
+              <label className="check finish">
+                <input type="checkbox" checked={finished.includes(r.id)} onChange={async (e) => setError(await send("finished", { review_id: r.id, value: e.target.checked }))} disabled={r.cr.some((c) => !marks["e:" + c.id])} />
+                Ulasan ini selesai diperiksa
+              </label>
+            )}
           </div>
         </section>
       );
@@ -133,9 +139,10 @@ export default function Review({ page, run }) {
         <p className="muted small">
           {number(ok)} setuju · {number(no)} tidak setuju · {number(hm)} tinjau ulang
           {page === "ekstraksi" && extra > 0 && ` · ${number(extra)} CR ditambahkan`}
+          {page === "ekstraksi" && !run.parent && ` · ${number(finished.length)} dari ${number(data.reviews.length)} ulasan selesai`}
           {!run.parent && ok + no > 0 && ` · tingkat persetujuan ${number((100 * ok) / (ok + no), 0)}% dari yang sudah diputuskan`}
         </p>
-        {!run.parent && ok + no > 0 && <p className="muted small">Ini persetujuan satu peneliti yang melihat jawaban AI, bukan akurasi. CR yang terlewat tidak ikut dihitung.</p>}
+        {!run.parent && ok + no > 0 && <p className="muted small">Ini persetujuan satu peneliti yang melihat jawaban AI, bukan akurasi. CR yang terlewat tidak ikut dihitung. <a href={`#/run/${run.id}/evaluasi`}>Lihat halaman Evaluasi</a></p>}
         <Corrected run={run} marks={marks} added={added} />
       </section>
       <Alert>{error}</Alert>

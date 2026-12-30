@@ -1,7 +1,7 @@
 // Semua komunikasi dengan server Python. API key tidak pernah sampai ke sini.
 // Pada halaman demo statis tidak ada server; isinya berkas di folder data/ yang dibuat backend/demo.py.
 export const DEMO = window.ANDAL_DEMO ?? null;
-const EXTENSION = { excel: ".xlsx", csv: ".csv", all: ".zip" };
+const EXTENSION = { excel: ".xlsx", csv: ".csv", all: ".zip", "evaluation-excel": ".xlsx" };
 
 /** Alamat unduhan. Contoh: /runs/<id>/excel */
 export function fileUrl(path) {

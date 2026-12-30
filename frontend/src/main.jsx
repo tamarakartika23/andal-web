@@ -5,6 +5,7 @@ import { STATUS } from "./format.js";
 import { Alert } from "./ui.jsx";
 import Home from "./Home.jsx";
 import NewRun from "./NewRun.jsx";
+import Evaluation from "./Evaluation.jsx";
 import Overview from "./Overview.jsx";
 import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
@@ -21,6 +22,7 @@ const PAGES = [
   ["konsolidasi", "▤", "Konsolidasi", Stage],
   ["prioritas", "◈", "Prioritas", Priorities],
   ["kandidat", "▥", "Kandidat HoQ", Candidates],
+  ["evaluasi", "✓", "Evaluasi", Evaluation],
   ["log", "◷", "Execution log", Stage],
 ];
 

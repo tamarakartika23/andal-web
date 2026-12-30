@@ -4,7 +4,9 @@ import json
 import unittest
 import zipfile
 
-from backend import config as cfg, llm, review, runs, stages
+from openpyxl import load_workbook
+
+from backend import config as cfg, evaluation, llm, review, runs, stages
 from tests.test_andal import WebTest as Base
 from tests.test_andal import DATA, table
 
@@ -140,6 +142,43 @@ class ReviewTest(Base):
         last = self.correct(new)
         self.assertEqual(last["pairs"], 0)
         self.assertEqual(self.groups(last["id"]), got - {frozenset(["Bagian belakang outsole sepatu rapi"])})
+
+    def test_evaluation(self):
+        url = f"/api/runs/{self.run_id}/"
+        finish = lambda value, status=200: self.assertEqual(self.web.post(url + "review/finished", json={"review_id": LEM, "value": value}).status_code, status)
+        self.assertFalse(self.web.get(url + "evaluation").json()["any"])
+        finish(True, 400)      # CR di ulasan itu belum ditandai
+        self.mark(f"e:{LEM}#C01", v="no", cr="Jahitan produk rapi", aspect="non_product")
+        finish(True)
+        self.add([{"quote": "Lem", "cr": "=Lem rapi", "aspect": "product"}])
+        self.mark("e:75516547433#C03", v="no", drop=True)
+        for n in (1, 2):
+            self.mark(f"e:75516547433#C0{n}", v="ok")
+        self.mark("p:75516547433#C01@E01", v="no", skor=-0.5)
+        self.mark("p:75516547433#C02@E02", v="no", skor=0.5)
+        self.mark("p:" + PRES + "@E04", v="no", skor=None)
+        self.mark("k:MP0014", v="no", keep=["P0014", "P0015"], rep="P0015", join=["MP0038"])
+        self.mark("k:MP0038", v="no", keep=[x["id"] for m in self.view()["masters"] if m["id"] == "MP0038" for x in m["members"]], join=["MP0014"])
+        d = self.web.get(url + "evaluation").json()
+        self.assertEqual({k: x["n"] for k, x in {e["key"]: e for e in d["errors"]}.items()},
+                         {"rumusan": 1, "aspek": 1, "dibuang": 1, "terlewat": 1, "arah": 1, "intensitas": 1, "status": 1, "salah_gabung": 1, "terpisah": 1, "wakil": 1})
+        self.assertEqual([d["stages"]["ekstraksi"]["agreement"][k] for k in ("k", "n")], [2, 4])
+        self.assertEqual([d["coverage"][k] for k in ("k", "n", "reviews")], [1, 2, 1])      # satu ditemukan, satu terlewat
+        self.assertEqual((d["matrix"][0], sum(map(sum, d["matrix"]))), ([0, 1, 0, 1, 0, 1], 3))
+        book = load_workbook(io.BytesIO(self.web.get(url + "evaluation-excel").content))
+        self.assertEqual(book.sheetnames, ["Ringkasan", "Ekstraksi", "Polaritas", "Konsolidasi", "CR terlewat"])
+        self.assertEqual((book["CR terlewat"]["D2"].value, book["CR terlewat"]["D2"].data_type), ("=Lem rapi", "s"))
+        for name in evaluation.FIGURES:
+            self.assertTrue(self.web.get(url + f"figure/{name}.png").content.startswith(b"\x89PNG"))
+        self.assertIn("Evaluasi_Peneliti.xlsx", zipfile.ZipFile(io.BytesIO(self.web.get(url + "all").content)).namelist())
+        demo = zipfile.ZipFile(io.BytesIO(self.web.get(url + "demo").content))
+        self.assertEqual(json.loads(demo.read(f"data/runs/{self.run_id}/evaluation.json")), d)
+        self.assertIn(f"data/runs/{self.run_id}/figure/eval_polaritas.svg", demo.namelist())
+        self.assertEqual(self.mark(f"e:{LEM}#C01")["finished"], [])
+
+    def test_wilson_range(self):
+        low, high = evaluation.wilson(20, 200)
+        self.assertEqual((round(low, 3), round(high, 3), evaluation.wilson(0, 0)), (0.066, 0.149, None))
 
     def test_tied_groups_stay_as_in_the_original_run(self):
         """A ≡ B dan B ≡ C, tetapi A dan C tidak: B tetap bersama A walaupun ID kandidat diacak ulang."""

@@ -4,7 +4,7 @@ import json
 import zipfile
 
 from . import config as cfg
-from . import figures, runs
+from . import evaluation, figures, runs
 
 READ_ME = """# Halaman demo ANDAL
 
@@ -40,7 +40,11 @@ def build(run_id):
         z.writestr(f"{base}/excel.xlsx", runs.excel_bytes(run_id))
         z.writestr(f"{base}/csv.zip", runs.csv_zip(run_id))
         z.writestr(f"{base}/all.zip", runs.everything(run_id))
-        for name in ("opportunity", "ipa_kano"):
+        checked = evaluation.summary(run_id)
+        z.writestr(f"{base}/evaluation.json", dump(checked))
+        if checked["any"]:
+            z.writestr(f"{base}/evaluation-excel.xlsx", evaluation.excel(run_id))
+        for name in ("opportunity", "ipa_kano", *(evaluation.FIGURES if checked["any"] else ())):
             for kind in ("png", "svg"):
                 z.writestr(f"{base}/figure/{name}.{kind}", runs.figure(run_id, name, kind))
     return buffer.getvalue()

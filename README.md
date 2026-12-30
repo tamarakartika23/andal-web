@@ -72,6 +72,8 @@ Pada run yang selesai, halaman **Ekstraksi CR**, **Polaritas**, dan **Konsolidas
 
 **Buat versi terkoreksi** membuat run baru; hasil asli AI tidak diubah. Jawaban run asal dipakai lagi, dan AI hanya ditanya tentang CR yang dikoreksi atau ditambahkan. Jadi, beda hasil kedua versi hanya berasal dari koreksi dan jawaban AI atas CR itu. Yang belum ditandai memakai jawaban AI.
 
+Halaman **Evaluasi** merangkum ketiga tahap: tingkat persetujuan dengan rentang 95% (Wilson), kebutuhan yang ditemukan AI, skor polaritas AI terhadap skor peneliti, dan jenis koreksi. Tersedia Excel dan tiga gambar (PNG 300 dpi dan SVG); semuanya ikut **Unduh semua** dan halaman demo. Kebutuhan yang ditemukan hanya dihitung dari ulasan yang dicentang **Ulasan ini selesai diperiksa**.
+
 Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawaban AI, dan CR yang terlewat tidak ikut dihitung. Pemeriksaan disimpan di `riwayat/<id run>_pemeriksaan.json`, jadi ikut di-commit.
 
 ## Dibuka dari perangkat lain
@@ -97,6 +99,7 @@ Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawa
 | `backend/cleaning.py` | Pembersihan data |
 | `backend/demo.py` | Halaman demo statis |
 | `backend/figures.py` | Gambar PNG dan SVG |
+| `backend/evaluation.py` | Ringkasan pemeriksaan, Excel, dan gambarnya |
 | `backend/review.py` | Pemeriksaan peneliti dan versi terkoreksi |
 | `backend/stages.py` | Aturan deterministik ANDAL |
 | `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |

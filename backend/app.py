@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import config as cfg
-from . import demo, figures, llm, review, runs
+from . import demo, evaluation, figures, llm, review, runs
 
 
 @asynccontextmanager
@@ -149,6 +149,26 @@ def add_to_review(run_id: str, body: Added):
     return review.set_added(run_id, body.review_id, body.items)
 
 
+class Finished(BaseModel):
+    review_id: str
+    value: bool
+
+
+@app.post("/api/runs/{run_id}/review/finished")
+def finish_review(run_id: str, body: Finished):
+    return review.set_finished(run_id, body.review_id, body.value)
+
+
+@app.get("/api/runs/{run_id}/evaluation")
+def get_evaluation(run_id: str):
+    return evaluation.summary(run_id)
+
+
+@app.get("/api/runs/{run_id}/evaluation-excel")
+def evaluation_excel(run_id: str):
+    return download(evaluation.excel(run_id), f"Evaluasi_Peneliti_{run_id}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
 @app.post("/api/runs/{run_id}/corrected")
 def create_corrected(run_id: str):
     return review.create_corrected(run_id)
@@ -207,7 +227,7 @@ def demo_site(run_id: str):
 @app.get("/api/runs/{run_id}/figure/{name}.{kind}")
 def figure(run_id: str, name: str, kind: str):
     data = runs.figure(run_id, name, kind)
-    return download(data, f"{figures.NAMES[name]}_{run_id}.{kind}", "image/png" if kind == "png" else "image/svg+xml")
+    return download(data, f"{(figures.NAMES | evaluation.FIGURES)[name]}_{run_id}.{kind}", "image/png" if kind == "png" else "image/svg+xml")
 
 
 @app.get("/api/runs/{run_id}/all")

@@ -1,6 +1,7 @@
 """Pemeriksaan hasil AI oleh peneliti, dan versi terkoreksi sebuah run. Hasil asli AI tidak pernah diubah.
 
-pemeriksaan.json = {"updated", "marks": {kunci: tanda}, "added": {review_id: [CR tambahan]}}. Kunci tanda:
+pemeriksaan.json = {"updated", "marks": {kunci: tanda}, "added": {review_id: [CR tambahan]}, "finished": [review_id]}.
+finished = ulasan yang sudah dibaca seluruhnya, dasar menghitung CR yang terlewat. Kunci tanda:
   e:<id_cr>              ekstraksi    {"v", "drop"} atau {"v", "cr", "aspect"}
   p:<id_cr>@<evidence>   polaritas    {"v", "skor"}; skor null = tidak dinilai
   k:<id_master>          konsolidasi  {"v", "keep", "rep", "join"}
@@ -16,7 +17,7 @@ from . import runs, stages
 
 ASPECTS = ["product", "non_product", "uncertain"]
 SCORES = [-1.0, -0.5, 0.0, 0.5, 1.0, None]
-EMPTY = {"updated": "", "marks": {}, "added": {}}
+EMPTY = {"updated": "", "marks": {}, "added": {}, "finished": []}
 
 
 def _load(path, name):
@@ -155,8 +156,20 @@ def set_mark(run_id, key, mark):
                 cid = key[2:]
                 gone = {k for k in marks if k.startswith(f"p:{cid}@")} | {"k:" + m["id"] for m in data["masters"] if any(cid in x["sources"] for x in m["members"])}
                 marks = {k: v for k, v in marks.items() if k not in gone}
-        saved = store(run_id, {"marks": marks, "added": data["added"]})
-        return saved
+        finished = data["finished"]
+        if mark is None and key.startswith("e:"):      # ulasannya tidak lagi lengkap ditandai
+            finished = [i for i in finished if i != key[2:].split("#")[0]]
+        return store(run_id, {"marks": marks, "added": data["added"], "finished": finished})
+
+
+def set_finished(run_id, review_id, value):
+    with runs._lock:
+        data = view(run_id)
+        r = next((r for r in data["reviews"] if r["id"] == review_id), None) or _wrong("Ulasan tidak ditemukan.")
+        if value and any("e:" + c["id"] not in data["marks"] for c in r["cr"]):
+            _wrong("Tandai dulu semua CR di ulasan ini.")
+        finished = sorted({*data["finished"], review_id} if value else {*data["finished"]} - {review_id})
+        return store(run_id, {"marks": data["marks"], "added": data["added"], "finished": finished})
 
 
 def set_added(run_id, review_id, items):
@@ -177,7 +190,7 @@ def set_added(run_id, review_id, items):
                 _wrong("Kutipan harus sama persis dengan teks ulasan.")
             clean.append({"quote": quote, "cr": cr, "aspect": x["aspect"]})
         added = {k: v for k, v in data["added"].items() if k != review_id} | ({review_id: clean} if clean else {})
-        return store(run_id, {"marks": data["marks"], "added": added})
+        return store(run_id, {"marks": data["marks"], "added": added, "finished": data["finished"]})
 
 
 # ---------- versi terkoreksi ----------

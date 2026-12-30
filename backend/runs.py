@@ -397,7 +397,7 @@ class Worker:
         shutil.rmtree(self.path / "run_results", ignore_errors=True)
         script("prioritize.py", self.path / "master_cr.json", "--out-dir", self.path / "run_results", "--reviews", self.path / "reviews.json")
         if self.origin:
-            review.store(self.id, {"marks": review.carried_marks(self.origin, extraction, masters, candidates), "added": {}})
+            review.store(self.id, {"marks": review.carried_marks(self.origin, extraction, masters, candidates), "added": {}, "finished": []})
         done = {"status": "done", "done": 1, "message": ""}
         update(self.id, history=save_history(self.id, get(self.id) | done), **done)
 
@@ -577,6 +577,8 @@ def csv_archive(run_id, out):
 
 
 def figure(run_id, name, kind):
+    if name in evaluation.FIGURES:
+        return evaluation.figure(run_id, name, kind)
     if name not in figures.NAMES or kind not in ("png", "svg"):
         raise UserError("Gambar tidak dikenal.")
     path, data = _finished(run_id), results(run_id)
@@ -599,6 +601,7 @@ ANDAL_Hasil_Lengkap.xlsx   ringkasan enam lembar; mulai dari lembar Panduan
 CSV_ANDAL/                 catatan lengkap tiap tahap; mulai dari INDEX.csv
 gambar/                    peta gabungan, opportunity, IPA-Kano, dan jumlah CR per tahap (PNG 300 dpi dan SVG)
 run/                       file JSON asli dan run_results untuk penelusuran; susunannya sesuai skill ANDAL
+Evaluasi_Peneliti.xlsx     penilaian peneliti atas hasil AI, bila sudah ada
 execution_log.csv          setiap panggilan API, token, dan biaya
 
 Hasil ini eksploratif dan belum divalidasi manusia.
@@ -640,7 +643,10 @@ def everything(run_id):
             if f.is_file():
                 z.write(f, f.relative_to(out).as_posix())
         z.writestr("execution_log.csv", stage_csv(run_id, "log"))
-        for name, file in figures.NAMES.items():
+        checked = evaluation.summary(run_id)["any"]
+        if checked:
+            z.writestr("Evaluasi_Peneliti.xlsx", evaluation.excel(run_id))
+        for name, file in (figures.NAMES | (evaluation.FIGURES if checked else {})).items():
             for kind in ("png", "svg"):
                 z.writestr(f"gambar/{file}.{kind}", figure(run_id, name, kind))
     return buffer.getvalue()
@@ -736,4 +742,4 @@ def import_zip(data):
     return get(run_id)
 
 
-from . import review  # noqa: E402  (review memakai modul ini)
+from . import evaluation, review  # noqa: E402  (keduanya memakai modul ini)
