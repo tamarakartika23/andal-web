@@ -73,7 +73,7 @@ export default function Stage({ page, run }) {
       {results?.conflicts.length > 0 && (
         <section className="card">
           <h2>Perlu diperiksa: {results.conflicts.length} pasangan mirip yang tidak digabung</h2>
-          <p className="muted">Model menilai pasangan ini bermakna sama, tetapi anggota kelompok lainnya tidak semuanya sama.</p>
+          <p className="muted">Model menilai pasangan ini bermakna sama, tetapi tidak semua anggota kelompoknya dinilai sama{run.pairing === "embedding" && " atau sempat dibandingkan (tersaring embedding)"}.</p>
           <ul>{results.conflicts.map((c) => <li key={c.pair_id}>“{c.cr_a}” dan “{c.cr_b}”</li>)}</ul>
         </section>
       )}

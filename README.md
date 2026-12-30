@@ -25,8 +25,9 @@ Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser ti
 |---|---|---|
 | Ekstraksi | Qwen3.5 397B non-thinking | Satu panggilan per ulasan; kutipan harus ada persis di ulasan |
 | Polaritas | DeepSeek V4.1 Flash | Satu panggilan per ulasan yang memiliki CR produk |
+| Embedding | text-embedding-3-large | Menyaring pasangan: top-k 10 dan kemiripan minimal 0,50; dapat dimatikan |
 | Persetujuan | – | Berhenti, menampilkan jumlah pasangan, biaya, dan waktu |
-| Relasi semua pasangan | DeepSeek V4.1 Flash | 20 pasangan per panggilan; tanpa batas jumlah CR |
+| Relasi antar-CR | DeepSeek V4.1 Flash | 20 pasangan per panggilan; tanpa batas jumlah CR |
 | Rumusan wakil | DeepSeek V4.1 Flash | Hanya untuk kelompok beranggota lebih dari satu |
 | Prioritas | – | Skrip Python yang sama dengan skill ANDAL |
 
@@ -48,7 +49,14 @@ Pilih kolom teks asli (`review_text`), bukan `review_text_clean`: di sana isian 
 
 GPT-5.5 dan Luna belum tersedia, karena pada riset dipanggil langsung lewat OpenAI dengan API key lain.
 
-Jumlah pasangan tumbuh kuadratik, n(n−1)/2. Dengan rata-rata biaya riset, 44 CR = 946 pasangan (sekitar $0,29), 200 CR = 19.900 pasangan (sekitar $6 dan 4 jam).
+**Pasangan yang dibandingkan** dipilih di halaman Run ANDAL, dan terkunci setelah tahap relasi dimulai:
+
+- **Yang mirip saja (embedding)**, bawaan. Pasangan dikirim ke model relasi bila salah satu CR termasuk 10 tetangga terdekat CR lainnya dan kemiripannya minimal 0,50. Ini baseline riset, bukan parameter final. Pada 44 CR riset: 221 dari 946 pasangan, 11 dari 12 pasangan equivalent tertangkap (acuannya label DeepSeek, bukan manusia), dan prioritas akhirnya sama. Pasangan lain dicatat `tidak dibandingkan` di `pair_similarity.json` dan `21_pair_similarity.csv`, bukan `unrelated`.
+- **Semua pasangan**, seperti run riset resmi.
+
+Embedding memakai API key OpenRouter yang sama. Master CR hanya terbentuk bila semua anggotanya saling equivalent, jadi pasangan yang tersaring tidak pernah digabung. Pada data besar, kebutuhan dengan lebih dari sekitar 10 variasi rumusan dapat terpecah karena top-k tetap 10.
+
+Tanpa penyaring, jumlah pasangan tumbuh kuadratik, n(n−1)/2. Dengan rata-rata biaya riset, 44 CR = 946 pasangan (sekitar $0,29), 200 CR = 19.900 pasangan (sekitar $6 dan 4 jam). Dengan embedding, jumlahnya paling banyak 10 kali jumlah CR.
 
 Jawaban yang lolos disimpan per panggilan. Run yang gagal atau dihentikan dilanjutkan tanpa mengulang dan membayar panggilan itu lagi.
 
@@ -65,7 +73,8 @@ Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi s
 
 - Prompt polaritas hanya memuat CR produk; pada riset, semua CR ulasan itu ikut dikirim.
 - Pembagian pasangan ke dalam batch berbeda, karena tidak ada batch uji awal.
-- Embedding tidak dijalankan, karena semua pasangan dibandingkan.
+- Run riset resmi membandingkan semua pasangan. Web menyaringnya dengan embedding, kecuali **Semua pasangan** dipilih.
+- Embedding dipanggil lewat OpenRouter (penyedia OpenAI), sedangkan riset memanggil OpenAI langsung.
 - Pembersih membuang lebih banyak label template daripada run riset.
 
 ## Isi folder
@@ -85,7 +94,7 @@ Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi s
 | `backend/andal/` | Skrip prioritas dan ekspor dari skill |
 | `frontend/src/` | Tampilan React (satu file per halaman); hasil build ada di `frontend/dist/` |
 | `data/` | Hasil run di komputer ini; tidak masuk Git |
-| `tests/data/` | 30 ulasan pengembangan dan hasil risetnya, tanpa ID akun pembeli |
+| `tests/data/` | 30 ulasan pengembangan, vektor embedding, dan hasil risetnya, tanpa ID akun pembeli |
 
 ## Mengubah kode
 
@@ -99,7 +108,7 @@ Untuk mengubah tampilan, pasang Node.js, lalu di `frontend/` jalankan `npm insta
 
 - Hanya dapat dibuka dari komputer yang menjalankannya. Untuk dipakai bersama perlu login dan pengaturan jaringan.
 - Satu run pada satu waktu.
-- Teks ulasan dikirim ke OpenRouter dan DeepInfra. Kolom lain, misalnya nama pembeli, tidak disimpan dan tidak dikirim.
+- Teks ulasan dikirim ke OpenRouter dan DeepInfra, dan rumusan CR ke OpenAI bila embedding dipakai. Kolom lain, misalnya nama pembeli, tidak disimpan dan tidak dikirim.
 
 ## Rencana
 

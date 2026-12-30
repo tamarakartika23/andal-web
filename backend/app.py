@@ -46,10 +46,14 @@ class ModelChoice(BaseModel):
     relasi: str
 
 
+class PairingChoice(BaseModel):
+    pairing: str
+
+
 @app.get("/api/status")
 def status():
     key, source = cfg.key_info()
-    return {"key_set": bool(key), "key_source": source, "defaults": cfg.DEFAULTS,
+    return {"key_set": bool(key), "key_source": source, "defaults": cfg.DEFAULTS, "embedding": {k: cfg.EMBEDDING[k] for k in ("name", "top_k", "threshold")},
             "models": {k: {f: m[f] for f in ("name", "model", "tag", "notes", "cost")} for k, m in cfg.CATALOG.items()}}
 
 
@@ -112,6 +116,11 @@ def get(run_id: str):
 @app.post("/api/runs/{run_id}/models")
 def choose_models(run_id: str, choice: ModelChoice):
     return runs.choose_models(run_id, choice.model_dump())
+
+
+@app.post("/api/runs/{run_id}/pairing")
+def choose_pairing(run_id: str, choice: PairingChoice):
+    return runs.choose_pairing(run_id, choice.pairing)
 
 
 @app.get("/api/runs/{run_id}/stage/{stage}")

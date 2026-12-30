@@ -51,6 +51,13 @@ DEFAULTS = {"ekstraksi": "qwen", "polaritas": "deepseek", "relasi": "deepseek"}
 
 SEED = 20261221          # mengacak ID kandidat dan urutan pasangan, sama dengan riset
 PAIRS_PER_CALL = 20
+
+# Penyaring pasangan. Model, top-k, dan ambang = baseline riset (Konsolidasi dan Hierarki, notebook 04): recall equivalent 11 dari 12 terhadap label semua pasangan.
+EMBEDDING = {"name": "OpenAI text-embedding-3-large", "model": "openai/text-embedding-3-large", "tag": "openai", "dimensions": 3072,
+             "usd_per_token": 0.13 / 1e6, "timeout": 120, "top_k": 10, "threshold": 0.50}
+EMBED_PER_CALL = 256
+PAIRINGS = ["embedding", "semua"]
+DEFAULT_PAIRING = "embedding"      # run dari versi sebelum ada pilihan ini memakai "semua"
 GROUPS_PER_CALL = 10
 MAX_ATTEMPTS = 3
 PARALLEL = 4

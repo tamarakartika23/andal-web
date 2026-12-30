@@ -1,0 +1,61 @@
+﻿review_id,id_cr_lokal,id_evidence,rumusan_cr,kutipan,dinilai,skor,alasan
+82405322974,C01,E01,Ukuran sepatu sesuai dengan panjang kaki yang tercantum sehingga dapat digunakan dengan kaos kaki,"Beli yang uk 38 sprti bisanya dgn panjang kaki 24.5 ku kira cukup ternyata sesak , jd gk bisa dipakein kaos kaki",ya,-1,"Ulasan menyatakan ukuran 38 terasa sesak dan tidak bisa dipakai dengan kaos kaki, sehingga tidak memenuhi CR."
+90750080718,C01,E01,Ukuran produk sesuai dengan label yang tertera,Terlalu pas ukuran 42 nya,ya,-0.5,"Ulasan menyebut ukuran 42 terlalu pas, mengindikasikan keluhan ringan terkait kesesuaian ukuran."
+26939349292,C01,E01,Ketersediaan ukuran sepatu sesuai dengan pilihan pelanggan,Sayang size 44 habis terpaksa ambil size 43,ya,-1,"Ulasan menyatakan ukuran 44 habis sehingga pelanggan terpaksa mengambil ukuran 43, jadi ketersediaan ukuran yang diinginkan tidak terpenuhi."
+26939349292,C02,E02,Sepatu tidak terlalu sempit saat digunakan,press banget,ya,-1,Ulasan menyatakan sepatu ukuran 43 terasa press banget atau sangat sempit saat digunakan.
+30851563212,C01,E01,Tersedia varian sepatu wanita dengan ukuran 41-44,buat aero street tolong dongg adain sepatu cewe ukuran 41-44 please bngtt ini mahhh,ya,-1,Ulasan mengeluhkan belum adanya sepatu wanita ukuran 41-44 sehingga harus terus membeli sepatu pria.
+83642903926,C01,E01,Ukuran sepatu sesuai dengan standar nomor yang tertera,38 nya kecil padahal gua biasanya pakai no37 inimah 38 masih kekecilan,ya,-1,"Ulasan menyatakan ukuran nomor 38 masih kekecilan dibandingkan standar ukuran yang biasa dipakai, sehingga menunjukkan ketidaksesuaian ukuran."
+90470189248,C01,E01,Kemasan pengiriman tidak penyok,Dus penyok parah,ya,-1,Ulasan menyatakan dus penyok parah.
+90470189248,C02,E02,Ukuran kemasan sesuai dengan ukuran produk sehingga tidak terlalu pas,ngepres bgt ukurannya ku kira ukr 40 ada longgar nya dikit ternyata ngepres bgt,tidak,0,"Ulasan membahas ukuran sepatu yang terlalu pas, bukan ukuran kemasan."
+75516547433,C01,E01,Bagian depan outsole sepatu rapi,outsole depannya gak rapi,ya,-1,Ulasan menyatakan outsole depan tidak rapi.
+75516547433,C02,E02,Bagian belakang outsole sepatu rapi,bagian outsole belakang juga gak rapi,ya,-1,Ulasan menyatakan outsole belakang juga tidak rapi.
+75516547433,C03,E03,Karet pada outsole tidak berantakan,karetnya berantakan,ya,-1,Ulasan menyatakan karet outsole berantakan.
+75516547433,C04,E04,Permukaan outsole tidak memiliki bekas pres atau cetakan yang timbul,timbul bekas pres2an cetakan,ya,-1,Ulasan menyatakan timbul bekas pres cetakan pada outsole.
+75516547433,C05,E05,Tim packing memeriksa pesanan sesuai catatan pembeli,padahal udah gue kasih noted dipesanannya biar tim packing cek lagi,ya,-1,Ulasan menyiratkan tim packing tidak memeriksa sesuai catatan karena produk tetap cacat.
+75516547433,C06,E06,Produk yang dikirim telah lolos quality control,barang yang dikirim seperti tidak lolos Quality control,ya,-1,Ulasan menyatakan barang yang dikirim seperti tidak lolos quality control.
+21293201629,C01,E01,Insole tidak mudah terkelupas dalam waktu singkat,Belum 2 minggu insole sudah terkelupas.,ya,-1,"Ulasan menyatakan insole sudah terkelupas dalam waktu kurang dari 2 minggu, sehingga CR tidak terpenuhi."
+21293201629,C02,E02,Perekat insole memiliki daya rekat yang kuat,Mohon lem nya diperhatikan lagi,ya,-1,"Ulasan meminta lem diperhatikan setelah insole terkelupas, menunjukkan daya rekat perekat dinilai buruk."
+75360380168,C01,E01,Sepatu nyaman digunakan,baru pertama kali menemukan sepatu senyaman ini,ya,1,Ulasan menyebut baru pertama kali menemukan sepatu senyaman ini sebagai pujian kuat terhadap kenyamanan.
+75360380168,C01,E02,Sepatu nyaman digunakan,sangat nyaman sekali,ya,1,Ulasan menyatakan 'sangat nyaman sekali' sebagai pujian kuat terhadap kenyamanan.
+75360380168,C02,E03,Sepatu tidak menyebabkan lecet pada kaki saat digunakan dalam waktu lama,dipake 8 jam kerjapun ga lecet,ya,1,"Ulasan menyatakan setelah dipakai 8 jam kerja tidak lecet, pujian kuat untuk CR tidak menyebabkan lecet."
+75360380168,C03,E04,Sepatu tidak menyebabkan kaki pegel saat digunakan dalam waktu lama,ga pegel,ya,1,"Ulasan menyatakan setelah dipakai 8 jam kerja tidak pegel, pujian kuat untuk CR tidak menyebabkan kaki pegel."
+36047433635,C01,E01,Produk memiliki kualitas yang bagus,bagus pls,ya,0.5,"Ulasan menyebut produk bagus, sehingga menilai kualitas secara positif."
+36047433635,C01,E02,Produk memiliki kualitas yang bagus,ga nyangka bakalan sebagus ini,ya,1,"Ulasan menyatakan tidak menyangka produk sebagus ini, pujian kuat terhadap kualitas."
+36047433635,C02,E03,Harga produk terjangkau sesuai budget,buat budget 100 ribuan,ya,0.5,"Ulasan merekomendasikan produk untuk budget 100 ribuan, menunjukkan harga terjangkau sesuai budget."
+107335353134,C01,E01,Ukuran sepatu sesuai dengan pilihan yang diambil,"untuk ukuran saya ngambil di 41 sangat mempas sekali,ga ada longgar2 nya sangat sesak",ya,1,"Ulasan menyatakan ukuran 41 sangat pas sekali dan tidak longgar, sehingga menilai pemenuhan CR secara positif."
+107335353134,C02,E02,Permukaan sepatu bebas dari bercak atau noda,di ujung sepatunya ada bercak2 hitam,ya,-0.5,"Ulasan menyebut ada bercak hitam di ujung sepatu meski hanya sedikit, sehingga permukaan tidak sepenuhnya bebas noda."
+73957875311,C01,E01,Produk memiliki ukuran yang pas bagi pengguna yang ragu dengan ukuran kaki biasa,cuma kalo yng kakinya ragu biasa pake 37 naikin sz 48 biar gak terlalu sempit,ya,-0.5,"Ulasan menyarankan pengguna yang ragu dengan ukuran kaki biasa untuk naik ukuran agar tidak terlalu sempit, sehingga mengindikasikan ukuran standar kurang pas."
+104703578635,C01,E01,Warna putih sepatu terlihat bersih,putih bersih,ya,0.5,Ulasan menyatakan warna putih sepatu terlihat bersih.
+104703578635,C02,E02,Jahitan sepatu rapi,jahitan rapi,ya,0.5,Ulasan menyatakan jahitan sepatu rapi.
+104703578635,C03,E03,Ukuran sepatu presisi,ukuran juga presisi,ya,0.5,Ulasan menyatakan ukuran sepatu presisi.
+104703578635,C04,E04,Ukuran sepatu tidak kebesaran atau kekecilan,no drama kebesaran/kekecilan,ya,0.5,Ulasan menyatakan ukuran tidak kebesaran atau kekecilan.
+32000880159,C01,E01,Jahitan produk rapi,ada beberapa jahitan yang finishing nya kurang rapih,ya,-0.5,"Ulasan menyebut beberapa jahitan finishingnya kurang rapi, sehingga menilai CR jahitan rapi secara negatif ringan."
+32000880159,C02,E02,Bagian outsole bersih dari noda,di bagian outsole ada noda sedikit,ya,-0.5,"Ulasan menyebut ada noda sedikit di outsole, sehingga menilai CR outsole bersih secara negatif ringan."
+78854399566,C01,E01,Jahitan produk rapi,Jahitan kurang rapi,ya,-0.5,"Ulasan menyatakan jahitan kurang rapi, sehingga CR jahitan rapi tidak terpenuhi secara ringan."
+78854399566,C02,E02,Permukaan produk bebas dari goresan,sedikit ada goresan,ya,-0.5,"Ulasan menyebut sedikit ada goresan, sehingga permukaan tidak sepenuhnya bebas goresan."
+78854399566,C03,E03,Produk dikemas dengan bubble wrap,peking transparan tanpa bablerap,ya,-1,"Ulasan menyebut packing transparan tanpa bubble wrap, sehingga CR pengemasan dengan bubble wrap tidak terpenuhi."
+80897689941,C01,E01,Produk memiliki tampilan yang bagus dan keren,"Bagus, keren",ya,0.5,Ulasan menyebut produk bagus dan keren sebagai pujian biasa.
+80897689941,C02,E02,Jahitan produk rapi,jahitan rapi,ya,0.5,Ulasan menyatakan jahitan produk rapi.
+80897689941,C03,E03,Bahan produk tebal,bahan tebal,ya,0.5,Ulasan menyatakan bahan produk tebal.
+80897689941,C04,E04,Busa produk tebal,busa tebal,ya,0.5,Ulasan menyatakan busa produk tebal.
+80897689941,C05,E05,Produk memiliki daya tahan yang lama (awet),Semoga awet,tidak,0,"Ulasan hanya berharap produk awet, belum menilai daya tahan."
+76247071418,C01,E01,Produk diterima dalam kondisi tidak rusak,Barang sampe dengan selamat tidak ada rusak,ya,0.5,"Ulasan menyatakan barang sampai dengan selamat dan tidak rusak, sehingga memenuhi CR kondisi tidak rusak."
+76247071418,C02,E02,Jahitan produk bagus dan rapi,jahitan bagus rapih,ya,0.5,"Ulasan menyatakan jahitan bagus dan rapi, sehingga memenuhi CR jahitan bagus dan rapi."
+76247071418,C03,E03,Produk pas saat dipakai,pas dipakai,ya,0.5,"Ulasan menyatakan produk pas saat dipakai, sehingga memenuhi CR produk pas saat dipakai."
+30671994012,C01,E01,Lem dan jahitan produk rapi,Lem dan jaitannya kurang rapih,ya,-0.5,"Ulasan menyatakan lem dan jahitannya kurang rapi, sehingga menilai negatif ringan terhadap kerapian."
+77950611283,C01,E01,Jahitan produk rapi dan sudah digunting,"banyak jahitan yg masih belum dirapihin/digunting, lumayan ganggu buat estetika dan yap motong sendiri cape dan susah",ya,-1,"Ulasan menyatakan banyak jahitan belum dirapikan/digunting sehingga harus dipotong sendiri dengan cape dan susah, jadi CR tidak terpenuhi."
+36469126072,C01,E01,Produk tidak memiliki bekas benang yang tidak dipotong,tapi ada bekas benang yg g di potong,ya,-0.5,Ulasan menyebut masih ada bekas benang yang tidak dipotong.
+36469126072,C02,E02,Jumlah bekas benang yang tidak dipotong minimal,jumlah nya juga lebih dari 2,ya,-0.5,Ulasan menyatakan jumlah bekas benang yang tidak dipotong lebih dari 2.
+36469126072,C03,E03,Proses pemeriksaan produk dilakukan dengan teliti,lebih teliti lagi si,ya,-0.5,"Ulasan meminta pemeriksaan lebih teliti, mengindikasikan proses dinilai kurang teliti."
+36469126072,C04,E04,Warna produk sesuai dengan deskripsi (putih bersih),dari warna oke sesuai putih bersih,ya,0.5,Ulasan menyatakan warna oke dan sesuai putih bersih.
+36469126072,C05,E05,Produk tidak memiliki bercak kecil,walau ada bercak kecil seperti di foto,ya,-0.5,Ulasan menyebut ada bercak kecil pada produk.
+36469126072,C06,E06,Produk memiliki ketahanan pemakaian yang lama (awet),moga awet aja,tidak,0,"Ulasan hanya berisi harapan agar produk awet, bukan penilaian ketahanan."
+41536992667,C01,E01,Kualitas jahitan benang sepatu rapi dan kuat,"Hanya kasih saran, benang nya tolong diperbaiki lagi",ya,-0.5,"Ulasan meminta benang diperbaiki lagi, menunjukkan keluhan ringan terhadap kualitas jahitan benang."
+41536992667,C02,E02,Produk tidak berbau lem yang tidak enak,bau lem yg tidak enak,ya,-0.5,"Ulasan menyebut bau lem tidak enak, sehingga produk dinilai tidak memenuhi CR bebas bau lem."
+41536992667,C03,E03,Benang bagian dalam sepatu tidak terlihat keluar,benang yg di dalam sepatu nya keliatan keluar,ya,-0.5,Ulasan menyatakan benang dalam sepatu terlihat keluar meskipun dianggap tidak masalah.
+41536992667,C04,E04,Ukuran sepatu yang diterima sesuai dengan pesanan,datang nya pas ukuran 42,ya,0.5,"Ulasan menyebut sepatu datang pas ukuran 42, sesuai pesanan."
+41536992667,C05,E05,Kardus pengiriman diterima dalam kondisi tidak rusak,kardus yang rusak itu emng dari gudang shopee nya yg lempar² barang,ya,-0.5,"Ulasan menyebut kardus rusak, sehingga CR kardus tidak rusak tidak terpenuhi."
+79165026368,C01,E01,Benang pada bagian Eyestay terpasang dengan rapi dan tidak cacat,"hanya ada satu yang kurang diperhatikan, yaitu benang dekat Eyestay",ya,-0.5,"Ulasan menyebut ada benang dekat Eyestay yang kurang diperhatikan, sehingga kerapian dan tidak cacat tidak terpenuhi sepenuhnya."
+79165026368,C02,E02,Proses Quality Control produk dilakukan dengan teliti,Mohon Quality Controlnya lebih ditingkatkan lagi Ya,ya,-0.5,Permintaan agar Quality Control lebih ditingkatkan menunjukkan penilaian bahwa QC belum cukup teliti.
+69269859980,C01,E01,Jahitan pada bagian atas dan bawah tali sepatu rapi dan kuat,cuman ada bagian panajng sebelh aja bagian atas bawah tali itu sama kurng jaitan aja soalnya klo ketrik kaya mau copot gitu,ya,-0.5,"Ulasan menyebut jahitan bagian atas dan bawah tali kurang serta bisa lepas saat tersentuh, sehingga menilai jahitan tidak rapi/kuat."
+69269859980,C02,E02,Proses quality control (QC) produk diperketat,menurutku kurang di pagian qc aja perlu di perketat,ya,-0.5,"Ulasan menyatakan bagian QC kurang dan perlu diperketat, sehingga menilai QC belum memadai."

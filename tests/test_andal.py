@@ -15,6 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import httpx
+import numpy as np
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
@@ -44,6 +45,16 @@ class Replay:
                          for r in table(DATA / "polaritas.csv")}
         self.relations = {r["pair_id"]: r for r in table(DATA / "relasi.csv")}
         self.official = json.loads((DATA / "master_cr.json").read_text(encoding="utf-8"))
+
+        keys, matrix = json.loads((DATA / "embedding_kunci.json").read_text(encoding="utf-8")), np.load(DATA / "embedding_vektor.npy")
+        self.vectors = dict(zip(keys, matrix))
+
+    def send_embedding(self, texts):
+        self.calls["embedding"] += 1
+        if self.fatal:
+            raise llm.FatalError("Saldo OpenRouter habis")
+        return [self.vectors[runs.sha("text-embedding-3-large\n" + t)].tolist() for t in texts], {
+            "model": "text-embedding-3-large", "provider": "OpenAI", "input_tokens": 1, "cost_usd": 0.001}
 
     def send(self, stage, prompt, m):
         self.calls[stage] += 1
@@ -79,7 +90,7 @@ class WebTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.replay = Replay()
-        for obj, name, value in ((cfg, "DATA", Path(tmp.name)), (llm, "send", self.replay.send)):
+        for obj, name, value in ((cfg, "DATA", Path(tmp.name)), (llm, "send", self.replay.send), (llm, "send_embedding", self.replay.send_embedding)):
             old = getattr(obj, name)
             setattr(obj, name, value)
             self.addCleanup(setattr, obj, name, old)
@@ -88,11 +99,16 @@ class WebTest(unittest.TestCase):
     def dataset(self):
         return (DATA / "ulasan_30.csv").read_text(encoding="utf-8")
 
-    def create(self, text, **form):
+    def create(self, text, pairing=None, **form):
         form = {"product": "Aerostreet Hoops Low 2.0", "text_column": "review_text_clean_bebas", "id_column": "review_id"} | form
         r = self.web.post("/api/runs", files={"file": ("ulasan.csv", text.encode())}, data=form)
         self.assertEqual(r.status_code, 200, r.text)
+        if pairing:
+            self.assertEqual(self.pairing(r.json()["id"], pairing).status_code, 200)
         return r.json()["id"]
+
+    def pairing(self, run_id, value):
+        return self.web.post(f"/api/runs/{run_id}/pairing", json={"pairing": value})
 
     def start(self, run_id, **options):
         r = self.web.post(f"/api/runs/{run_id}/start", json=options)
@@ -104,8 +120,55 @@ class WebTest(unittest.TestCase):
             time.sleep(0.05)
         self.fail("run tidak selesai")
 
-    def test_reproduces_official_result(self):
+    def test_embedding_filter_matches_research_baseline(self):
+        """Top-k 10 dan ambang 0,50: 221 dari 946 pasangan, 11 dari 12 equivalent, dan prioritas akhir sama dengan hasil semua pasangan."""
         run_id = self.create(self.dataset())
+        state = self.start(run_id)
+        self.assertEqual([state[k] for k in ("status", "pairing", "candidates", "pairs", "pairs_all")], ["waiting", "embedding", 44, 221, 946], state)
+        self.assertEqual((self.replay.calls["embedding"], self.replay.calls["relasi"]), (1, 0))
+        rows = json.loads((cfg.DATA / run_id / "pair_similarity.json").read_text(encoding="utf-8"))
+        research = {r["pair_id"]: r for r in table(DATA / "cosine.csv")}
+        self.assertEqual(len(rows), len(research))
+        for r in rows:
+            self.assertEqual((r["id_cr_a"], r["id_cr_b"]), (research[r["pair_id"]]["id_cr_a"], research[r["pair_id"]]["id_cr_b"]))
+            self.assertAlmostEqual(r["cosine_similarity"], float(research[r["pair_id"]]["cosine_similarity"]), places=5)
+        skipped = {r["pair_id"] for r in rows if r["status"] == "tidak dibandingkan"}
+        self.assertEqual([p for p in skipped if self.replay.relations[p]["relation"] == "equivalent"], ["PR0264"])
+
+        # ganti pilihan sebelum relasi dimulai: jumlah dihitung ulang, vektor tidak dibayar lagi
+        self.assertEqual(self.pairing(run_id, "lain").status_code, 400)
+        self.assertEqual(self.pairing(run_id, "semua").json()["status"], "stopped")
+        self.assertEqual(self.start(run_id)["pairs"], 946)
+        self.assertEqual(self.pairing(run_id, "embedding").json()["approved_pairs"], None)
+        self.assertEqual(self.start(run_id)["pairs"], 221)
+        self.assertEqual(self.replay.calls["embedding"], 1)
+
+        state = self.start(run_id, approved_pairs=221)
+        self.assertEqual((state["status"], self.replay.calls["relasi"]), ("done", 12), state)
+        self.assertEqual(self.pairing(run_id, "semua").status_code, 400)
+        got = {r["id_master"]: r for r in table(cfg.DATA / run_id / "run_results/prioritisasi_cr.csv")}
+        want = {r["id_master"]: r for r in table(DATA / "prioritisasi_cr.csv")}
+        self.assertEqual({i: (r["frekuensi"], r["opportunity"], r["wilayah_opportunity"]) for i, r in got.items()},
+                         {i: (r["frekuensi"], r["opportunity"], r["wilayah_opportunity"]) for i, r in want.items()})
+        manifest = json.loads((cfg.DATA / run_id / "run_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual((manifest["pairs"], manifest["pairs_all"], manifest["embedding"]["top_k"], manifest["embedding"]["threshold"]), (221, 946, 10, 0.5))
+        self.assertIn("CSV_ANDAL/21_pair_similarity.csv", zipfile.ZipFile(io.BytesIO(self.web.get(f"/api/runs/{run_id}/all").content)).namelist())
+        log = [r for r in self.web.get(f"/api/runs/{run_id}/stage/log").json() if r["stage"] == "embedding"]
+        self.assertEqual([(r["item"], r["model"], r["cost_usd"]) for r in log], [("E0001", "text-embedding-3-large", 0.001)])
+        archive = self.web.get(f"/api/runs/{run_id}/export").content
+        cfg.DATA = cfg.DATA / "lain"
+        self.assertEqual(self.web.post("/api/import", files={"file": ("r.zip", archive)}).json()["status"], "done")
+
+    def test_embedding_failure_can_be_resumed(self):
+        run_id, good = self.create(self.dataset()), llm.send_embedding
+        llm.send_embedding = lambda texts: ([[0.0]], {"model": "text-embedding-3-large", "provider": "OpenAI"})
+        state = self.start(run_id)
+        self.assertEqual((state["status"], state["step"]), ("failed", "embedding"))
+        llm.send_embedding = good
+        self.assertEqual(self.start(run_id)["pairs"], 221)
+
+    def test_reproduces_official_result(self):
+        run_id = self.create(self.dataset(), pairing="semua")
         state = self.start(run_id)
         self.assertEqual((state["status"], state["candidates"], state["pairs"]), ("waiting", 44, 946), state)
         self.assertEqual(self.replay.calls["relasi"], 0)      # belum ada biaya sebelum disetujui
@@ -201,7 +264,7 @@ class WebTest(unittest.TestCase):
         self.assertIn("Saldo", state["message"])
 
     def test_model_choice_is_used_and_locked(self):
-        run_id = self.create(self.dataset())
+        run_id = self.create(self.dataset(), pairing="semua")
         choose = lambda **c: self.web.post(f"/api/runs/{run_id}/models", json={"ekstraksi": "llama", "polaritas": "qwen", "relasi": "qwen_thinking"} | c)
         before = self.web.get(f"/api/runs/{run_id}").json()["estimate"]["cost_usd"]
         self.assertEqual(choose(relasi="gpt").status_code, 400)
@@ -245,6 +308,7 @@ class WebTest(unittest.TestCase):
         self.assertEqual(TestClient(web.app, base_url="http://127.0.0.1").post("/api/key", json={"key": key}).status_code, 403)
 
     def test_run_without_model_choice_uses_defaults(self):
+        self.assertEqual(runs.pairing_of({}), "semua")
         self.assertEqual(runs.models_of({}), cfg.DEFAULTS | {"wakil": "deepseek"})
 
     def test_catalog_matches_research_settings(self):
@@ -346,6 +410,24 @@ class RulesTest(unittest.TestCase):
         finally:
             httpx.post, cfg.api_key = old
         self.assertEqual([info[k] for k in ("input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens", "cost_usd")], [1000, 640, 700, 600, 0.01])
+
+    def test_embedding_request(self):
+        size, sent = cfg.EMBEDDING["dimensions"], {}
+        body = {"model": "text-embedding-3-large", "data": [{"index": 1, "embedding": [2.0] * size}, {"index": 0, "embedding": [1.0] * size}], "usage": {"prompt_tokens": 1000, "total_tokens": 1000}}
+        old = httpx.post, cfg.api_key
+
+        def post(url, json, **_):
+            sent.update(json, url=url)
+            return httpx.Response(200, json=body)
+        httpx.post, cfg.api_key, log = post, lambda: "uji", []
+        try:
+            vectors = llm.embed(["a", "b"], log.append, lambda: False)
+        finally:
+            httpx.post, cfg.api_key = old
+        self.assertEqual([v[0] for v in vectors], [1.0, 2.0])
+        self.assertEqual((sent["url"], sent["model"], sent["input"], sent["provider"]),
+                         ("https://openrouter.ai/api/v1/embeddings", "openai/text-embedding-3-large", ["a", "b"], {"order": ["openai"], "allow_fallbacks": False}))
+        self.assertAlmostEqual(log[0]["cost_usd"], 0.00013)
 
     def test_transient_error_is_retried(self):
         answers = [httpx.ConnectError("putus"), ("bukan json", {}), ('{"hasil": []}', {})]

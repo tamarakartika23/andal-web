@@ -5,6 +5,8 @@ import re
 from collections import Counter, defaultdict
 from itertools import combinations
 
+import numpy as np
+
 from . import config as cfg
 from .llm import fill
 
@@ -96,7 +98,7 @@ def deduplicate(extraction, polarity):
     return out
 
 
-# ---------- 4. relasi semua pasangan ----------
+# ---------- 4. pasangan CR dan relasinya ----------
 
 def pair_count(n):
     return n * (n - 1) // 2
@@ -106,6 +108,29 @@ def make_pairs(candidates):
     """{pair_id: (a, b)} untuk seluruh pasangan, tanpa batas jumlah."""
     ids = sorted(c["id_candidate"] for c in candidates)
     return {f"PR{n:04d}": p for n, p in enumerate(combinations(ids, 2), 1)}
+
+
+def rank_pairs(pairs, vectors):
+    """Kemiripan setiap pasangan dan keputusan penyaring, aturannya sama dengan riset (evaluasi_retrieval.py).
+
+    peringkat = peringkat tetangga terbaik dari dua arah; seri diurutkan menurut ID. vectors = {id_candidate: vektor}."""
+    ids = sorted(vectors)
+    if len(ids) < 2:
+        return []
+    v = np.asarray([vectors[i] for i in ids], dtype=np.float32)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    cosine = v @ v.T
+    np.fill_diagonal(cosine, -np.inf)
+    order = np.argsort(-cosine, axis=1, kind="stable")
+    rank = np.empty_like(order)
+    np.put_along_axis(rank, order, np.arange(1, len(ids) + 1)[None, :], axis=1)
+    rank, at = np.minimum(rank, rank.T), {k: n for n, k in enumerate(ids)}
+    rows = []
+    for p, (a, b) in pairs.items():
+        c, r = float(cosine[at[a], at[b]]), int(rank[at[a], at[b]])
+        rows.append({"pair_id": p, "id_cr_a": a, "id_cr_b": b, "cosine_similarity": round(c, 6), "peringkat": r,
+                     "status": "dibandingkan" if r <= cfg.EMBEDDING["top_k"] and c >= cfg.EMBEDDING["threshold"] else "tidak dibandingkan"})
+    return rows
 
 
 def pair_batches(pairs):

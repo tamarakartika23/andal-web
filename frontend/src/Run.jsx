@@ -6,7 +6,8 @@ import { PageHead } from "./ui.jsx";
 const STEPS = [
   ["ekstraksi", "Mencari kebutuhan di setiap ulasan"],
   ["polaritas", "Menilai kepuasan pada setiap kutipan"],
-  ["relasi", "Membandingkan semua pasangan kebutuhan"],
+  ["embedding", "Menyaring pasangan yang mirip (embedding)"],
+  ["relasi", "Membandingkan pasangan kebutuhan"],
   ["wakil", "Memilih rumusan wakil"],
   ["hasil", "Menghitung prioritas"],
 ];
@@ -19,6 +20,7 @@ const CHOICES = [
 export default function Run({ run, act, status, setStatus }) {
   const [busy, setBusy] = useState(false);
   const running = run.status === "running";
+  const filtered = run.pairing === "embedding";
   const send = async (path, data) => {
     setBusy(true);
     await act(path, data);
@@ -31,7 +33,7 @@ export default function Run({ run, act, status, setStatus }) {
         {!running && run.status !== "created" && <a className="button" href={`/api/runs/${run.id}/export`}>↓ Ekspor run ini</a>}
       </PageHead>
 
-      <Models run={run} status={status} busy={busy} choose={(models) => send("models", models)} />
+      <Models run={run} status={status} busy={busy} choose={(models) => send("models", models)} choosePairing={(pairing) => send("pairing", { pairing })} />
 
       {run.status !== "done" && !running && <KeyForm status={status} setStatus={setStatus} />}
 
@@ -48,8 +50,10 @@ export default function Run({ run, act, status, setStatus }) {
 
       {run.status === "waiting" && (
         <section className="card">
-          <h2>Tahap 2: bandingkan semua pasangan</h2>
-          <p>Ditemukan <strong>{number(run.candidates)} kebutuhan produk unik</strong>. Untuk menemukan yang bermakna sama, semuanya dibandingkan satu per satu.</p>
+          <h2>Tahap 2: bandingkan pasangan</h2>
+          <p>Ditemukan <strong>{number(run.candidates)} kebutuhan produk unik</strong>. {filtered
+            ? `Dari ${number(run.pairs_all)} pasangan, embedding memilih ${number(run.pairs)} yang cukup mirip untuk dibandingkan model. Sisanya dicatat "tidak dibandingkan".`
+            : "Untuk menemukan yang bermakna sama, semuanya dibandingkan satu per satu."}</p>
           <dl className="facts">
             <div><dt>Pasangan</dt><dd>{number(run.pairs)}</dd></div>
             <div><dt>Panggilan API</dt><dd>{number(run.pair_calls)}</dd></div>
@@ -104,7 +108,7 @@ export default function Run({ run, act, status, setStatus }) {
   );
 }
 
-function Models({ run, status, busy, choose }) {
+function Models({ run, status, busy, choose, choosePairing }) {
   if (!status) return null;
   const chosen = { ...status.defaults, ...run.models };
   const editable = run.status !== "running" && run.status !== "done";
@@ -134,16 +138,31 @@ function Models({ run, status, busy, choose }) {
             </div>
           );
         })}
+        <div>
+          <label>
+            Pasangan CR yang dibandingkan
+            <select value={run.pairing ?? "semua"} disabled={!editable || busy || started.includes("relasi")} onChange={(e) => choosePairing(e.target.value)}>
+              <option value="embedding">Yang mirip saja (embedding)</option>
+              <option value="semua">Semua pasangan</option>
+            </select>
+          </label>
+          <p className="muted small">
+            {run.pairing === "embedding"
+              ? `${status.embedding.name}, top-k ${status.embedding.top_k}, kemiripan minimal ${number(status.embedding.threshold, 2)}. Lebih murah, tetapi CR yang sama dengan kata yang jauh berbeda dapat terlewat.`
+              : "Paling lengkap, tetapi biaya tumbuh kuadratik terhadap jumlah CR."}
+          </p>
+        </div>
       </div>
     </section>
   );
 }
 
 function Progress({ run }) {
-  const current = STEPS.findIndex(([key]) => key === run.step);
+  const steps = STEPS.filter(([key]) => key !== "embedding" || run.pairing === "embedding");
+  const current = steps.findIndex(([key]) => key === run.step);
   return (
     <ol className="steps">
-      {STEPS.map(([key, label], i) => (
+      {steps.map(([key, label], i) => (
         <li key={key} className={i < current ? "past" : i === current ? "now" : ""}>
           <span>{label}</span>
           {i === current && run.total > 0 && (

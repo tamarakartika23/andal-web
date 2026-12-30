@@ -1,0 +1,244 @@
+{
+ "prompt_sha256": {
+  "ekstraksi": "6f877fd5558c52cc0a4792b8e2c4b86493b0fab87759831234914ebde88139bd",
+  "polaritas": "ca34ce794cc8aa38e60ba8f09b7f601279cbb0e4cf0cdff31d93221f3ac0654d",
+  "relasi": "89662a9bda819be61b73ae9c8af25ba00079352e9a9a457ce172ec938dc8ec38",
+  "wakil": "6aa6ba306e8519a33e068742b9e3680a09c84c19e7d369306f6d850d6b0cad4a"
+ },
+ "schema": {
+  "ekstraksi": {
+   "type": "object",
+   "properties": {
+    "customer_requirements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "rumusan_cr": {
+        "type": "string"
+       },
+       "aspect_type": {
+        "type": "string",
+        "enum": [
+         "product",
+         "non_product",
+         "uncertain"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "review_id": {
+           "type": "string"
+          },
+          "kutipan": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "review_id",
+          "kutipan"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "rumusan_cr",
+       "aspect_type",
+       "evidence"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "customer_requirements"
+   ],
+   "additionalProperties": false
+  },
+  "polaritas": {
+   "type": "object",
+   "properties": {
+    "penilaian_polaritas": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id_cr_lokal": {
+        "type": "string"
+       },
+       "id_evidence": {
+        "type": "string"
+       },
+       "dinilai": {
+        "type": "boolean"
+       },
+       "alasan": {
+        "type": "string"
+       },
+       "skor": {
+        "type": "string",
+        "enum": [
+         "-1",
+         "-0.5",
+         "0",
+         "0.5",
+         "1"
+        ]
+       }
+      },
+      "required": [
+       "id_cr_lokal",
+       "id_evidence",
+       "dinilai",
+       "alasan",
+       "skor"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "penilaian_polaritas"
+   ],
+   "additionalProperties": false
+  },
+  "relasi": {
+   "type": "object",
+   "properties": {
+    "hasil_klasifikasi": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "pair_id": {
+        "type": "string"
+       },
+       "id_cr_a": {
+        "type": "string"
+       },
+       "id_cr_b": {
+        "type": "string"
+       },
+       "relation": {
+        "type": "string",
+        "enum": [
+         "equivalent",
+         "a_parent_of_b",
+         "b_parent_of_a",
+         "related",
+         "unrelated"
+        ]
+       },
+       "perlu_review": {
+        "type": "boolean"
+       },
+       "alasan": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "pair_id",
+       "id_cr_a",
+       "id_cr_b",
+       "relation",
+       "perlu_review",
+       "alasan"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "hasil_klasifikasi"
+   ],
+   "additionalProperties": false
+  },
+  "wakil": {
+   "type": "object",
+   "properties": {
+    "hasil": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id_kelompok": {
+        "type": "string"
+       },
+       "id_wakil": {
+        "type": "string"
+       },
+       "alasan": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id_kelompok",
+       "id_wakil",
+       "alasan"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "hasil"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "models": {
+  "deepseek": {
+   "model": "deepseek/deepseek-v4.1-flash",
+   "tag": "deepinfra/fp8",
+   "params": {}
+  },
+  "qwen": {
+   "model": "qwen/qwen3.5-397b-a17b",
+   "tag": "deepinfra/fp8",
+   "params": {
+    "reasoning": {
+     "enabled": false
+    },
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "repetition_penalty": 1.0
+   }
+  },
+  "qwen_thinking": {
+   "model": "qwen/qwen3.5-397b-a17b",
+   "tag": "deepinfra/fp8",
+   "params": {
+    "reasoning": {
+     "enabled": true
+    },
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "repetition_penalty": 1.0
+   }
+  },
+  "llama": {
+   "model": "meta-llama/llama-4-maverick",
+   "tag": "parasail/fp8",
+   "params": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "repetition_penalty": 1.0
+   }
+  }
+ }
+}

@@ -79,5 +79,6 @@ for i,n,target in [('18','run_manifest',r/'run_manifest.json'),('19','evaluation
  data=json.loads(target.read_text(encoding='utf-8-sig'))
  export(i+'_'+n,[dict(key=k,value_json=json.dumps(v,ensure_ascii=False,separators=(',',':'))) for k,v in data.items()],['key','value_json'],unit='metadata field')
 if (r/'plot_points.json').exists():export('20_plot_points',read('plot_points'),unit='plot point')
+if (r/'pair_similarity.json').exists():export('21_pair_similarity',read('pair_similarity'),['pair_id','id_cr_a','id_cr_b','cosine_similarity','peringkat','status'],unit='pair')
 export('INDEX',index,['file','rows','unit'],unit='CSV inventory')
 print(json.dumps(dict(csv_files=len(index),review=len(reviews),local_cr=len(crs),evidence=len(evs),product_evidence=len(m_ev),master=len(master)),ensure_ascii=False))

@@ -81,20 +81,24 @@ def parse(text, stage):
     return conform(json.loads(text), SCHEMAS[stage])      # JSONDecodeError adalah ValueError
 
 
-def send(stage, prompt, m):
-    """Satu permintaan ke model m. Mengembalikan (teks jawaban, info pemakaian). Diganti tiruan pada pengujian."""
+def _post(path, body, timeout):
     key = cfg.api_key()
     if not key:
         raise FatalError("API key OpenRouter belum diisi. Isi di halaman Run ANDAL atau Riwayat run, lalu lanjutkan.")
-    body = {"model": m["model"], "messages": [{"role": "user", "content": prompt}], **m["params"], "usage": {"include": True},
-            "provider": {"order": [m["tag"]], "allow_fallbacks": False, "require_parameters": True}}
-    r = httpx.post(f"{cfg.API_URL}/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"}, timeout=m["timeout"])
+    r = httpx.post(f"{cfg.API_URL}/{path}", json=body, headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
     if r.status_code in (400, 401, 402, 403, 404):
         hint = {401: "API key ditolak", 402: "Saldo OpenRouter habis", 404: "Model atau penyedia tidak tersedia"}
         raise FatalError(f"{hint.get(r.status_code, 'Permintaan ditolak')} (HTTP {r.status_code}): {r.text[:200]}")
     if r.status_code != 200:
         raise httpx.HTTPError(f"HTTP {r.status_code}: {r.text[:200]}")
-    d = r.json()
+    return r.json()
+
+
+def send(stage, prompt, m):
+    """Satu permintaan ke model m. Mengembalikan (teks jawaban, info pemakaian). Diganti tiruan pada pengujian."""
+    d = _post("chat/completions", {
+        "model": m["model"], "messages": [{"role": "user", "content": prompt}], **m["params"], "usage": {"include": True},
+        "provider": {"order": [m["tag"]], "allow_fallbacks": False, "require_parameters": True}}, m["timeout"])
     if not d.get("choices"):
         raise httpx.HTTPError(f"Galat penyedia: {str(d.get('error'))[:200]}")
     u = d.get("usage") or {}
@@ -105,21 +109,30 @@ def send(stage, prompt, m):
     return d["choices"][0]["message"].get("content"), info
 
 
-def call(stage, prompt, check, log, stopped, m):
-    """Panggil sampai jawaban lolos `check`. Mengembalikan hasil check, atau melempar ValueError setelah MAX_ATTEMPTS."""
-    full = prompt + SUFFIX + json.dumps(SCHEMAS[stage], ensure_ascii=False)
+def send_embedding(texts):
+    """Satu permintaan embedding. Mengembalikan (daftar vektor sesuai urutan teks, info pemakaian). Diganti tiruan pada pengujian."""
+    m = cfg.EMBEDDING
+    d = _post("embeddings", {"model": m["model"], "input": texts, "encoding_format": "float",
+                             "provider": {"order": [m["tag"]], "allow_fallbacks": False}}, m["timeout"])
+    if not isinstance(d.get("data"), list):
+        raise httpx.HTTPError(f"Galat penyedia: {str(d.get('error'))[:200]}")
+    u = d.get("usage") or {}
+    cost = u.get("cost")
+    if cost is None and u.get("prompt_tokens") is not None:
+        cost = u["prompt_tokens"] * m["usd_per_token"]
+    info = {"model": d.get("model"), "provider": d.get("provider"), "input_tokens": u.get("prompt_tokens"), "cost_usd": cost}
+    return [x["embedding"] for x in sorted(d["data"], key=lambda x: x["index"])], info
+
+
+def _attempts(stage, once, log, stopped):
+    """Ulangi once(info) sampai berhasil, atau lempar ValueError setelah MAX_ATTEMPTS. once mengisi info supaya percobaan gagal pun tercatat pemakaiannya."""
     error = None
     for attempt in range(1, cfg.MAX_ATTEMPTS + 1):
         if stopped():
             raise InterruptedError
         start, info, wait = time.time(), {}, False
         try:
-            text, info = send(stage, full, m)
-            if not str(info["model"]).startswith(m["model"]) or info["provider"] != m["provider"]:
-                raise FatalError(f"Yang menjawab {info['model']} di {info['provider']}, bukan {m['model']} di {m['provider']}.")
-            if m["params"].get("reasoning") == {"enabled": False} and (info.get("reasoning_tokens") or 0) > 0:
-                raise FatalError("Reasoning tetap aktif meskipun diminta mati.")
-            result, error = check(parse(text, stage)), None
+            result, error = once(info), None
             return result
         except FatalError as e:
             error = str(e)
@@ -135,6 +148,36 @@ def call(stage, prompt, check, log, stopped, m):
         if wait and attempt < cfg.MAX_ATTEMPTS:
             time.sleep(2 * 2 ** (attempt - 1))
     raise ValueError(error)
+
+
+def call(stage, prompt, check, log, stopped, m):
+    """Panggil sampai jawaban lolos `check`. Mengembalikan hasil check, atau melempar ValueError setelah MAX_ATTEMPTS."""
+    full = prompt + SUFFIX + json.dumps(SCHEMAS[stage], ensure_ascii=False)
+
+    def once(info):
+        text, used = send(stage, full, m)
+        info.update(used)
+        if not str(info["model"]).startswith(m["model"]) or info["provider"] != m["provider"]:
+            raise FatalError(f"Yang menjawab {info['model']} di {info['provider']}, bukan {m['model']} di {m['provider']}.")
+        if m["params"].get("reasoning") == {"enabled": False} and (info.get("reasoning_tokens") or 0) > 0:
+            raise FatalError("Reasoning tetap aktif meskipun diminta mati.")
+        return check(parse(text, stage))
+    return _attempts(stage, once, log, stopped)
+
+
+def embed(texts, log, stopped):
+    """Vektor untuk setiap teks, sesuai urutannya."""
+    m = cfg.EMBEDDING
+
+    def once(info):
+        vectors, used = send_embedding(texts)
+        info.update(used)
+        if m["model"].split("/")[-1] not in str(info["model"]):
+            raise FatalError(f"Yang menjawab {info['model']}, bukan {m['model']}.")
+        if len(vectors) != len(texts) or any(len(v) != m["dimensions"] for v in vectors):
+            raise ValueError("Jumlah atau ukuran vektor embedding tidak sesuai")
+        return vectors
+    return _attempts("embedding", once, log, stopped)
 
 
 def test_connection():

@@ -1,4 +1,5 @@
 """Menyimpan dan menjalankan run. Satu folder per run di data/, jadi run dapat dilanjutkan, diekspor, dan diimpor."""
+import base64
 import csv
 import hashlib
 import io
@@ -17,10 +18,12 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
+
 from . import config as cfg
 from . import cleaning, figures, llm, stages
 
-STEPS = ["ekstraksi", "polaritas", "relasi", "wakil", "hasil"]
+STEPS = ["ekstraksi", "polaritas", "embedding", "relasi", "wakil", "hasil"]
 RUN_ID = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$")
 # File yang boleh ada di arsip run; nama lain ditolak saat impor.
 ARCHIVE = re.compile(r"^(?:[a-z_]+\.json|log\.jsonl|llm/[a-z]+/[0-9a-f]{64}\.json|run_results/[a-z_]+\.(?:csv|json))$")
@@ -68,6 +71,26 @@ def models_of(state):
     if not all(chosen[s] in cfg.CATALOG for s in cfg.CHOOSABLE):
         raise UserError("Run ini memakai model yang tidak dikenal versi ANDAL Web ini.")
     return {s: chosen[s] for s in cfg.CHOOSABLE} | {"wakil": chosen["relasi"]}
+
+
+def pairing_of(state):
+    """"embedding" = hanya pasangan yang mirip; "semua" = semua pasangan, termasuk run dari versi sebelum ada embedding."""
+    return state.get("pairing", "semua")
+
+
+def choose_pairing(run_id, pairing):
+    if pairing not in cfg.PAIRINGS:
+        raise UserError("Pilihan pasangan tidak dikenal.")
+    with _lock:
+        state = get(run_id)
+        if run_id in _active or state["status"] in ("running", "done") or "relasi" in started_stages(state):
+            raise UserError("Pilihan pasangan terkunci karena perbandingan sudah dimulai. Buat run baru untuk mencoba pilihan lain.")
+        if pairing == pairing_of(state):
+            return state
+        changes = {"pairing": pairing, "pairs": None, "approved_pairs": None}
+        if state["status"] == "waiting":      # jumlah pasangan harus dihitung ulang
+            changes |= {"status": "stopped", "message": "Pilihan pasangan diganti. Klik Lanjutkan untuk menghitung ulang jumlahnya."}
+        return update(run_id, **changes)
 
 
 def estimate(filled, models):
@@ -205,7 +228,7 @@ def create(name, data, product, options):
     state = {"id": run_id, "product": product.strip(), "source": name, "created": now.isoformat(timespec="seconds"),
              "status": "created", "step": None, "done": 0, "total": 0, "message": "", "reviews": len(reviews), "reviews_filled": filled,
              "generated_ids": not options["id_column"], "cleaning": info | {k: options[k] for k in ("text_column", "follow_up_column", "strip_template")}, "failed": [], "excluded": [], "approved_pairs": None, "candidates": None, "cost_usd": 0.0,
-             "models": cfg.DEFAULTS, "estimate": estimate(filled, cfg.DEFAULTS)}
+             "models": cfg.DEFAULTS, "pairing": cfg.DEFAULT_PAIRING, "estimate": estimate(filled, cfg.DEFAULTS)}
     write_json(path / "run.json", state)
     return state
 
@@ -222,7 +245,7 @@ class Worker:
     def log(self, row):
         with _lock:
             with open(self.path / "log.jsonl", "a", encoding="utf-8") as f:
-                f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "model_key": self.keys[row["stage"]], **row}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"time": datetime.now().isoformat(timespec="seconds"), "model_key": self.keys.get(row["stage"], row["stage"]), **row}, ensure_ascii=False) + "\n")
             if row.get("cost_usd"):
                 update(self.id, cost_usd=get(self.id)["cost_usd"] + row["cost_usd"])
 
@@ -235,6 +258,26 @@ class Worker:
         result = llm.call(stage, prompt, check, lambda row: self.log({"item": item, **row}), self.stop.is_set, m)
         write_json(cache, result)
         return result
+
+    def embed(self, candidates):
+        """{id_candidate: vektor}. Vektor disimpan per rumusan, sehingga rumusan yang sama tidak dikirim dua kali."""
+        file = lambda text: self.path / "llm" / "embedding" / f"{sha([cfg.EMBEDDING['model'], text])}.json"
+        texts = sorted({c["rumusan_cr"] for c in candidates})
+        new = [t for t in texts if not file(t).is_file()]
+        update(self.id, step="embedding", done=len(texts) - len(new), total=len(texts))
+        for n, i in enumerate(range(0, len(new), cfg.EMBED_PER_CALL), 1):
+            part = new[i:i + cfg.EMBED_PER_CALL]
+            try:
+                vectors = llm.embed(part, lambda row: self.log({"item": f"E{n:04d}", **row}), self.stop.is_set)
+            except ValueError as e:
+                raise UserError(f"Embedding gagal: {e} Coba lagi; yang sudah berhasil tidak dipanggil ulang.") from e
+            for t, v in zip(part, vectors):
+                write_json(file(t), base64.b64encode(np.asarray(v, dtype="<f4").tobytes()).decode())
+            update(self.id, done=len(texts) - len(new) + i + len(part))
+        if self.stop.is_set():
+            raise InterruptedError
+        saved = {t: np.frombuffer(base64.b64decode(read_json(file(t))), dtype="<f4") for t in texts}
+        return {c["id_candidate"]: saved[c["rumusan_cr"]] for c in candidates}
 
     def map(self, step, jobs):
         """Jalankan {kunci: (prompt, check)} paralel. Mengembalikan (hasil, gagal)."""
@@ -282,18 +325,26 @@ class Worker:
             i: (stages.polarity_prompt(self.product, by_review[i], crs), stages.check_polarity(crs)) for i, crs in product_cr.items() if crs})
         polarity = [p for i in by_review for p in rated.get(i, [])]
         candidates = stages.deduplicate(extraction, polarity)
-        n, pairs_n = len(candidates), stages.pair_count(len(candidates))
         self.save("reviews", reviews)
         self.save("extraction", extraction)
         self.save("polarity", polarity)
         self.save("exact_candidates", candidates)
         self.save("excluded_cr", [{**c, "alasan_exclusion": c["aspect_type"]} for r in extraction for c in r["cr"] if c["aspect_type"] != "product"])
-        state = update(self.id, candidates=n, pairs=pairs_n, **pair_estimate(pairs_n, self.keys))
+        n, pairs = len(candidates), stages.make_pairs(candidates)
+        pairs_all, pairing = len(pairs), pairing_of(state)
+        if pairing == "embedding":
+            similarity = stages.rank_pairs(pairs, self.embed(candidates) if pairs else {})
+            self.save("pair_similarity", similarity)
+            pairs = {r["pair_id"]: pairs[r["pair_id"]] for r in similarity if r["status"] == "dibandingkan"}
+        else:
+            (self.path / "pair_similarity.json").unlink(missing_ok=True)
+        pairs_n = len(pairs)
+        state = update(self.id, candidates=n, pairs=pairs_n, pairs_all=pairs_all, **pair_estimate(pairs_n, self.keys))
         if pairs_n and state["approved_pairs"] != pairs_n:      # jumlah berubah berarti persetujuan lama tidak berlaku
             update(self.id, status="waiting", message="")
             return
 
-        by_id, pairs = {c["id_candidate"]: c for c in candidates}, stages.make_pairs(candidates)
+        by_id = {c["id_candidate"]: c for c in candidates}
         batches = {f"B{k:05d}": b for k, b in enumerate(stages.pair_batches(pairs), 1)}
         answers, failed = self.map("relasi", {
             k: (stages.relation_prompt(self.product, b, pairs, by_id), stages.check_relations(b, pairs)) for k, b in batches.items()})
@@ -322,7 +373,8 @@ class Worker:
             "mode": "Eksploratif (ANDAL Web); belum divalidasi", "source_file": state["source"], "generated_ids": state["generated_ids"],
             "models": {s: {k: m[k] for k in ("name", "model", "tag", "params")} for s, m in self.models.items()},
             "prompt_sha256": {s: sha(llm.prompt_text(s)) for s in cfg.STAGES}, "input_sha256": sha(read_json(self.path / "reviews_input.json")),
-            "cleaning": state.get("cleaning"), "seed": cfg.SEED, "pairs": pairs_n, "excluded_reviews": state["excluded"], "cost_usd": get(self.id)["cost_usd"]})
+            "cleaning": state.get("cleaning"), "seed": cfg.SEED, "pairing": pairing, "embedding": {k: cfg.EMBEDDING[k] for k in ("model", "tag", "dimensions", "top_k", "threshold")} if pairing == "embedding" else None,
+            "pairs": pairs_n, "pairs_all": pairs_all, "excluded_reviews": state["excluded"], "cost_usd": get(self.id)["cost_usd"]})
         shutil.rmtree(self.path / "run_results", ignore_errors=True)
         script("prioritize.py", self.path / "master_cr.json", "--out-dir", self.path / "run_results", "--reviews", self.path / "reviews.json")
         update(self.id, status="done", done=1, message="")
