@@ -66,6 +66,14 @@ Jawaban yang lolos disimpan per panggilan. Run yang gagal atau dihentikan dilanj
 
 Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi seperti keluaran skill ANDAL: `ANDAL_Hasil_Lengkap.xlsx`, `CSV_ANDAL/`, `run/` (JSON asli dan `run_results`), gambar (PNG 300 dpi dan SVG), serta execution log. Excel, CSV, dan setiap gambar juga dapat diunduh sendiri. Di komputer, data run ada di `data/<id run>/`; folder ini tidak ikut ke Git.
 
+## Pemeriksaan hasil AI
+
+Pada run yang selesai, halaman **Ekstraksi CR**, **Polaritas**, dan **Konsolidasi** punya tampilan **Periksa** dan **Tabel**. Setiap hasil ditandai Setuju, Tidak setuju (dengan koreksinya), atau Tinjau ulang. CR yang terlewat dapat ditambahkan dengan kutipan yang persis ada di ulasan. Urutan yang disarankan: ekstraksi, polaritas, lalu konsolidasi, karena mengoreksi CR membatalkan tanda di tahap sesudahnya.
+
+**Buat versi terkoreksi** membuat run baru; hasil asli AI tidak diubah. Jawaban run asal dipakai lagi, dan AI hanya ditanya tentang CR yang dikoreksi atau ditambahkan. Jadi, beda hasil kedua versi hanya berasal dari koreksi dan jawaban AI atas CR itu. Yang belum ditandai memakai jawaban AI.
+
+Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawaban AI, dan CR yang terlewat tidak ikut dihitung. Pemeriksaan disimpan di `riwayat/<id run>_pemeriksaan.json`, jadi ikut di-commit.
+
 ## Dibuka dari perangkat lain
 
 - **Menjalankan analisis di komputer lain** (misalnya di kampus): clone repo ini di sana, lalu jalankan `python run.py`. Di komputer bersama, jangan centang **Simpan di komputer ini** saat mengisi API key.
@@ -89,6 +97,7 @@ Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi s
 | `backend/cleaning.py` | Pembersihan data |
 | `backend/demo.py` | Halaman demo statis |
 | `backend/figures.py` | Gambar PNG dan SVG |
+| `backend/review.py` | Pemeriksaan peneliti dan versi terkoreksi |
 | `backend/stages.py` | Aturan deterministik ANDAL |
 | `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |
 | `backend/config.py` | Daftar model, parameter, perkiraan biaya, ukuran batch |

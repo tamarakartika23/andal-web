@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import config as cfg
-from . import demo, figures, llm, runs
+from . import demo, figures, llm, review, runs
 
 
 @asynccontextmanager
@@ -122,6 +122,42 @@ def choose_models(run_id: str, choice: ModelChoice):
 @app.post("/api/runs/{run_id}/pairing")
 def choose_pairing(run_id: str, choice: PairingChoice):
     return runs.choose_pairing(run_id, choice.pairing)
+
+
+class Mark(BaseModel):
+    key: str
+    mark: dict | None = None
+
+
+class Added(BaseModel):
+    review_id: str
+    items: list[dict]
+
+
+@app.get("/api/runs/{run_id}/review")
+def get_review(run_id: str):
+    return review.view(run_id)
+
+
+@app.post("/api/runs/{run_id}/review/mark")
+def mark_review(run_id: str, body: Mark):
+    return review.set_mark(run_id, body.key, body.mark)
+
+
+@app.post("/api/runs/{run_id}/review/added")
+def add_to_review(run_id: str, body: Added):
+    return review.set_added(run_id, body.review_id, body.items)
+
+
+@app.post("/api/runs/{run_id}/corrected")
+def create_corrected(run_id: str):
+    return review.create_corrected(run_id)
+
+
+@app.get("/api/runs/{run_id}/origin")
+def origin(run_id: str):
+    """Kandidat HoQ run asal, untuk dibandingkan dengan versi terkoreksi."""
+    return review.origin_priority(run_id)
 
 
 @app.get("/api/runs/{run_id}/stage/{stage}")

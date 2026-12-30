@@ -241,6 +241,7 @@ class Worker:
         state = get(run_id)
         self.product, self.keys = state["product"], models_of(state)
         self.models = {s: cfg.CATALOG[k] for s, k in self.keys.items()}
+        self.origin = _optional(self.path / "asal.json", None)      # hanya ada pada versi terkoreksi
 
     def log(self, row):
         with _lock:
@@ -310,20 +311,27 @@ class Worker:
     def save(self, name, value):
         write_json(self.path / f"{name}.json", value)
 
+    def extract_and_rate(self, by_review):
+        """(ekstraksi, polaritas). Versi terkoreksi memakai ekstraksi run asal dan hanya menilai CR yang berubah."""
+        if self.origin:
+            extraction, kept, todo = stages.corrected_extraction(self.origin["extraction"], self.origin["polarity"], self.origin["review"])
+        else:
+            found = self.per_review("ekstraksi", {
+                i: (llm.fill("ekstraksi", nama_produk=self.product, blok_ulasan=stages.review_block(r)), stages.check_extraction(r))
+                for i, r in by_review.items() if r["review_text"].strip()})
+            extraction, kept = [{"review_id": i, "cr": found.get(i, [])} for i in by_review], []
+            todo = {r["review_id"]: crs for r in extraction if (crs := [c for c in r["cr"] if c["aspect_type"] == "product"])}
+        rated = self.per_review("polaritas", {
+            i: (stages.polarity_prompt(self.product, by_review[i], crs), stages.check_polarity(crs)) for i, crs in todo.items()})
+        return extraction, [*kept, *(p for i in by_review for p in rated.get(i, []))]
+
     def run(self):
         state = update(self.id, failed=[])
         excluded = {x["review_id"] for x in state["excluded"]}
         reviews = [r for r in read_json(self.path / "reviews_input.json") if r["review_id"] not in excluded]
         by_review = {r["review_id"]: r for r in reviews}
 
-        found = self.per_review("ekstraksi", {
-            r["review_id"]: (llm.fill("ekstraksi", nama_produk=self.product, blok_ulasan=stages.review_block(r)), stages.check_extraction(r))
-            for r in reviews if r["review_text"].strip()})
-        extraction = [{"review_id": i, "cr": found.get(i, [])} for i in by_review]
-        product_cr = {r["review_id"]: [c for c in r["cr"] if c["aspect_type"] == "product"] for r in extraction}
-        rated = self.per_review("polaritas", {
-            i: (stages.polarity_prompt(self.product, by_review[i], crs), stages.check_polarity(crs)) for i, crs in product_cr.items() if crs})
-        polarity = [p for i in by_review for p in rated.get(i, [])]
+        extraction, polarity = self.extract_and_rate(by_review)
         candidates = stages.deduplicate(extraction, polarity)
         self.save("reviews", reviews)
         self.save("extraction", extraction)
@@ -338,45 +346,58 @@ class Worker:
             pairs = {r["pair_id"]: pairs[r["pair_id"]] for r in similarity if r["status"] == "dibandingkan"}
         else:
             (self.path / "pair_similarity.json").unlink(missing_ok=True)
+        by_id, known, decided = {c["id_candidate"]: c for c in candidates}, {}, []
+        if self.origin:
+            known, decided = stages.known_labels(stages.make_pairs(candidates), by_id, self.origin)
+            # Pasangan antar-CR lama yang dulu tersaring tetap tidak ditanyakan, walaupun urutan tetangganya bergeser karena koreksi.
+            old = {k for m in self.origin["masters"] for k in m["members"].values()}
+            new = {i for i, c in by_id.items() if stages.same_wording_key(c["rumusan_cr"]) not in old}
+            pairs = {k: v for k, v in pairs.items() if k not in known and new & set(v)}
+            if pairing == "embedding":
+                self.save("pair_similarity", [r | {"status": "dibandingkan" if r["pair_id"] in known or r["pair_id"] in pairs else "tidak dibandingkan"} for r in similarity])
         pairs_n = len(pairs)
-        state = update(self.id, candidates=n, pairs=pairs_n, pairs_all=pairs_all, **pair_estimate(pairs_n, self.keys))
+        state = update(self.id, candidates=n, pairs=pairs_n, pairs_all=pairs_all, pairs_known=len(known), **pair_estimate(pairs_n, self.keys))
         if pairs_n and state["approved_pairs"] != pairs_n:      # jumlah berubah berarti persetujuan lama tidak berlaku
             update(self.id, status="waiting", message="")
             return
 
-        by_id = {c["id_candidate"]: c for c in candidates}
         batches = {f"B{k:05d}": b for k, b in enumerate(stages.pair_batches(pairs), 1)}
         answers, failed = self.map("relasi", {
             k: (stages.relation_prompt(self.product, b, pairs, by_id), stages.check_relations(b, pairs)) for k, b in batches.items()})
         if failed:
             raise UserError(f"{len(failed)} dari {len(batches)} kelompok pasangan gagal: {next(iter(failed.values()))} Coba lagi; yang sudah berhasil tidak dipanggil ulang.")
-        labels = sorted((r for a in answers.values() for r in a), key=lambda r: (len(r["pair_id"]), r["pair_id"]))
-        groups, conflicts = stages.group_equivalents(candidates, labels)
+        labels = sorted([*known.values(), *(r for a in answers.values() for r in a)], key=lambda r: (len(r["pair_id"]), r["pair_id"]))
+        groups, conflicts = stages.group_with_decisions(candidates, labels, decided) if self.origin else stages.group_equivalents(candidates, labels)
 
-        multi = [g for g, m in groups.items() if len(m) > 1]
+        multi_all = [g for g, m in groups.items() if len(m) > 1]
+        choices = stages.known_choices(groups, by_id, self.origin) if self.origin else {}
+        multi = [g for g in multi_all if g not in choices]
         batches = {f"B{k:04d}": multi[i:i + cfg.GROUPS_PER_CALL] for k, i in enumerate(range(0, len(multi), cfg.GROUPS_PER_CALL), 1)}
         answers, failed = self.map("wakil", {
             k: (stages.choice_prompt(self.product, b, groups, by_id), stages.check_choices(b, groups)) for k, b in batches.items()})
         if failed:
             raise UserError(f"Pemilihan rumusan wakil gagal: {next(iter(failed.values()))} Coba lagi.")
-        choices = {r["id_kelompok"]: r for a in answers.values() for r in a}
+        choices |= {r["id_kelompok"]: r for a in answers.values() for r in a}
         masters, mapping = stages.build_masters(groups, choices, by_id)
 
         update(self.id, step="hasil", done=0, total=1)
         self.save("pair_labels", labels)
         self.save("equivalence_conflicts", conflicts)
-        self.save("representative_choices", [{**choices[g], "member_ids": groups[g]} for g in multi])
+        self.save("representative_choices", [{**choices[g], "member_ids": groups[g]} for g in multi_all])
         self.save("master_cr", masters)
         self.save("source_to_master", mapping)
         self.save("run_manifest", {
             "product_context": self.product, "date": datetime.now().isoformat(timespec="seconds"),
-            "mode": "Eksploratif (ANDAL Web); belum divalidasi", "source_file": state["source"], "generated_ids": state["generated_ids"],
+            "mode": "Eksploratif (ANDAL Web); " + ("dikoreksi satu peneliti; " if self.origin else "") + "belum divalidasi",
+            "corrected_from": self.origin["id"] if self.origin else None, "corrections": self.origin["review"] if self.origin else None, "pairs_known": len(known), "source_file": state["source"], "generated_ids": state["generated_ids"],
             "models": {s: {k: m[k] for k in ("name", "model", "tag", "params")} for s, m in self.models.items()},
             "prompt_sha256": {s: sha(llm.prompt_text(s)) for s in cfg.STAGES}, "input_sha256": sha(read_json(self.path / "reviews_input.json")),
             "cleaning": state.get("cleaning"), "seed": cfg.SEED, "pairing": pairing, "embedding": {k: cfg.EMBEDDING[k] for k in ("model", "tag", "dimensions", "top_k", "threshold")} if pairing == "embedding" else None,
             "pairs": pairs_n, "pairs_all": pairs_all, "excluded_reviews": state["excluded"], "cost_usd": get(self.id)["cost_usd"]})
         shutil.rmtree(self.path / "run_results", ignore_errors=True)
         script("prioritize.py", self.path / "master_cr.json", "--out-dir", self.path / "run_results", "--reviews", self.path / "reviews.json")
+        if self.origin:
+            review.store(self.id, {"marks": review.carried_marks(self.origin, extraction, masters, candidates), "added": {}})
         done = {"status": "done", "done": 1, "message": ""}
         update(self.id, history=save_history(self.id, get(self.id) | done), **done)
 
@@ -682,6 +703,7 @@ def sync_history():
     for r in list_runs():
         if r["status"] == "done" and not (cfg.HISTORY / f"{r['id']}.zip").is_file():
             update(r["id"], history=save_history(r["id"], r))
+    review.sync()
 
 
 def import_zip(data):
@@ -712,3 +734,6 @@ def import_zip(data):
     if state.get("status") == "done":
         update(run_id, history=save_history(run_id, state))
     return get(run_id)
+
+
+from . import review  # noqa: E402  (review memakai modul ini)

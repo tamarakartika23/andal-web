@@ -37,7 +37,21 @@ export default function Run({ run, act, status, setStatus }) {
 
       {run.status !== "done" && !running && <KeyForm status={status} setStatus={setStatus} />}
 
-      {run.status === "created" && (
+      {run.parent && (
+        <p className="notice warn">
+          Versi terkoreksi dari <a href={`#/run/${run.parent}/overview`}>run {run.parent}</a>. {number(run.checked.cr)} dari {number(run.checked.total)} CR hasil AI sudah diputuskan; sisanya dipakai apa adanya.
+        </p>
+      )}
+
+      {run.status === "created" && run.parent && (
+        <section className="card">
+          <h2>Jalankan versi terkoreksi</h2>
+          <p>Jawaban run asal dipakai lagi. AI hanya menilai polaritas CR yang dikoreksi atau ditambahkan ({number(run.estimate.calls)} panggilan, sekitar {usd(run.estimate.cost_usd)}), lalu membandingkannya dengan CR lain.</p>
+          <button className="primary" disabled={busy || !status?.key_set} onClick={() => send("start")}>Mulai run</button>
+        </section>
+      )}
+
+      {run.status === "created" && !run.parent && (
         <section className="card">
           <h2>Tahap 1: ekstraksi dan polaritas</h2>
           <p>
@@ -51,7 +65,9 @@ export default function Run({ run, act, status, setStatus }) {
       {run.status === "waiting" && (
         <section className="card">
           <h2>Tahap 2: bandingkan pasangan</h2>
-          <p>Ditemukan <strong>{number(run.candidates)} kebutuhan produk unik</strong>. {filtered
+          <p>Ditemukan <strong>{number(run.candidates)} kebutuhan produk unik</strong>. {run.parent
+            ? `${number(run.pairs)} pasangan belum pernah dibandingkan. ${number(run.pairs_known)} pasangan lain memakai jawaban run asal dan keputusan Anda.`
+            : filtered
             ? `Dari ${number(run.pairs_all)} pasangan, embedding memilih ${number(run.pairs)} yang cukup mirip untuk dibandingkan model. Sisanya dicatat "tidak dibandingkan".`
             : "Untuk menemukan yang bermakna sama, semuanya dibandingkan satu per satu."}</p>
           <dl className="facts">

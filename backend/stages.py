@@ -204,6 +204,135 @@ def group_equivalents(candidates, labels):
     return named, [r for r in equal if home[r["id_cr_a"]] != home[r["id_cr_b"]]]
 
 
+# ---------- koreksi peneliti (versi terkoreksi) ----------
+
+def corrected_extraction(extraction, polarity, review):
+    """(ekstraksi terkoreksi, polaritas yang tetap berlaku, {review_id: CR produk yang perlu dinilai AI}).
+
+    CR yang dikoreksi atau ditambahkan dinilai ulang, karena skor lama menjawab CR yang berbeda."""
+    marks, old = review["marks"], defaultdict(list)
+    for p in polarity:
+        old[p["id_cr_lokal"]].append(p)
+    out, kept, todo = [], [], {}
+    for r in extraction:
+        rid, crs, ask = r["review_id"], [], []
+        for c in r["cr"]:
+            m = marks.get("e:" + c["id_cr_lokal"], {})
+            if m.get("drop"):
+                continue
+            if m.get("v") == "no":
+                c = {**c, "rumusan_cr": m["cr"], "aspect_type": m["aspect"]}
+                if c["aspect_type"] == "product":
+                    ask.append(c)
+            else:
+                for p in old[c["id_cr_lokal"]]:
+                    q = marks.get(f"p:{p['id_cr_lokal']}@{p['id_evidence']}", {})
+                    if q.get("v") == "no":
+                        p = {**p, "dinilai": q["skor"] is not None, "skor": q["skor"] or 0.0, "alasan": ("Dikoreksi peneliti. " + q.get("why", "")).strip()}
+                    kept.append(p)
+            crs.append(c)
+        last = max((int(e["id_evidence"][1:]) for c in r["cr"] for e in c["evidence"]), default=0)
+        first = max((int(c["id_cr_lokal"].split("#H")[1]) for c in r["cr"] if "#H" in c["id_cr_lokal"]), default=0)
+        for n, x in enumerate(review["added"].get(rid, []), 1):
+            cid = f"{rid}#H{first + n:02d}"
+            c = {"id_cr_lokal": cid, "rumusan_cr": x["cr"], "aspect_type": x["aspect"],
+                 "evidence": [{"review_id": rid, "id_asal": cid, "id_evidence": f"E{last + n:02d}", "kutipan": x["quote"]}]}
+            crs.append(c)
+            if c["aspect_type"] == "product":
+                ask.append(c)
+        out.append({"review_id": rid, "cr": crs})
+        if ask:
+            todo[rid] = ask
+    return out, kept, todo
+
+
+def researcher_groups(masters, marks):
+    """(kelompok yang diputuskan peneliti, pasangan yang dipisahkan), memakai kunci rumusan karena ID kandidat berganti di setiap run."""
+    by_id, groups, apart = {m["id"]: m for m in masters}, [], set()
+    def left(m):
+        mark = marks.get("k:" + m["id"], {})
+        return {k for i, k in m["members"].items() if mark.get("v") != "no" or i in mark["keep"]}
+    for m in masters:
+        mark = marks.get("k:" + m["id"], {})
+        if mark.get("v") not in ("ok", "no"):
+            continue
+        g = left(m)
+        if mark["v"] == "no":
+            apart |= {frozenset((x, y)) for x in set(m["members"].values()) - g for y in g}
+            for j in mark["join"]:
+                g = g | left(by_id[j])
+        groups.append(g)
+    merged = []
+    for g in groups:
+        for other in [x for x in merged if x & g]:
+            merged.remove(other)
+            g = g | other
+        merged.append(g)
+    return merged, apart
+
+
+def group_with_decisions(candidates, labels, groups):
+    """Seperti group_equivalents, tetapi kelompok peneliti dan kelompok run asal tetap utuh. CR baru boleh masuk bila equivalent dengan semua anggotanya."""
+    equal = {frozenset((r["id_cr_a"], r["id_cr_b"])) for r in labels if r["relation"] == "equivalent"}
+    fixed, taken = [sorted(g) for g in groups if g], {i for g in groups for i in g}
+    for g in sorted(fixed, key=lambda g: (-len(g), g)):
+        for c in sorted(x["id_candidate"] for x in candidates):
+            if c not in taken and all(frozenset((c, i)) in equal for i in g):
+                g.append(c)
+                taken.add(c)
+        g.sort()
+    rest = [c for c in candidates if c["id_candidate"] not in taken]
+    free = {c["id_candidate"] for c in rest}
+    others, _ = group_equivalents(rest, [r for r in labels if r["id_cr_a"] in free and r["id_cr_b"] in free])
+    named = {f"G{n:04d}": g for n, g in enumerate(sorted([*fixed, *others.values()]), 1)}
+    home = {i: k for k, g in named.items() for i in g}
+    return named, [r for r in labels if r["relation"] == "equivalent" and home[r["id_cr_a"]] != home[r["id_cr_b"]]]
+
+
+def known_labels(pairs, by_id, origin):
+    """({pair_id: label} yang tidak perlu ditanyakan lagi, kelompok yang dipertahankan, dalam ID kandidat). Jawaban run asal dipakai lagi supaya beda hasil hanya berasal dari koreksi."""
+    ids = {same_wording_key(c["rumusan_cr"]): i for i, c in by_id.items()}
+    keys, flip = {i: k for k, i in ids.items()}, {"a_parent_of_b": "b_parent_of_a", "b_parent_of_a": "a_parent_of_b"}
+    old = {}
+    for r in origin["labels"]:
+        rest = {k: r[k] for k in ("perlu_review", "alasan")}
+        old[r["a"], r["b"]] = {"relation": r["relation"], **rest}
+        old[r["b"], r["a"]] = {"relation": flip.get(r["relation"], r["relation"]), **rest}
+    decided, apart = researcher_groups(origin["masters"], origin["review"]["marks"])
+    groups = [{ids[k] for k in g if k in ids} for g in decided]
+    settled = {k for g in decided for k in g} | {k for x in apart for k in x}
+    # Kelompok lain dipertahankan. Tanpa ini, kelompok yang seri dapat berubah hanya karena ID kandidat diacak ulang.
+    kept = [{ids[k] for k in m["members"].values() if k in ids and k not in settled} for m in origin["masters"]]
+    out = {}
+    for p, (a, b) in pairs.items():
+        together, x = any(a in g and b in g for g in groups), old.get((keys[a], keys[b]))
+        if together and (not x or x["relation"] != "equivalent"):
+            x = {"relation": "equivalent", "perlu_review": False, "alasan": "Digabung peneliti."}
+        elif not together and frozenset((keys[a], keys[b])) in apart:
+            x = {"relation": "related", "perlu_review": False, "alasan": "Dipisahkan peneliti."}
+        if x:
+            out[p] = {"pair_id": p, "id_cr_a": a, "id_cr_b": b, **x}
+    return out, groups + kept
+
+
+def known_choices(groups, by_id, origin):
+    """Rumusan wakil yang sudah ada: pilihan peneliti, lalu wakil lama bila anggotanya tidak berubah."""
+    marks, picked, old = origin["review"]["marks"], [], {}
+    for m in origin["masters"]:
+        mark = marks.get("k:" + m["id"], {})
+        if mark.get("v") == "no":
+            picked.append(m["members"][mark["rep"]])
+        old[frozenset(m["members"].values())] = m["members"][m["rep"]]
+    out = {}
+    for g, members in groups.items():
+        ids = {same_wording_key(by_id[i]["rumusan_cr"]): i for i in members}
+        human = next((k for k in picked if k in ids), None)
+        key = human or old.get(frozenset(ids))
+        if len(members) > 1 and key:
+            out[g] = {"id_kelompok": g, "id_wakil": ids[key], "alasan": "Dipilih peneliti." if human else "Sama dengan run asal."}
+    return out
+
+
 # ---------- 6. rumusan wakil dan Master CR ----------
 
 def choice_prompt(product, batch, groups, by_id):

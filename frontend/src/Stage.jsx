@@ -1,5 +1,7 @@
-import { fileUrl } from "./api.js";
+import { useState } from "react";
+import { DEMO, fileUrl } from "./api.js";
 import { number } from "./format.js";
+import Review from "./Review.jsx";
 import { Alert, CleaningFacts, DataTable, PageHead, Score, useData } from "./ui.jsx";
 
 const quote = (r) => `“${r.kutipan}”`;
@@ -57,14 +59,30 @@ const VIEWS = {
 
 export default function Stage({ page, run }) {
   const view = VIEWS[page];
+  const reviewable = !DEMO && run.status === "done" && ["ekstraksi", "polaritas", "konsolidasi"].includes(page);
+  const [checking, setChecking] = useState(true);
   // Tahap berubah saat run berjalan; log bertambah pada setiap panggilan
   const { data, error } = useData(`/runs/${run.id}/stage/${page}`, `${run.status} ${run.step} ${page === "log" ? run.done : ""}`);
   const { data: results } = useData(page === "konsolidasi" && run.status === "done" ? `/runs/${run.id}/results` : null, run.status);
   return (
     <>
       <PageHead label={view.label} title={view.title} intro={view.intro}>
+        {reviewable && (
+          <div className="tabs" role="group" aria-label="Tampilan">
+            <button aria-pressed={checking} onClick={() => setChecking(true)}>Periksa</button>
+            <button aria-pressed={!checking} onClick={() => setChecking(false)}>Tabel</button>
+          </div>
+        )}
         {data?.length > 0 && <a className="button" download href={fileUrl(`/runs/${run.id}/stage/${page}/csv`)}>↓ Unduh CSV tahap ini</a>}
       </PageHead>
+      {reviewable && checking ? <Review page={page} run={run} /> : <Results page={page} run={run} view={view} data={data} error={error} results={results} />}
+    </>
+  );
+}
+
+function Results({ page, run, view, data, error, results }) {
+  return (
+    <>
       <Alert>{error}</Alert>
       {!data && !error && <p className="muted">Memuat...</p>}
       {page === "pembersihan" && run.cleaning && <section className="card"><CleaningFacts info={run.cleaning} /></section>}

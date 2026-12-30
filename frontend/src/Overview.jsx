@@ -1,4 +1,4 @@
-import { fileUrl } from "./api.js";
+import { DEMO, fileUrl } from "./api.js";
 import { date, number } from "./format.js";
 import { MapCard } from "./PriorityMap.jsx";
 import { PriorityTable } from "./Results.jsx";
@@ -10,6 +10,8 @@ export default function Overview({ run }) {
   const { data: extraction } = useData(`/runs/${run.id}/stage/ekstraksi`, key);
   const { data: polarity } = useData(`/runs/${run.id}/stage/polaritas`, key);
   const { data: results, error } = useData(done ? `/runs/${run.id}/results` : null, key);
+
+  const { data: origin } = useData(run.parent && done && !DEMO ? `/runs/${run.id}/origin` : null, key);
 
   const crs = extraction?.length ? new Set(extraction.map((r) => r.id_cr)).size : null;
   const masters = results?.rows.length ?? null;
@@ -33,6 +35,12 @@ export default function Overview({ run }) {
           {run.excluded.length > 0 && ` ${run.excluded.length} ulasan tidak ikut dianalisis karena gagal diproses.`}
         </p>
       )}
+      {run.parent && (
+        <p className="notice warn">
+          Versi terkoreksi oleh satu peneliti yang melihat jawaban AI. {number(run.checked.cr)} dari {number(run.checked.total)} CR hasil AI sudah diputuskan; sisanya dipakai apa adanya.
+        </p>
+      )}
+      {origin && results && <Compare origin={origin} rows={results.rows.filter((r) => r.selected)} />}
       <dl className="tiles">
         <div><dt>Ulasan</dt><dd>{number(run.reviews)}</dd><small>{run.cleaning ? `dari ${number(run.cleaning.rows)} baris, setelah dibersihkan` : `${number(run.reviews_filled)} berisi teks`}</small></div>
         <div><dt>CR terekstraksi</dt><dd>{number(crs)}</dd><small>Semua jenis aspek</small></div>
@@ -78,5 +86,22 @@ export default function Overview({ run }) {
         </section>
       )}
     </>
+  );
+}
+
+/** Kandidat HoQ sebelum dan sesudah koreksi. */
+function Compare({ origin, rows }) {
+  const list = (title, items) => (
+    <div>
+      <h3>{title}</h3>
+      {items.length === 0 && <p className="muted">Tidak ada kandidat.</p>}
+      <ul>{items.map((r) => <li key={r.cr}>{r.cr}<small className="muted id">{number(r.reviews)} ulasan · I {number(r.importance, 2)} · S {number(r.satisfaction, 2)} · O {number(r.opportunity, 2)}</small></li>)}</ul>
+    </div>
+  );
+  return (
+    <section className="card">
+      <div className="row spread"><h2>Kandidat HoQ sebelum dan sesudah koreksi</h2><a href={`#/run/${origin.id}/overview`}>Buka run asal</a></div>
+      <div className="columns">{list("Asli AI", origin.rows)}{list("Terkoreksi", rows)}</div>
+    </section>
   );
 }
