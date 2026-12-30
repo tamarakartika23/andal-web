@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "76247071418#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan bagus dan rapi tanpa penguat khusus.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "76247071418#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan produk pas saat dipakai sebagai pujian biasa.",
+  "skor": 0.5
+ }
+]

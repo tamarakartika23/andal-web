@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "32000880159#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut beberapa jahitan finishingnya kurang rapi, sehingga menilai jahitan tidak rapi.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "32000880159#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ada noda sedikit di bagian outsole, sehingga menilai outsole tidak sepenuhnya bersih.",
+  "skor": -0.5
+ }
+]

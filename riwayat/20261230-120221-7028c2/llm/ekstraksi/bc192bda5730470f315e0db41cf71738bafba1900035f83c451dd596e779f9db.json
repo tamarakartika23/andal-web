@@ -1,0 +1,28 @@
+[
+ {
+  "id_cr_lokal": "32000880159#C01",
+  "rumusan_cr": "Jahitan produk rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "32000880159",
+    "id_asal": "32000880159#C01",
+    "id_evidence": "E01",
+    "kutipan": "ada beberapa jahitan yang finishing nya kurang rapih"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "32000880159#C02",
+  "rumusan_cr": "Bagian outsole bersih dari noda",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "32000880159",
+    "id_asal": "32000880159#C02",
+    "id_evidence": "E02",
+    "kutipan": "di bagian outsole ada noda sedikit"
+   }
+  ]
+ }
+]

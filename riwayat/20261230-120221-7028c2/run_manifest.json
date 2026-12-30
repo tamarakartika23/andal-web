@@ -1,0 +1,84 @@
+{
+ "product_context": "Aero Street Hoops Low 2.0_30 ulasan_teks bersih",
+ "date": "2026-12-30T12:13:47",
+ "mode": "Eksploratif (ANDAL Web); belum divalidasi",
+ "source_file": "ulasan_30.csv",
+ "generated_ids": false,
+ "models": {
+  "ekstraksi": {
+   "name": "Qwen3.5 397B (non-thinking)",
+   "model": "qwen/qwen3.5-397b-a17b",
+   "tag": "deepinfra/fp8",
+   "params": {
+    "reasoning": {
+     "enabled": false
+    },
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20,
+    "min_p": 0.0,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "repetition_penalty": 1.0
+   }
+  },
+  "polaritas": {
+   "name": "DeepSeek V4.1 Flash",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "tag": "deepinfra/fp8",
+   "params": {}
+  },
+  "relasi": {
+   "name": "DeepSeek V4.1 Flash",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "tag": "deepinfra/fp8",
+   "params": {}
+  },
+  "wakil": {
+   "name": "DeepSeek V4.1 Flash",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "tag": "deepinfra/fp8",
+   "params": {}
+  }
+ },
+ "prompt_sha256": {
+  "ekstraksi": "6f877fd5558c52cc0a4792b8e2c4b86493b0fab87759831234914ebde88139bd",
+  "polaritas": "ca34ce794cc8aa38e60ba8f09b7f601279cbb0e4cf0cdff31d93221f3ac0654d",
+  "relasi": "89662a9bda819be61b73ae9c8af25ba00079352e9a9a457ce172ec938dc8ec38",
+  "wakil": "6aa6ba306e8519a33e068742b9e3680a09c84c19e7d369306f6d850d6b0cad4a"
+ },
+ "input_sha256": "ca5b52fdcbb8f3e4aec3a354d0e93bfc62c5b3fae288ff48f1282bfbb1bfc44d",
+ "cleaning": {
+  "rows": 30,
+  "used": 30,
+  "empty": 0,
+  "duplicate": 0,
+  "only_template": 0,
+  "with_template": 0,
+  "template_lines": 0,
+  "flattened": false,
+  "extra_labels": [],
+  "unknown_labels": [
+   {
+    "label": "ulasan utama",
+    "count": 1
+   }
+  ],
+  "text_column": "review_text_clean_bebas",
+  "follow_up_column": "",
+  "strip_template": true
+ },
+ "seed": 20261221,
+ "pairing": "embedding",
+ "embedding": {
+  "model": "openai/text-embedding-3-large",
+  "tag": "openai",
+  "dimensions": 3072,
+  "top_k": 10,
+  "threshold": 0.5
+ },
+ "pairs": 228,
+ "pairs_all": 903,
+ "excluded_reviews": [],
+ "cost_usd": 0.1451698642
+}

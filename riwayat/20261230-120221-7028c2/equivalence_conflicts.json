@@ -1,0 +1,58 @@
+[
+ {
+  "pair_id": "PR0211",
+  "id_cr_a": "P0006",
+  "id_cr_b": "P0017",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Ukuran produk pas dan produk pas saat dipakai menyatakan kebutuhan kecocokan yang sama."
+ },
+ {
+  "pair_id": "PR0242",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0012",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Keduanya menyatakan kebutuhan ukuran sepatu yang pas/tidak kebesaran atau kekecilan; perbedaan redaksi tidak mengubah inti kebutuhan."
+ },
+ {
+  "pair_id": "PR0259",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0029",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Tidak kebesaran/kekecilan dan ukuran presisi sama-sama menyatakan kebutuhan ukuran yang tepat/sesuai."
+ },
+ {
+  "pair_id": "PR0376",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0012",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Keduanya menuntut ukuran sepatu yang pas; tidak longgar hanya penegasan dari ukuran pas."
+ },
+ {
+  "pair_id": "PR0492",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0038",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Keduanya menyatakan kebutuhan jahitan/benang sepatu bagus dan rapi dengan tingkat detail setara."
+ },
+ {
+  "pair_id": "PR0516",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0034",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Dalam konteks produk sepatu, 'jahitan produk rapi' dan 'jahitan sepatu rapi' menyatakan kebutuhan yang sama."
+ },
+ {
+  "pair_id": "PR0658",
+  "id_cr_a": "P0021",
+  "id_cr_b": "P0029",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "'Ukuran sepatu sesuai nomor tertera' dan 'ukuran sepatu presisi' menyatakan kebutuhan akurasi ukuran yang sama."
+ }
+]

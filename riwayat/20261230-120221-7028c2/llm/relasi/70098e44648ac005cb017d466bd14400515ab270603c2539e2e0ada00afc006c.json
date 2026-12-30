@@ -1,0 +1,162 @@
+[
+ {
+  "pair_id": "PR0595",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0035",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang bau lem, CR B tentang warna putih; atribut dan kebutuhan berbeda tanpa keterkaitan semantik yang jelas."
+ },
+ {
+  "pair_id": "PR0385",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0021",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait ukuran sepatu, tetapi A menekankan pas/tidak longgar saat dipakai, sedangkan B menekankan kesesuaian dengan nomor yang tertera; tidak jelas parent-child."
+ },
+ {
+  "pair_id": "PR0076",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0036",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya menyangkut kekuatan komponen agar tidak mudah lepas/terkelupas, tetapi bagian yang berbeda (insole vs jahitan tali) sehingga bukan parent-child."
+ },
+ {
+  "pair_id": "PR0900",
+  "id_cr_a": "P0040",
+  "id_cr_b": "P0043",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang bekas tekanan cetakan, CR B tentang ketebalan bahan; atribut berbeda dan tidak ada keterkaitan konsolidasi yang jelas."
+ },
+ {
+  "pair_id": "PR0090",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0010",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "Kualitas baik adalah kebutuhan umum, sedangkan daya tahan lama/awet merupakan aspek spesifik dari kualitas produk."
+ },
+ {
+  "pair_id": "PR0876",
+  "id_cr_a": "P0036",
+  "id_cr_b": "P0037",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya tentang kekuatan sambungan komponen, tetapi A spesifik pada jahitan tali dan B pada perekat/lem; tidak ada hubungan parent-child yang jelas."
+ },
+ {
+  "pair_id": "PR0533",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0024",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya merupakan dimensi kualitas produk, yaitu daya tahan dan konsistensi kualitas antar pembelian; berbeda namun terkait."
+ },
+ {
+  "pair_id": "PR0345",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0013",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang daya tahan produk, CR B tentang ketebalan busa; atribut berbeda dan tidak ada hubungan semantik langsung."
+ },
+ {
+  "pair_id": "PR0391",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0027",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait kenyamanan pemakaian; ukuran pas/tidak longgar dan tidak menyebabkan lecet saat dipakai lama adalah kebutuhan berbeda yang berhubungan."
+ },
+ {
+  "pair_id": "PR0574",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0039",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang produk pas dipakai, CR B tentang warna sesuai harapan; atribut berbeda tanpa keterkaitan semantik."
+ },
+ {
+  "pair_id": "PR0126",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0007",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Keduanya menyatakan kebutuhan ukuran sepatu yang pas, tidak sempit, dan tidak kebesaran/kekecilan; perbedaan redaksi tidak mengubah kebutuhan dasarnya."
+ },
+ {
+  "pair_id": "PR0482",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0028",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "Jahitan bagus dan rapi mencakup aspek tidak adanya bekas benang yang tidak dipotong; B lebih spesifik daripada A."
+ },
+ {
+  "pair_id": "PR0699",
+  "id_cr_a": "P0023",
+  "id_cr_b": "P0029",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait ukuran sepatu, tetapi A tentang ketersediaan ukuran wanita 41-44 dan B tentang presisi ukuran; tidak ada hubungan parent-child yang jelas."
+ },
+ {
+  "pair_id": "PR0525",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0043",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang kerapian jahitan, CR B tentang ketebalan bahan; atribut berbeda dan tidak terkait langsung."
+ },
+ {
+  "pair_id": "PR0390",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0026",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait kenyamanan pemakaian; ukuran pas/tidak longgar dan tidak menyebabkan kaki pegal saat dipakai lama adalah kebutuhan berbeda yang berhubungan."
+ },
+ {
+  "pair_id": "PR0349",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0017",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang daya tahan produk, CR B tentang produk pas dipakai; atribut berbeda tanpa keterkaitan semantik."
+ },
+ {
+  "pair_id": "PR0736",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0029",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang kerapian outsole belakang, CR B tentang presisi ukuran; atribut berbeda dan tidak terkait langsung."
+ },
+ {
+  "pair_id": "PR0756",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0032",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A tentang kaki tidak pegal, CR B tentang karet outsole tidak berantakan; meskipun keduanya bagian sepatu, kebutuhan dan atributnya berbeda."
+ },
+ {
+  "pair_id": "PR0253",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0023",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait ukuran sepatu, tetapi A tentang ukuran tidak kebesaran/kekecilan dan B tentang ketersediaan ukuran wanita 41-44; berbeda namun berhubungan."
+ },
+ {
+  "pair_id": "PR0782",
+  "id_cr_a": "P0027",
+  "id_cr_b": "P0042",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Benang dalam sepatu yang keluar dapat memengaruhi lecet pada kaki; keduanya terkait kenyamanan, tetapi bukan hubungan parent-child yang jelas."
+ }
+]

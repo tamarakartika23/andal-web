@@ -1,0 +1,162 @@
+[
+ {
+  "pair_id": "PR0681",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0031",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0022 tentang kebersihan/bercak, P0031 tentang desain estetika; tidak ada keterkaitan semantik langsung."
+ },
+ {
+  "pair_id": "PR0493",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0039",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0014 tentang kualitas jahitan, P0039 tentang kesesuaian warna; atribut berbeda dan tidak terkait langsung."
+ },
+ {
+  "pair_id": "PR0262",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0032",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0007 tentang ukuran sepatu, P0032 tentang kerapian karet outsole; aspek berbeda."
+ },
+ {
+  "pair_id": "PR0387",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0023",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya membahas ukuran sepatu, tetapi P0011 tentang pas/tidak longgar dan P0023 tentang ketersediaan ukuran wanita; berbeda namun terkait."
+ },
+ {
+  "pair_id": "PR0096",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0016",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "P0016 daya tahan lama adalah aspek spesifik dari P0003 kualitas baik; hubungan parent-child."
+ },
+ {
+  "pair_id": "PR0150",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0031",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0004 tentang ukuran/pas, P0031 tentang desain; aspek berbeda."
+ },
+ {
+  "pair_id": "PR0568",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0033",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0017 tentang pas dipakai, P0033 tentang bebas goresan; tidak ada hubungan relevan."
+ },
+ {
+  "pair_id": "PR0804",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0035",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0029 tentang presisi ukuran, P0035 tentang warna putih bersih; aspek berbeda."
+ },
+ {
+  "pair_id": "PR0292",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0027",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "P0027 tidak menyebabkan lecet adalah aspek spesifik dari P0008 nyaman digunakan."
+ },
+ {
+  "pair_id": "PR0007",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0008",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0001 tentang ukuran longgar untuk kaos kaki, P0008 tentang kenyamanan; keduanya terkait pengalaman pakai tetapi kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0730",
+  "id_cr_a": "P0024",
+  "id_cr_b": "P0041",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0024 konsistensi kualitas dan P0041 pengetatan QC memiliki keterkaitan kualitas, tetapi bukan parent-child."
+ },
+ {
+  "pair_id": "PR0531",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0022",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0016 daya tahan dan P0022 bebas bercak adalah atribut kualitas berbeda."
+ },
+ {
+  "pair_id": "PR0011",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0012",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0001 ukuran longgar untuk kaos kaki dan P0012 ukuran pas untuk kaki tertentu; keduanya soal ukuran tetapi kebutuhan spesifik berbeda."
+ },
+ {
+  "pair_id": "PR0300",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0035",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0008 kenyamanan dan P0035 warna putih bersih; aspek berbeda."
+ },
+ {
+  "pair_id": "PR0586",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0026",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "P0018 bau lem dan P0026 kaki pegal; tidak ada hubungan relevan."
+ },
+ {
+  "pair_id": "PR0737",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0030",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0025 kerapian outsole belakang dan P0030 bercak hitam di ujung sama-sama terkait finishing/cacat fisik, tetapi kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0881",
+  "id_cr_a": "P0036",
+  "id_cr_b": "P0042",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0036 kekuatan jahitan tali dan P0042 benang dalam tidak terlihat sama-sama terkait jahitan/benang, tetapi kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0006",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0007",
+  "relation": "b_parent_of_a",
+  "perlu_review": false,
+  "alasan": "P0007 ukuran tidak kebesaran/kekecilan lebih umum; P0001 cukup longgar untuk kaos kaki adalah kebutuhan ukuran yang lebih spesifik."
+ },
+ {
+  "pair_id": "PR0241",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0011",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "P0007 ukuran tidak kebesaran/kekecilan lebih umum; P0011 pas dan tidak longgar adalah spesifikasi ukuran yang lebih khusus."
+ },
+ {
+  "pair_id": "PR0674",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0024",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "P0022 bebas bercak dan P0024 konsistensi kualitas sama-sama terkait kualitas, tetapi dimensi kebutuhan berbeda."
+ }
+]

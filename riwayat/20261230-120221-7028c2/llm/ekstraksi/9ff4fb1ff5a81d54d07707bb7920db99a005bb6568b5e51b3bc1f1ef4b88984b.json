@@ -1,0 +1,34 @@
+[
+ {
+  "id_cr_lokal": "36047433635#C01",
+  "rumusan_cr": "Produk memiliki kualitas yang baik",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "36047433635",
+    "id_asal": "36047433635#C01",
+    "id_evidence": "E01",
+    "kutipan": "bagus pls"
+   },
+   {
+    "review_id": "36047433635",
+    "id_asal": "36047433635#C01",
+    "id_evidence": "E02",
+    "kutipan": "ga nyangka bakalan sebagus ini"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "36047433635#C02",
+  "rumusan_cr": "Harga produk terjangkau sesuai anggaran",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "36047433635",
+    "id_asal": "36047433635#C02",
+    "id_evidence": "E03",
+    "kutipan": "buat budget 100 ribuan"
+   }
+  ]
+ }
+]

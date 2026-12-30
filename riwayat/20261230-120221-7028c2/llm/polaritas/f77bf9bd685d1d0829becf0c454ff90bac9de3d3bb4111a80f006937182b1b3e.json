@@ -1,0 +1,30 @@
+[
+ {
+  "id_cr_lokal": "104703578635#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut warna sepatu putih bersih sebagai pujian.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan sepatu rapi.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ukuran sepatu presisi.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak ada masalah kebesaran atau kekecilan ukuran.",
+  "skor": 0.5
+ }
+]

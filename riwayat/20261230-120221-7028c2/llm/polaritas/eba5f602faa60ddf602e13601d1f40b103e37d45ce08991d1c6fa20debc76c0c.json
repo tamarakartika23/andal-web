@@ -1,0 +1,23 @@
+[
+ {
+  "id_cr_lokal": "21293201629#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan konsistensi kualitas sangat memuaskan setelah beberapa kali pembelian.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "21293201629#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Insole sudah terkelupas dalam waktu kurang dari dua minggu.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "21293201629#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Permintaan memperhatikan lem muncul setelah insole terkelupas, menunjukkan perekat tidak tahan lama.",
+  "skor": -1.0
+ }
+]

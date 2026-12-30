@@ -1,0 +1,2 @@
+﻿id_master,rumusan_cr,jumlah_evidence,frekuensi,jumlah_review_dinilai,polaritas_rata_rata,importance,satisfaction,opportunity,ranking,opportunity_threshold,kategori_opportunity,wilayah_opportunity,kategori_ipa_kano,status_evidence,evidence_terbatas,kandidat_hoq
+MP0015,Jahitan produk rapi,5,5,5,-0.3,1.0,0.35,1.65,1,0.07361111111111111,high opportunity,underserved,one-dimensional,terbatas,True,True

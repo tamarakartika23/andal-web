@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "36047433635#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut produk bagus, pujian biasa terhadap kualitas.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "36047433635#C01",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak menyangka produk sebagus ini, pujian kuat terhadap kualitas.",
+  "skor": 1.0
+ }
+]

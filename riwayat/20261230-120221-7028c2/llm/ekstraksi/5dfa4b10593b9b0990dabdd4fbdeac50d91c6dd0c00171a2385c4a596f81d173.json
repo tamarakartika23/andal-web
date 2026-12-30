@@ -1,0 +1,67 @@
+[
+ {
+  "id_cr_lokal": "36469126072#C01",
+  "rumusan_cr": "Produk tidak memiliki bekas benang yang tidak dipotong",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C01",
+    "id_evidence": "E01",
+    "kutipan": "tapi ada bekas benang yg g di potong"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "36469126072#C02",
+  "rumusan_cr": "Jumlah produk yang diterima sesuai pesanan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C02",
+    "id_evidence": "E02",
+    "kutipan": "jumlah nya juga lebih dari 2"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "36469126072#C03",
+  "rumusan_cr": "Warna produk sesuai dengan yang diharapkan",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C03",
+    "id_evidence": "E03",
+    "kutipan": "dari warna oke sesuai putih bersih"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "36469126072#C04",
+  "rumusan_cr": "Produk tidak memiliki bercak",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C04",
+    "id_evidence": "E04",
+    "kutipan": "walau ada bercak kecil seperti di foto"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "36469126072#C05",
+  "rumusan_cr": "Produk memiliki daya tahan yang lama",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C05",
+    "id_evidence": "E05",
+    "kutipan": "moga awet aja"
+   }
+  ]
+ }
+]

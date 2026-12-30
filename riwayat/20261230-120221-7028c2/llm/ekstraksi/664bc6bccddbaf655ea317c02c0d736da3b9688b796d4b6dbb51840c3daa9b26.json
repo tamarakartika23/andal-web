@@ -1,0 +1,41 @@
+[
+ {
+  "id_cr_lokal": "76247071418#C01",
+  "rumusan_cr": "Produk diterima dalam kondisi tidak rusak",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "76247071418",
+    "id_asal": "76247071418#C01",
+    "id_evidence": "E01",
+    "kutipan": "Barang sampe dengan selamat tidak ada rusak"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "76247071418#C02",
+  "rumusan_cr": "Jahitan produk bagus dan rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "76247071418",
+    "id_asal": "76247071418#C02",
+    "id_evidence": "E02",
+    "kutipan": "jahitan bagus rapih"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "76247071418#C03",
+  "rumusan_cr": "Produk pas saat dipakai",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "76247071418",
+    "id_asal": "76247071418#C03",
+    "id_evidence": "E03",
+    "kutipan": "pas dipakai"
+   }
+  ]
+ }
+]

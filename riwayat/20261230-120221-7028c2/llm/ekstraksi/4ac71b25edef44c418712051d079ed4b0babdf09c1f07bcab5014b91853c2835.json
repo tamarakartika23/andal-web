@@ -1,0 +1,67 @@
+[
+ {
+  "id_cr_lokal": "41536992667#C01",
+  "rumusan_cr": "Kualitas jahitan benang sepatu baik dan rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C01",
+    "id_evidence": "E01",
+    "kutipan": "Hanya kasih saran, benang nya tolong diperbaiki lagi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "41536992667#C02",
+  "rumusan_cr": "Sepatu tidak berbau lem yang tidak enak",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C02",
+    "id_evidence": "E02",
+    "kutipan": "bau lem yg tidak enak"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "41536992667#C03",
+  "rumusan_cr": "Benang di bagian dalam sepatu tidak terlihat keluar",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C03",
+    "id_evidence": "E03",
+    "kutipan": "benang yg di dalam sepatu nya keliatan keluar"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "41536992667#C04",
+  "rumusan_cr": "Ukuran sepatu yang diterima sesuai dengan pesanan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C04",
+    "id_evidence": "E04",
+    "kutipan": "datang nya pas ukuran 42"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "41536992667#C05",
+  "rumusan_cr": "Kondisi kardus pengiriman baik dan tidak rusak",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C05",
+    "id_evidence": "E05",
+    "kutipan": "kardus yang rusak itu emng dari gudang shopee nya yg lempar² barang"
+   }
+  ]
+ }
+]

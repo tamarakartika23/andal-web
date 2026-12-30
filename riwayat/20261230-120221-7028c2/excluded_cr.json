@@ -1,0 +1,142 @@
+[
+ {
+  "id_cr_lokal": "75516547433#C05",
+  "rumusan_cr": "Pesanan yang dikirim telah melalui pemeriksaan kualitas (quality control)",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C05",
+    "id_evidence": "E05",
+    "kutipan": "barang yang dikirim seperti tidak lolos Quality control"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "75516547433#C06",
+  "rumusan_cr": "Tim packing memeriksa pesanan sesuai catatan khusus pembeli",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C06",
+    "id_evidence": "E06",
+    "kutipan": "padahal udah gue kasih noted dipesanannya biar tim packing cek lagi"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "36469126072#C02",
+  "rumusan_cr": "Jumlah produk yang diterima sesuai pesanan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "36469126072",
+    "id_asal": "36469126072#C02",
+    "id_evidence": "E02",
+    "kutipan": "jumlah nya juga lebih dari 2"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "78854399566#C03",
+  "rumusan_cr": "Kemasan produk dilapisi bubble wrap",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "78854399566",
+    "id_asal": "78854399566#C03",
+    "id_evidence": "E03",
+    "kutipan": "peking transparan tanpa bablerap"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "26939349292#C01",
+  "rumusan_cr": "Ketersediaan ukuran produk yang lengkap sesuai keinginan pelanggan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "26939349292",
+    "id_asal": "26939349292#C01",
+    "id_evidence": "E01",
+    "kutipan": "Sayang size 44 habis"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "36047433635#C02",
+  "rumusan_cr": "Harga produk terjangkau sesuai anggaran",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "36047433635",
+    "id_asal": "36047433635#C02",
+    "id_evidence": "E03",
+    "kutipan": "buat budget 100 ribuan"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "41536992667#C04",
+  "rumusan_cr": "Ukuran sepatu yang diterima sesuai dengan pesanan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C04",
+    "id_evidence": "E04",
+    "kutipan": "datang nya pas ukuran 42"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "41536992667#C05",
+  "rumusan_cr": "Kondisi kardus pengiriman baik dan tidak rusak",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "41536992667",
+    "id_asal": "41536992667#C05",
+    "id_evidence": "E05",
+    "kutipan": "kardus yang rusak itu emng dari gudang shopee nya yg lempar² barang"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "76247071418#C01",
+  "rumusan_cr": "Produk diterima dalam kondisi tidak rusak",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "76247071418",
+    "id_asal": "76247071418#C01",
+    "id_evidence": "E01",
+    "kutipan": "Barang sampe dengan selamat tidak ada rusak"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ },
+ {
+  "id_cr_lokal": "90470189248#C01",
+  "rumusan_cr": "Kemasan pengiriman tidak penyok dan memiliki ukuran yang longgar untuk melindungi produk",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "90470189248",
+    "id_asal": "90470189248#C01",
+    "id_evidence": "E01",
+    "kutipan": "Dus penyok parah, ngepres bgt ukurannya ku kira ukr 40 ada longgar nya dikit ternyata ngepres bgt"
+   }
+  ],
+  "alasan_exclusion": "non_product"
+ }
+]

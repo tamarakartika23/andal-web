@@ -1,0 +1,1826 @@
+[
+ {
+  "pair_id": "PR0002",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0003",
+  "cosine_similarity": 0.526051,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0003",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0004",
+  "cosine_similarity": 0.721419,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0006",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0007",
+  "cosine_similarity": 0.556877,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0007",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0008",
+  "cosine_similarity": 0.561211,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0010",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0011",
+  "cosine_similarity": 0.603471,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0011",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.738693,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0020",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0021",
+  "cosine_similarity": 0.50861,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0022",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.501635,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0025",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.517904,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0026",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.523138,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0030",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.507737,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0045",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0005",
+  "cosine_similarity": 0.518072,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0050",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0010",
+  "cosine_similarity": 0.520262,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0056",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0016",
+  "cosine_similarity": 0.529641,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0058",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0018",
+  "cosine_similarity": 0.544436,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0059",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0019",
+  "cosine_similarity": 0.522074,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0066",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.61274,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0067",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.620984,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0072",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.63403,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0076",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.530846,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0077",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.510426,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0082",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.556093,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0084",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0004",
+  "cosine_similarity": 0.629003,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0089",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0009",
+  "cosine_similarity": 0.5181,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0090",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0010",
+  "cosine_similarity": 0.680639,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0092",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.561713,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0093",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0013",
+  "cosine_similarity": 0.542367,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0094",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0014",
+  "cosine_similarity": 0.591886,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0095",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0015",
+  "cosine_similarity": 0.556679,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0096",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0016",
+  "cosine_similarity": 0.710242,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0097",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.597503,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0100",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0020",
+  "cosine_similarity": 0.53908,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0102",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.641917,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0104",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.796631,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0108",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.576532,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0111",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.722603,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0113",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.537717,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0117",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.518184,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0118",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.565707,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0119",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.60293,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0120",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.503051,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0121",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0041",
+  "cosine_similarity": 0.558628,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0123",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.524871,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0125",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0006",
+  "cosine_similarity": 0.590277,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0126",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0007",
+  "cosine_similarity": 0.607122,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0130",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0011",
+  "cosine_similarity": 0.64303,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0131",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.760702,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0136",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.552154,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0141",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.557181,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0143",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.532758,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0147",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.561677,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0150",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.598632,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0158",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.512935,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0176",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0019",
+  "cosine_similarity": 0.733647,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0182",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0025",
+  "cosine_similarity": 0.909512,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0186",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.528404,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0187",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.546156,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0189",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.669968,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0191",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.660926,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0192",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.56215,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0193",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.552864,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0195",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.636674,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0199",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.58303,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0205",
+  "id_cr_a": "P0006",
+  "id_cr_b": "P0011",
+  "cosine_similarity": 0.564652,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0206",
+  "id_cr_a": "P0006",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.555516,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0211",
+  "id_cr_a": "P0006",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.606284,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0223",
+  "id_cr_a": "P0006",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.500312,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0238",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0008",
+  "cosine_similarity": 0.547044,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0241",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0011",
+  "cosine_similarity": 0.760993,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0242",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.625541,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0248",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0018",
+  "cosine_similarity": 0.601313,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0251",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0021",
+  "cosine_similarity": 0.654226,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0253",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.538985,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0256",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.555528,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0257",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.544654,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0259",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.671484,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0260",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.594056,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0262",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.548766,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0276",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0011",
+  "cosine_similarity": 0.568598,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0277",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.535787,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0283",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0018",
+  "cosine_similarity": 0.587693,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0286",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0021",
+  "cosine_similarity": 0.528772,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0288",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.501238,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0291",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.654738,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0292",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.637779,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0294",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.525468,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0299",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.548185,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0300",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.530321,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0313",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0014",
+  "cosine_similarity": 0.857545,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0314",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0015",
+  "cosine_similarity": 0.870926,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0321",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.533564,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0327",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.628149,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0332",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.587776,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0333",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.687737,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0335",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.540196,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0337",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.589872,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0345",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0013",
+  "cosine_similarity": 0.515159,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0348",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0016",
+  "cosine_similarity": 0.903285,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0349",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.557551,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0356",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.627195,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0363",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.55661,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0369",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.624923,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0375",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.503731,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0376",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0012",
+  "cosine_similarity": 0.613131,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0382",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0018",
+  "cosine_similarity": 0.548404,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0385",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0021",
+  "cosine_similarity": 0.61601,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0387",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.50667,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0390",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.540794,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0391",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.531951,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0393",
+  "id_cr_a": "P0011",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.643845,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0416",
+  "id_cr_a": "P0012",
+  "id_cr_b": "P0021",
+  "cosine_similarity": 0.598482,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0418",
+  "id_cr_a": "P0012",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.551022,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0424",
+  "id_cr_a": "P0012",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.604879,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0440",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0015",
+  "cosine_similarity": 0.52311,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0441",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0016",
+  "cosine_similarity": 0.542838,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0442",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.561203,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0449",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.500503,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0458",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.558383,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0462",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.55153,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0465",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.502474,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0468",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.829337,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0469",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0015",
+  "cosine_similarity": 0.929621,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0474",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0020",
+  "cosine_similarity": 0.565865,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0482",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.562677,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0485",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.580028,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0487",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.553965,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0488",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.729019,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0490",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.582712,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0492",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.658381,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0493",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.500111,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0502",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0020",
+  "cosine_similarity": 0.500301,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0504",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.538062,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0510",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.583731,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0513",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.529616,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0515",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.582174,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0516",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.756029,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0518",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.542337,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0520",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.591301,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0525",
+  "id_cr_a": "P0015",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.517939,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0526",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0017",
+  "cosine_similarity": 0.581547,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0531",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.549531,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0533",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.644718,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0540",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.559404,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0546",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.63724,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0552",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.535127,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0557",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.598768,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0559",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.561542,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0563",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.518659,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0566",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.529068,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0568",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.529531,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0574",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.519468,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0575",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.517148,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0578",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.532842,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0579",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0019",
+  "cosine_similarity": 0.58354,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0585",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0025",
+  "cosine_similarity": 0.525876,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0586",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0026",
+  "cosine_similarity": 0.595195,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0587",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.602767,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0590",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.644687,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0592",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.620244,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0595",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.575654,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0602",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.566811,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0606",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0022",
+  "cosine_similarity": 0.523889,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0609",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0025",
+  "cosine_similarity": 0.713631,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0614",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.611417,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0616",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.720373,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0619",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.627353,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0626",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.571202,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0643",
+  "id_cr_a": "P0020",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.537994,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0645",
+  "id_cr_a": "P0020",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.643138,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0652",
+  "id_cr_a": "P0021",
+  "id_cr_b": "P0023",
+  "cosine_similarity": 0.561052,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0658",
+  "id_cr_a": "P0021",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.623218,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0671",
+  "id_cr_a": "P0021",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.524263,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0674",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0024",
+  "cosine_similarity": 0.565024,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0678",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.716798,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0680",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.583108,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0681",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.533182,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0683",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.636793,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0689",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.560014,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0690",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.634297,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0699",
+  "id_cr_a": "P0023",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.569497,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0717",
+  "id_cr_a": "P0024",
+  "id_cr_b": "P0028",
+  "cosine_similarity": 0.517528,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0720",
+  "id_cr_a": "P0024",
+  "id_cr_b": "P0031",
+  "cosine_similarity": 0.580868,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0728",
+  "id_cr_a": "P0024",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.575074,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0730",
+  "id_cr_a": "P0024",
+  "id_cr_b": "P0041",
+  "cosine_similarity": 0.533163,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0736",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0029",
+  "cosine_similarity": 0.524731,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0737",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.525566,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0739",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.66358,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0741",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.647196,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0742",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.541095,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0743",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.53948,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0745",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.623918,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0749",
+  "id_cr_a": "P0025",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.577493,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0751",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0027",
+  "cosine_similarity": 0.897232,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0754",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.540365,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0756",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.511278,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0766",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.509763,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0770",
+  "id_cr_a": "P0027",
+  "id_cr_b": "P0030",
+  "cosine_similarity": 0.580271,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0772",
+  "id_cr_a": "P0027",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.53913,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0782",
+  "id_cr_a": "P0027",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.543439,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0788",
+  "id_cr_a": "P0028",
+  "id_cr_b": "P0033",
+  "cosine_similarity": 0.603956,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0795",
+  "id_cr_a": "P0028",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.644534,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0803",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.54227,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0804",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.501819,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0807",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.509288,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0814",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0032",
+  "cosine_similarity": 0.62435,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0816",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0034",
+  "cosine_similarity": 0.540684,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0817",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.610833,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0822",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.50922,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0824",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.6291,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0833",
+  "id_cr_a": "P0031",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.538004,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0840",
+  "id_cr_a": "P0032",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.520979,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0841",
+  "id_cr_a": "P0032",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.527327,
+  "peringkat": 10,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0847",
+  "id_cr_a": "P0032",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.570949,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0852",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.521833,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0854",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0039",
+  "cosine_similarity": 0.513069,
+  "peringkat": 6,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0855",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0040",
+  "cosine_similarity": 0.618518,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0858",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.561778,
+  "peringkat": 3,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0859",
+  "id_cr_a": "P0034",
+  "id_cr_b": "P0035",
+  "cosine_similarity": 0.523238,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0860",
+  "id_cr_a": "P0034",
+  "id_cr_b": "P0036",
+  "cosine_similarity": 0.669694,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0862",
+  "id_cr_a": "P0034",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.736579,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0866",
+  "id_cr_a": "P0034",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.568147,
+  "peringkat": 7,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0870",
+  "id_cr_a": "P0035",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.547201,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0876",
+  "id_cr_a": "P0036",
+  "id_cr_b": "P0037",
+  "cosine_similarity": 0.529791,
+  "peringkat": 5,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0877",
+  "id_cr_a": "P0036",
+  "id_cr_b": "P0038",
+  "cosine_similarity": 0.683225,
+  "peringkat": 1,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0881",
+  "id_cr_a": "P0036",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.575217,
+  "peringkat": 4,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0888",
+  "id_cr_a": "P0037",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.58401,
+  "peringkat": 2,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0892",
+  "id_cr_a": "P0038",
+  "id_cr_b": "P0042",
+  "cosine_similarity": 0.566104,
+  "peringkat": 9,
+  "status": "dibandingkan"
+ },
+ {
+  "pair_id": "PR0900",
+  "id_cr_a": "P0040",
+  "id_cr_b": "P0043",
+  "cosine_similarity": 0.500861,
+  "peringkat": 8,
+  "status": "dibandingkan"
+ }
+]

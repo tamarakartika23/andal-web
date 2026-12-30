@@ -1,0 +1,28 @@
+[
+ {
+  "id_cr_lokal": "69269859980#C01",
+  "rumusan_cr": "Jahitan pada bagian atas dan bawah tali sepatu kuat dan tidak mudah copot",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "69269859980",
+    "id_asal": "69269859980#C01",
+    "id_evidence": "E01",
+    "kutipan": "ada bagian panajng sebelh aja bagian atas bawah tali itu sama kurng jaitan aja soalnya klo ketrik kaya mau copot gitu"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "69269859980#C02",
+  "rumusan_cr": "Proses quality control (QC) produk diperketat",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "69269859980",
+    "id_asal": "69269859980#C02",
+    "id_evidence": "E02",
+    "kutipan": "kurang di pagian qc aja perlu di perketat"
+   }
+  ]
+ }
+]

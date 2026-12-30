@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "78854399566#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan kurang rapi, sehingga produk dinilai tidak rapi secara ringan.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "78854399566#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan sedikit ada goresan, sehingga permukaan tidak sepenuhnya bebas goresan.",
+  "skor": -0.5
+ }
+]

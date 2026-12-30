@@ -1,0 +1,66 @@
+[
+ {
+  "pair_id": "PR0192",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0035",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A membahas kerapian bagian depan outsole, sedangkan CR B membahas warna putih bersih sepatu; keduanya berbeda atribut dan tidak memiliki hubungan parent-child atau keterkaitan semantik yang relevan."
+ },
+ {
+  "pair_id": "PR0067",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0027",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A membahas daya tahan insole agar tidak mudah terkelupas, sedangkan CR B membahas kenyamanan kaki agar tidak lecet; keduanya merupakan kebutuhan berbeda tanpa hubungan parent-child atau keterkaitan semantik langsung."
+ },
+ {
+  "pair_id": "PR0546",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0037",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "CR A menyatakan daya tahan produk secara umum, sedangkan CR B merupakan aspek spesifik dari daya tahan, yaitu kekuatan dan ketahanan perekat pada komponen produk."
+ },
+ {
+  "pair_id": "PR0441",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0016",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A membahas ketebalan busa, sedangkan CR B membahas daya tahan produk; keduanya atribut berbeda dan tidak memiliki hubungan parent-child atau keterkaitan semantik langsung."
+ },
+ {
+  "pair_id": "PR0680",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0030",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "CR A menyatakan tidak ada bercak pada produk secara umum, sedangkan CR B adalah bentuk lebih spesifik, yaitu tidak ada bercak hitam pada ujung sepatu."
+ },
+ {
+  "pair_id": "PR0072",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0032",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "CR A membahas insole yang tidak mudah terkelupas, sedangkan CR B membahas kerapian karet outsole; komponen dan jenis masalah berbeda, tidak ada hubungan parent-child atau keterkaitan semantik yang relevan."
+ },
+ {
+  "pair_id": "PR0678",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0028",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya membahas cacat atau ketidaksempurnaan fisik pada produk (bercak dan bekas benang tidak dipotong), tetapi merupakan kebutuhan berbeda dan tidak menunjukkan hubungan parent-child."
+ },
+ {
+  "pair_id": "PR0050",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0010",
+  "relation": "b_parent_of_a",
+  "perlu_review": false,
+  "alasan": "CR B menyatakan daya tahan produk secara umum, sedangkan CR A merupakan kebutuhan lebih spesifik, yaitu insole tidak mudah terkelupas dalam waktu singkat."
+ }
+]

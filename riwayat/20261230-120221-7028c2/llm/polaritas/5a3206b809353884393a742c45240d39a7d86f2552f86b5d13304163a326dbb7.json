@@ -1,0 +1,23 @@
+[
+ {
+  "id_cr_lokal": "41536992667#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyarankan benang diperbaiki lagi, menandakan kualitas jahitan benang belum baik/rapi.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "41536992667#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut adanya bau lem yang tidak enak, sehingga tidak memenuhi CR.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "41536992667#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut benang dalam sepatu terlihat keluar tetapi dinilai tidak masalah (gpp).",
+  "skor": 0.0
+ }
+]

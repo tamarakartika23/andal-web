@@ -1,0 +1,49 @@
+﻿id_cr,rumusan_cr,kutipan,dinilai,skor,alasan,review_id
+75516547433#C01,Bagian depan outsole sepatu rapi,outsole depannya gak rapi,True,-1.0,Ulasan menyatakan outsole depan tidak rapi dan produk seperti tidak lolos QC.,75516547433
+75516547433#C02,Bagian belakang outsole sepatu rapi,bagian outsole belakang juga gak rapi,True,-1.0,Ulasan menyatakan outsole belakang juga tidak rapi dan produk seperti tidak lolos QC.,75516547433
+75516547433#C03,Karet pada outsole tidak berantakan,karetnya berantakan,True,-1.0,Ulasan menyatakan karet outsole berantakan.,75516547433
+75516547433#C04,Tidak terdapat bekas tekanan cetakan pada produk,timbul bekas pres2an cetakan,True,-1.0,Ulasan menyatakan timbul bekas presan cetakan pada produk.,75516547433
+30671994012#C01,Jahitan produk rapi,jaitannya kurang rapih,True,-0.5,"Ulasan menyatakan jahitannya kurang rapi, sehingga menilai negatif terhadap kerapian jahitan.",30671994012
+36469126072#C01,Produk tidak memiliki bekas benang yang tidak dipotong,tapi ada bekas benang yg g di potong,True,-0.5,Ulasan menyatakan ada bekas benang tidak dipotong dan jumlahnya lebih dari dua.,36469126072
+36469126072#C03,Warna produk sesuai dengan yang diharapkan,dari warna oke sesuai putih bersih,True,0.5,Ulasan menyatakan warna oke dan sesuai putih bersih.,36469126072
+36469126072#C04,Produk tidak memiliki bercak,walau ada bercak kecil seperti di foto,True,-0.5,Ulasan menyatakan ada bercak kecil pada produk.,36469126072
+36469126072#C05,Produk memiliki daya tahan yang lama,moga awet aja,False,0.0,"Ulasan hanya berharap produk awet, belum menilai daya tahan.",36469126072
+77950611283#C01,Jahitan produk rapi dan sudah digunting,"banyak jahitan yg masih belum dirapihin/digunting, lumayan ganggu buat estetika dan yap motong sendiri cape dan susah",True,-1.0,"Ulasan menyatakan banyak jahitan belum dirapikan/digunting dan memotongnya sendiri cape serta susah, sehingga CR jahitan rapi dan sudah digunting tidak terpenuhi.",77950611283
+78854399566#C01,Jahitan produk rapi,Jahitan kurang rapi,True,-0.5,"Ulasan menyatakan jahitan kurang rapi, sehingga produk dinilai tidak rapi secara ringan.",78854399566
+78854399566#C02,Permukaan produk bebas dari goresan,sedikit ada goresan,True,-0.5,"Ulasan menyatakan sedikit ada goresan, sehingga permukaan tidak sepenuhnya bebas goresan.",78854399566
+79165026368#C01,Benang pada bagian Eyestay memiliki kualitas jahitan yang baik,"hanya ada satu yang kurang diperhatikan, yaitu benang dekat Eyestay",True,-0.5,"Ulasan menyebut benang dekat Eyestay kurang diperhatikan, mengindikasikan kualitas jahitan tidak sepenuhnya baik.",79165026368
+82405322974#C01,Produk memiliki ukuran yang cukup longgar untuk digunakan dengan kaos kaki,"ternyata sesak , jd gk bisa dipakein kaos kaki",True,-1.0,Ulasan menyatakan ukuran terasa sesak sehingga tidak bisa dipakai dengan kaos kaki.,82405322974
+90750080718#C01,Ukuran produk pas,Terlalu pas ukuran 42 nya,True,-0.5,"Ulasan menyatakan ukuran 42 terlalu pas atau terlalu ketat, sehingga ukuran tidak nyaman.",90750080718
+104703578635#C01,Warna sepatu putih bersih,putih bersih,True,0.5,Ulasan menyebut warna sepatu putih bersih sebagai pujian.,104703578635
+104703578635#C02,Jahitan sepatu rapi,jahitan rapi,True,0.5,Ulasan menyatakan jahitan sepatu rapi.,104703578635
+104703578635#C03,Ukuran sepatu presisi,ukuran juga presisi,True,0.5,Ulasan menyatakan ukuran sepatu presisi.,104703578635
+104703578635#C04,Ukuran sepatu tidak kebesaran atau kekecilan,no drama kebesaran/kekecilan,True,0.5,Ulasan menyatakan tidak ada masalah kebesaran atau kekecilan ukuran.,104703578635
+107335353134#C01,Ukuran sepatu pas dan tidak longgar,"untuk ukuran saya ngambil di 41 sangat mempas sekali,ga ada longgar2 nya",True,0.0,"Ulasan menyebut ukuran 41 sangat mempas dan tidak longgar, tetapi juga menyebut sangat sesak, sehingga penilaian ukuran bercampur.",107335353134
+107335353134#C02,Tidak ada bercak hitam pada ujung sepatu,di ujung sepatunya ada bercak2 hitam,True,-0.5,"Ulasan menyebut ada bercak hitam di ujung sepatu meski hanya sedikit, sehingga CR tidak terpenuhi secara ringan.",107335353134
+21293201629#C01,Produk memiliki konsistensi kualitas yang baik antar pembelian,Konsistensi Kualitas:sangat memuaskan,True,1.0,Ulasan menyatakan konsistensi kualitas sangat memuaskan setelah beberapa kali pembelian.,21293201629
+21293201629#C02,Insole tidak mudah terkelupas dalam waktu singkat,Belum 2 minggu insole sudah terkelupas.,True,-1.0,Insole sudah terkelupas dalam waktu kurang dari dua minggu.,21293201629
+21293201629#C03,Perekat pada komponen produk kuat dan tahan lama,Mohon lem nya diperhatikan lagi,True,-1.0,"Permintaan memperhatikan lem muncul setelah insole terkelupas, menunjukkan perekat tidak tahan lama.",21293201629
+26939349292#C02,Produk memiliki ukuran yang pas dan tidak terlalu sempit,terpaksa ambil size 43 press banget,True,-1.0,"Ulasan menyatakan size 43 yang diambil terasa press banget atau sangat sempit, sehingga ukuran tidak pas.",26939349292
+30851563212#C01,Tersedia sepatu wanita dengan ukuran 41-44,buat aero street tolong dongg adain sepatu cewe ukuran 41-44 please bngtt ini mahhh,True,-1.0,Ulasan mengeluh bahwa sepatu wanita ukuran 41-44 belum tersedia sehingga harus membeli sepatu pria.,30851563212
+32000880159#C01,Jahitan produk rapi,ada beberapa jahitan yang finishing nya kurang rapih,True,-0.5,"Ulasan menyebut beberapa jahitan finishingnya kurang rapi, sehingga menilai jahitan tidak rapi.",32000880159
+32000880159#C02,Bagian outsole bersih dari noda,di bagian outsole ada noda sedikit,True,-0.5,"Ulasan menyebut ada noda sedikit di bagian outsole, sehingga menilai outsole tidak sepenuhnya bersih.",32000880159
+36047433635#C01,Produk memiliki kualitas yang baik,bagus pls,True,0.5,"Ulasan menyebut produk bagus, pujian biasa terhadap kualitas.",36047433635
+36047433635#C01,Produk memiliki kualitas yang baik,ga nyangka bakalan sebagus ini,True,1.0,"Ulasan menyatakan tidak menyangka produk sebagus ini, pujian kuat terhadap kualitas.",36047433635
+41536992667#C01,Kualitas jahitan benang sepatu baik dan rapi,"Hanya kasih saran, benang nya tolong diperbaiki lagi",True,-0.5,"Ulasan menyarankan benang diperbaiki lagi, menandakan kualitas jahitan benang belum baik/rapi.",41536992667
+41536992667#C02,Sepatu tidak berbau lem yang tidak enak,bau lem yg tidak enak,True,-1.0,"Ulasan menyebut adanya bau lem yang tidak enak, sehingga tidak memenuhi CR.",41536992667
+41536992667#C03,Benang di bagian dalam sepatu tidak terlihat keluar,benang yg di dalam sepatu nya keliatan keluar,True,0.0,Ulasan menyebut benang dalam sepatu terlihat keluar tetapi dinilai tidak masalah (gpp).,41536992667
+69269859980#C01,Jahitan pada bagian atas dan bawah tali sepatu kuat dan tidak mudah copot,ada bagian panajng sebelh aja bagian atas bawah tali itu sama kurng jaitan aja soalnya klo ketrik kaya mau copot gitu,True,-0.5,Ulasan menyebut jahitan bagian atas dan bawah tali kurang sehingga terasa seperti mau copot jika tersentak.,69269859980
+69269859980#C02,Proses quality control (QC) produk diperketat,kurang di pagian qc aja perlu di perketat,True,-0.5,Ulasan menyatakan bagian QC kurang dan perlu diperketat.,69269859980
+73957875311#C01,Produk memiliki ukuran yang pas bagi pengguna dengan ukuran kaki tertentu,cuma kalo yng kakinya ragu biasa pake 37 naikin sz 48 biar gak terlalu sempit,True,-0.5,"Ulasan menyarankan menaikkan ukuran agar tidak terlalu sempit, sehingga ada catatan ringan soal kesempitan ukuran.",73957875311
+75360380168#C01,Sepatu nyaman digunakan,baru pertama kali menemukan sepatu senyaman ini,True,1.0,"Ulasan menyatakan baru pertama kali menemukan sepatu senyaman ini, pujian kuat terhadap kenyamanan.",75360380168
+75360380168#C01,Sepatu nyaman digunakan,sangat nyaman sekali,True,1.0,"Ulasan menyebut sangat nyaman sekali, pujian kuat terhadap kenyamanan.",75360380168
+75360380168#C02,Sepatu tidak menyebabkan lecet pada kaki saat digunakan dalam waktu lama,dipake 8 jam kerjapun ga lecet,True,0.5,"Ulasan menyatakan dipakai 8 jam kerja pun tidak lecet, pujian biasa terhadap CR.",75360380168
+75360380168#C03,Sepatu tidak menyebabkan kaki pegal saat digunakan dalam waktu lama,ga pegel,True,0.5,"Ulasan menyatakan tidak pegal setelah dipakai, pujian biasa terhadap CR.",75360380168
+76247071418#C02,Jahitan produk bagus dan rapi,jahitan bagus rapih,True,0.5,Ulasan menyatakan jahitan bagus dan rapi tanpa penguat khusus.,76247071418
+76247071418#C03,Produk pas saat dipakai,pas dipakai,True,0.5,Ulasan menyatakan produk pas saat dipakai sebagai pujian biasa.,76247071418
+80897689941#C01,Produk memiliki desain yang bagus dan keren,"Bagus, keren",True,0.5,Ulasan menyebut produk bagus dan keren sebagai pujian biasa.,80897689941
+80897689941#C02,Jahitan produk rapi,jahitan rapi,True,0.5,Ulasan menyatakan jahitan rapi tanpa penguat.,80897689941
+80897689941#C03,Bahan produk tebal,bahan tebal,True,0.5,Ulasan menyatakan bahan tebal tanpa penguat.,80897689941
+80897689941#C04,Busa produk tebal,busa tebal,True,0.5,Ulasan menyatakan busa tebal tanpa penguat.,80897689941
+80897689941#C05,Produk memiliki daya tahan yang lama (awet),Semoga awet,False,0.0,"Ulasan hanya berisi harapan semoga awet, bukan penilaian terhadap daya tahan.",80897689941
+83642903926#C01,Ukuran sepatu sesuai dengan nomor yang tertera,Kekecilan boooos 38 nya kecil padahal gua biasanya pakai no37 inimah 38 masih kekecilan,True,-1.0,Ulasan menyatakan ukuran 38 kekecilan sehingga tidak sesuai dengan nomor yang tertera.,83642903926

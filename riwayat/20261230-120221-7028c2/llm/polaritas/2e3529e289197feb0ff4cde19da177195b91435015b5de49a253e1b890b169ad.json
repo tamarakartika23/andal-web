@@ -1,0 +1,30 @@
+[
+ {
+  "id_cr_lokal": "75360380168#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan baru pertama kali menemukan sepatu senyaman ini, pujian kuat terhadap kenyamanan.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "75360380168#C01",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut sangat nyaman sekali, pujian kuat terhadap kenyamanan.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "75360380168#C02",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan dipakai 8 jam kerja pun tidak lecet, pujian biasa terhadap CR.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "75360380168#C03",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak pegal setelah dipakai, pujian biasa terhadap CR.",
+  "skor": 0.5
+ }
+]

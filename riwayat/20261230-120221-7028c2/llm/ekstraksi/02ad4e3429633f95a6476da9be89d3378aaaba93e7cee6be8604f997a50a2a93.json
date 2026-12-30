@@ -1,0 +1,41 @@
+[
+ {
+  "id_cr_lokal": "78854399566#C01",
+  "rumusan_cr": "Jahitan produk rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "78854399566",
+    "id_asal": "78854399566#C01",
+    "id_evidence": "E01",
+    "kutipan": "Jahitan kurang rapi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "78854399566#C02",
+  "rumusan_cr": "Permukaan produk bebas dari goresan",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "78854399566",
+    "id_asal": "78854399566#C02",
+    "id_evidence": "E02",
+    "kutipan": "sedikit ada goresan"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "78854399566#C03",
+  "rumusan_cr": "Kemasan produk dilapisi bubble wrap",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "78854399566",
+    "id_asal": "78854399566#C03",
+    "id_evidence": "E03",
+    "kutipan": "peking transparan tanpa bablerap"
+   }
+  ]
+ }
+]

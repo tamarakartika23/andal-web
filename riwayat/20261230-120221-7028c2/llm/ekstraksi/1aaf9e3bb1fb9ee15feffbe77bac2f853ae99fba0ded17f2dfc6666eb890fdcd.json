@@ -1,0 +1,28 @@
+[
+ {
+  "id_cr_lokal": "26939349292#C01",
+  "rumusan_cr": "Ketersediaan ukuran produk yang lengkap sesuai keinginan pelanggan",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "26939349292",
+    "id_asal": "26939349292#C01",
+    "id_evidence": "E01",
+    "kutipan": "Sayang size 44 habis"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "26939349292#C02",
+  "rumusan_cr": "Produk memiliki ukuran yang pas dan tidak terlalu sempit",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "26939349292",
+    "id_asal": "26939349292#C02",
+    "id_evidence": "E02",
+    "kutipan": "terpaksa ambil size 43 press banget"
+   }
+  ]
+ }
+]

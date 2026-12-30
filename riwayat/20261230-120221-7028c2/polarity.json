@@ -1,0 +1,338 @@
+[
+ {
+  "id_cr_lokal": "75516547433#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan outsole depan tidak rapi dan produk seperti tidak lolos QC.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan outsole belakang juga tidak rapi dan produk seperti tidak lolos QC.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan karet outsole berantakan.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan timbul bekas presan cetakan pada produk.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "30671994012#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitannya kurang rapi, sehingga menilai negatif terhadap kerapian jahitan.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ada bekas benang tidak dipotong dan jumlahnya lebih dari dua.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan warna oke dan sesuai putih bersih.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ada bercak kecil pada produk.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C05",
+  "id_evidence": "E05",
+  "dinilai": false,
+  "alasan": "Ulasan hanya berharap produk awet, belum menilai daya tahan.",
+  "skor": 0.0
+ },
+ {
+  "id_cr_lokal": "77950611283#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan banyak jahitan belum dirapikan/digunting dan memotongnya sendiri cape serta susah, sehingga CR jahitan rapi dan sudah digunting tidak terpenuhi.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "78854399566#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan kurang rapi, sehingga produk dinilai tidak rapi secara ringan.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "78854399566#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan sedikit ada goresan, sehingga permukaan tidak sepenuhnya bebas goresan.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "79165026368#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut benang dekat Eyestay kurang diperhatikan, mengindikasikan kualitas jahitan tidak sepenuhnya baik.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "82405322974#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ukuran terasa sesak sehingga tidak bisa dipakai dengan kaos kaki.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "90750080718#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ukuran 42 terlalu pas atau terlalu ketat, sehingga ukuran tidak nyaman.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut warna sepatu putih bersih sebagai pujian.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan sepatu rapi.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ukuran sepatu presisi.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "104703578635#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak ada masalah kebesaran atau kekecilan ukuran.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "107335353134#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ukuran 41 sangat mempas dan tidak longgar, tetapi juga menyebut sangat sesak, sehingga penilaian ukuran bercampur.",
+  "skor": 0.0
+ },
+ {
+  "id_cr_lokal": "107335353134#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ada bercak hitam di ujung sepatu meski hanya sedikit, sehingga CR tidak terpenuhi secara ringan.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "21293201629#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan konsistensi kualitas sangat memuaskan setelah beberapa kali pembelian.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "21293201629#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Insole sudah terkelupas dalam waktu kurang dari dua minggu.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "21293201629#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Permintaan memperhatikan lem muncul setelah insole terkelupas, menunjukkan perekat tidak tahan lama.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "26939349292#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan size 43 yang diambil terasa press banget atau sangat sempit, sehingga ukuran tidak pas.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "30851563212#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan mengeluh bahwa sepatu wanita ukuran 41-44 belum tersedia sehingga harus membeli sepatu pria.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "32000880159#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut beberapa jahitan finishingnya kurang rapi, sehingga menilai jahitan tidak rapi.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "32000880159#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ada noda sedikit di bagian outsole, sehingga menilai outsole tidak sepenuhnya bersih.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36047433635#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut produk bagus, pujian biasa terhadap kualitas.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "36047433635#C01",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak menyangka produk sebagus ini, pujian kuat terhadap kualitas.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "41536992667#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyarankan benang diperbaiki lagi, menandakan kualitas jahitan benang belum baik/rapi.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "41536992667#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut adanya bau lem yang tidak enak, sehingga tidak memenuhi CR.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "41536992667#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut benang dalam sepatu terlihat keluar tetapi dinilai tidak masalah (gpp).",
+  "skor": 0.0
+ },
+ {
+  "id_cr_lokal": "69269859980#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut jahitan bagian atas dan bawah tali kurang sehingga terasa seperti mau copot jika tersentak.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "69269859980#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan bagian QC kurang dan perlu diperketat.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "73957875311#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyarankan menaikkan ukuran agar tidak terlalu sempit, sehingga ada catatan ringan soal kesempitan ukuran.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "75360380168#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan baru pertama kali menemukan sepatu senyaman ini, pujian kuat terhadap kenyamanan.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "75360380168#C01",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut sangat nyaman sekali, pujian kuat terhadap kenyamanan.",
+  "skor": 1.0
+ },
+ {
+  "id_cr_lokal": "75360380168#C02",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan dipakai 8 jam kerja pun tidak lecet, pujian biasa terhadap CR.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "75360380168#C03",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan tidak pegal setelah dipakai, pujian biasa terhadap CR.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "76247071418#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan bagus dan rapi tanpa penguat khusus.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "76247071418#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan produk pas saat dipakai sebagai pujian biasa.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut produk bagus dan keren sebagai pujian biasa.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan rapi tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan bahan tebal tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan busa tebal tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C05",
+  "id_evidence": "E05",
+  "dinilai": false,
+  "alasan": "Ulasan hanya berisi harapan semoga awet, bukan penilaian terhadap daya tahan.",
+  "skor": 0.0
+ },
+ {
+  "id_cr_lokal": "83642903926#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ukuran 38 kekecilan sehingga tidak sesuai dengan nomor yang tertera.",
+  "skor": -1.0
+ }
+]

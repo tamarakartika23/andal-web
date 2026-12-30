@@ -1,0 +1,30 @@
+[
+ {
+  "id_cr_lokal": "75516547433#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan outsole depan tidak rapi dan produk seperti tidak lolos QC.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan outsole belakang juga tidak rapi dan produk seperti tidak lolos QC.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan karet outsole berantakan.",
+  "skor": -1.0
+ },
+ {
+  "id_cr_lokal": "75516547433#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan timbul bekas presan cetakan pada produk.",
+  "skor": -1.0
+ }
+]

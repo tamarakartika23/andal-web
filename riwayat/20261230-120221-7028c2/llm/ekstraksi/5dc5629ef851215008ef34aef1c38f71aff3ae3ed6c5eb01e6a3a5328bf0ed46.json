@@ -1,0 +1,67 @@
+[
+ {
+  "id_cr_lokal": "80897689941#C01",
+  "rumusan_cr": "Produk memiliki desain yang bagus dan keren",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "80897689941",
+    "id_asal": "80897689941#C01",
+    "id_evidence": "E01",
+    "kutipan": "Bagus, keren"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "80897689941#C02",
+  "rumusan_cr": "Jahitan produk rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "80897689941",
+    "id_asal": "80897689941#C02",
+    "id_evidence": "E02",
+    "kutipan": "jahitan rapi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "80897689941#C03",
+  "rumusan_cr": "Bahan produk tebal",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "80897689941",
+    "id_asal": "80897689941#C03",
+    "id_evidence": "E03",
+    "kutipan": "bahan tebal"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "80897689941#C04",
+  "rumusan_cr": "Busa produk tebal",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "80897689941",
+    "id_asal": "80897689941#C04",
+    "id_evidence": "E04",
+    "kutipan": "busa tebal"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "80897689941#C05",
+  "rumusan_cr": "Produk memiliki daya tahan yang lama (awet)",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "80897689941",
+    "id_asal": "80897689941#C05",
+    "id_evidence": "E05",
+    "kutipan": "Semoga awet"
+   }
+  ]
+ }
+]

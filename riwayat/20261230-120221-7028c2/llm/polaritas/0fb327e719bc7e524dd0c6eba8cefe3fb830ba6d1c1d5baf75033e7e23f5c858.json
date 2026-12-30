@@ -1,0 +1,37 @@
+[
+ {
+  "id_cr_lokal": "80897689941#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut produk bagus dan keren sebagai pujian biasa.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan jahitan rapi tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan bahan tebal tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan busa tebal tanpa penguat.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "80897689941#C05",
+  "id_evidence": "E05",
+  "dinilai": false,
+  "alasan": "Ulasan hanya berisi harapan semoga awet, bukan penilaian terhadap daya tahan.",
+  "skor": 0.0
+ }
+]

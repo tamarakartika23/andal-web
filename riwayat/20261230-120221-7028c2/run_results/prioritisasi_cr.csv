@@ -1,0 +1,38 @@
+﻿id_master,rumusan_cr,jumlah_evidence,frekuensi,jumlah_review_dinilai,polaritas_rata_rata,importance,satisfaction,opportunity,ranking,opportunity_threshold,kategori_opportunity,wilayah_opportunity,kategori_ipa_kano,status_evidence,evidence_terbatas,kandidat_hoq
+MP0015,Jahitan produk rapi,5,5,5,-0.3,1.0,0.35,1.65,1,0.07361111111111111,high opportunity,underserved,one-dimensional,terbatas,True,True
+MP0006,Ukuran produk pas,3,3,3,0.0,0.5,0.5,0.5,2,0.07361111111111111,high opportunity,appropriately served,must-be,terbatas,True,False
+MP0004,Ukuran sepatu tidak kebesaran atau kekecilan,2,2,2,-0.25,0.25,0.375,0.25,3,0.07361111111111111,high opportunity,appropriately served,one-dimensional,terbatas,True,False
+MP0014,Jahitan sepatu rapi,2,2,2,0.5,0.25,0.75,0.25,3,0.07361111111111111,high opportunity,overserved,must-be,terbatas,True,False
+MP0001,Produk memiliki ukuran yang cukup longgar untuk digunakan dengan kaos kaki,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0002,Insole tidak mudah terkelupas dalam waktu singkat,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0003,Produk memiliki kualitas yang baik,2,1,1,0.75,0.0,0.875,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0005,Bagian depan outsole sepatu rapi,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0008,Sepatu nyaman digunakan,2,1,1,1.0,0.0,1,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0009,Jahitan produk rapi dan sudah digunting,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0012,Produk memiliki ukuran yang pas bagi pengguna dengan ukuran kaki tertentu,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0013,Busa produk tebal,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0017,Produk pas saat dipakai,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0018,Sepatu tidak berbau lem yang tidak enak,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0019,Bagian outsole bersih dari noda,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0020,Benang pada bagian Eyestay memiliki kualitas jahitan yang baik,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0021,Ukuran sepatu sesuai dengan nomor yang tertera,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0022,Produk tidak memiliki bercak,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0023,Tersedia sepatu wanita dengan ukuran 41-44,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0024,Produk memiliki konsistensi kualitas yang baik antar pembelian,1,1,1,1.0,0.0,1,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0025,Bagian belakang outsole sepatu rapi,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0026,Sepatu tidak menyebabkan kaki pegal saat digunakan dalam waktu lama,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0027,Sepatu tidak menyebabkan lecet pada kaki saat digunakan dalam waktu lama,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0028,Produk tidak memiliki bekas benang yang tidak dipotong,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0030,Tidak ada bercak hitam pada ujung sepatu,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0031,Produk memiliki desain yang bagus dan keren,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0032,Karet pada outsole tidak berantakan,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0033,Permukaan produk bebas dari goresan,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0035,Warna sepatu putih bersih,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0036,Jahitan pada bagian atas dan bawah tali sepatu kuat dan tidak mudah copot,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0037,Perekat pada komponen produk kuat dan tahan lama,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0039,Warna produk sesuai dengan yang diharapkan,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0040,Tidak terdapat bekas tekanan cetakan pada produk,1,1,1,-1.0,0.0,0,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0041,Proses quality control (QC) produk diperketat,1,1,1,-0.5,0.0,0.25,0.0,5,0.07361111111111111,low or equal opportunity,appropriately served,indifferent,terbatas,True,False
+MP0042,Benang di bagian dalam sepatu tidak terlihat keluar,1,1,1,0.0,0.0,0.5,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0043,Bahan produk tebal,1,1,1,0.5,0.0,0.75,0.0,5,0.07361111111111111,low or equal opportunity,overserved,attractive,terbatas,True,False
+MP0010,Produk memiliki daya tahan yang lama,2,2,0,,0.25,,,,0.07361111111111111,belum dapat ditentukan,tidak terdefinisi,tidak terdefinisi,tidak ada skor,True,False

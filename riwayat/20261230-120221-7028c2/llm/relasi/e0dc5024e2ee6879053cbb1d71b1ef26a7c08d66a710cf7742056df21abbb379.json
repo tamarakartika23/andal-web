@@ -1,0 +1,162 @@
+[
+ {
+  "pair_id": "PR0337",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0038",
+  "relation": "b_parent_of_a",
+  "perlu_review": true,
+  "alasan": "B menyatakan kualitas jahitan benang secara umum dan rapi; A lebih spesifik pada jahitan produk rapi dan sudah digunting. Hubungan parent-child mungkin, tetapi detail 'digunting' dan 'kualitas benang' membuatnya perlu ditinjau."
+ },
+ {
+  "pair_id": "PR0854",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0039",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Goresan permukaan dan kesesuaian warna adalah atribut berbeda yang tidak saling mencakup."
+ },
+ {
+  "pair_id": "PR0424",
+  "id_cr_a": "P0012",
+  "id_cr_b": "P0029",
+  "relation": "b_parent_of_a",
+  "perlu_review": true,
+  "alasan": "B adalah kebutuhan umum ukuran presisi; A lebih spesifik pada kecocokan ukuran bagi ukuran kaki tertentu. Namun 'presisi' dan 'pas' sangat dekat sehingga perlu review."
+ },
+ {
+  "pair_id": "PR0490",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0036",
+  "relation": "related",
+  "perlu_review": true,
+  "alasan": "Keduanya terkait jahitan, tetapi A menekankan jahitan bagus/rapi secara umum, B menekankan kekuatan jahitan pada bagian tali agar tidak mudah copot. Atributnya berbeda sehingga parent-child tidak jelas."
+ },
+ {
+  "pair_id": "PR0077",
+  "id_cr_a": "P0002",
+  "id_cr_b": "P0037",
+  "relation": "related",
+  "perlu_review": true,
+  "alasan": "A tentang insole tidak mudah terkelupas, B tentang perekat komponen kuat. Ada keterkaitan teknis, tetapi bukan hubungan cakupan makna yang jelas."
+ },
+ {
+  "pair_id": "PR0093",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0013",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "Kualitas produk baik adalah kebutuhan umum; busa tebal merupakan atribut kualitas yang lebih spesifik."
+ },
+ {
+  "pair_id": "PR0113",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0033",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "Kualitas produk baik mencakup atribut permukaan bebas goresan yang lebih spesifik."
+ },
+ {
+  "pair_id": "PR0259",
+  "id_cr_a": "P0007",
+  "id_cr_b": "P0029",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Tidak kebesaran/kekecilan dan ukuran presisi sama-sama menyatakan kebutuhan ukuran yang tepat/sesuai."
+ },
+ {
+  "pair_id": "PR0579",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0019",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Bau lem dan noda outsole adalah atribut berbeda tanpa keterkaitan hierarkis."
+ },
+ {
+  "pair_id": "PR0816",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0034",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Bercak hitam di ujung sepatu dan kerapian jahitan adalah atribut berbeda."
+ },
+ {
+  "pair_id": "PR0606",
+  "id_cr_a": "P0019",
+  "id_cr_b": "P0022",
+  "relation": "b_parent_of_a",
+  "perlu_review": false,
+  "alasan": "B menyatakan produk tidak memiliki bercak secara umum; A adalah kasus spesifik outsole bersih dari noda."
+ },
+ {
+  "pair_id": "PR0283",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0018",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Kenyamanan pemakaian dan bau lem tidak memiliki hubungan cakupan yang relevan."
+ },
+ {
+  "pair_id": "PR0187",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0030",
+  "relation": "related",
+  "perlu_review": true,
+  "alasan": "Keduanya menyangkut tampilan area depan/ujung sepatu, tetapi A tentang kerapian outsole depan dan B tentang bercak hitam di ujung. Parent-child tidak jelas."
+ },
+ {
+  "pair_id": "PR0852",
+  "id_cr_a": "P0033",
+  "id_cr_b": "P0037",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Goresan permukaan dan kekuatan perekat komponen adalah atribut berbeda."
+ },
+ {
+  "pair_id": "PR0766",
+  "id_cr_a": "P0026",
+  "id_cr_b": "P0042",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Tidak pegal saat lama dipakai dan benang dalam tidak terlihat keluar adalah kebutuhan berbeda tanpa hubungan hierarkis jelas."
+ },
+ {
+  "pair_id": "PR0123",
+  "id_cr_a": "P0003",
+  "id_cr_b": "P0043",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "Kualitas produk baik adalah umum; bahan tebal adalah atribut kualitas yang lebih spesifik."
+ },
+ {
+  "pair_id": "PR0847",
+  "id_cr_a": "P0032",
+  "id_cr_b": "P0042",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Karet outsole tidak berantakan dan benang dalam tidak terlihat keluar adalah komponen/atribut berbeda."
+ },
+ {
+  "pair_id": "PR0277",
+  "id_cr_a": "P0008",
+  "id_cr_b": "P0012",
+  "relation": "a_parent_of_b",
+  "perlu_review": true,
+  "alasan": "Kenyamanan sepatu adalah kebutuhan umum; ukuran pas untuk ukuran kaki tertentu merupakan aspek spesifik yang mendukung kenyamanan. Perlu review karena batas cakupannya bisa diperdebatkan."
+ },
+ {
+  "pair_id": "PR0026",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0027",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait kenyamanan/fit saat dipakai, tetapi A tentang ruang untuk kaos kaki dan B tentang tidak lecet; tidak ada hubungan parent-child."
+ },
+ {
+  "pair_id": "PR0557",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0022",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Pas saat dipakai dan tidak memiliki bercak adalah atribut berbeda."
+ }
+]

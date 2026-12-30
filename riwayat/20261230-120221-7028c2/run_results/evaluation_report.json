@@ -1,0 +1,30 @@
+{
+  "status": "calculated; not externally validated",
+  "mode": "portable flat prioritization",
+  "jumlah_master_cr": 37,
+  "jumlah_evidence": 48,
+  "jumlah_kandidat_hoq": 1,
+  "jumlah_opportunity_valid": 36,
+  "frekuensi_min": 1,
+  "frekuensi_maks": 5,
+  "k_min_evidence": 19,
+  "sigma_gabungan": 0.550567888638631,
+  "acuan_satisfaction_cadangan": true,
+  "jumlah_cr_acuan_satisfaction": 36,
+  "s_min_acuan": -1.0,
+  "s_max_acuan": 1.0,
+  "garis_importance_ipa_kano": 0.05555555555555555,
+  "garis_satisfaction_ipa_kano": 0.37777777777777777,
+  "batas_a_wilayah_jeong": 0.060810810810810814,
+  "batas_b_wilayah_jeong": 0.37777777777777777,
+  "opportunity_threshold": 0.07361111111111111,
+  "warnings": [
+    "No CR met evidence threshold; all valid scored CR used as fallback satisfaction reference.",
+    "Minimum frequency yields I=0 and O=0 where score is valid regardless of severity.",
+    "Maximum frequency yields underserved whenever satisfaction is valid."
+  ],
+  "input_sha256": {
+    "master_cr": "2e19ee938af251ca4e1d6eacbdee1aae5f17ace372cc22ec84b8875552607f9f",
+    "reviews": "d1dde9228418f38225b7203fa490523ffcedf460ff3c14d09f68ac5042182c2e"
+  }
+}

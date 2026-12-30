@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "107335353134#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ukuran 41 sangat mempas dan tidak longgar, tetapi juga menyebut sangat sesak, sehingga penilaian ukuran bercampur.",
+  "skor": 0.0
+ },
+ {
+  "id_cr_lokal": "107335353134#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut ada bercak hitam di ujung sepatu meski hanya sedikit, sehingga CR tidak terpenuhi secara ringan.",
+  "skor": -0.5
+ }
+]

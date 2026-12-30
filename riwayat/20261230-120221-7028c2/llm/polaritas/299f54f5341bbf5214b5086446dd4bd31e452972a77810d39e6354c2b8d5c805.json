@@ -1,0 +1,30 @@
+[
+ {
+  "id_cr_lokal": "36469126072#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ada bekas benang tidak dipotong dan jumlahnya lebih dari dua.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C03",
+  "id_evidence": "E03",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan warna oke dan sesuai putih bersih.",
+  "skor": 0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C04",
+  "id_evidence": "E04",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan ada bercak kecil pada produk.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "36469126072#C05",
+  "id_evidence": "E05",
+  "dinilai": false,
+  "alasan": "Ulasan hanya berharap produk awet, belum menilai daya tahan.",
+  "skor": 0.0
+ }
+]

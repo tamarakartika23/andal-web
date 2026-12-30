@@ -1,0 +1,80 @@
+[
+ {
+  "id_cr_lokal": "75516547433#C01",
+  "rumusan_cr": "Bagian depan outsole sepatu rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C01",
+    "id_evidence": "E01",
+    "kutipan": "outsole depannya gak rapi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75516547433#C02",
+  "rumusan_cr": "Bagian belakang outsole sepatu rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C02",
+    "id_evidence": "E02",
+    "kutipan": "bagian outsole belakang juga gak rapi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75516547433#C03",
+  "rumusan_cr": "Karet pada outsole tidak berantakan",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C03",
+    "id_evidence": "E03",
+    "kutipan": "karetnya berantakan"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75516547433#C04",
+  "rumusan_cr": "Tidak terdapat bekas tekanan cetakan pada produk",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C04",
+    "id_evidence": "E04",
+    "kutipan": "timbul bekas pres2an cetakan"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75516547433#C05",
+  "rumusan_cr": "Pesanan yang dikirim telah melalui pemeriksaan kualitas (quality control)",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C05",
+    "id_evidence": "E05",
+    "kutipan": "barang yang dikirim seperti tidak lolos Quality control"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75516547433#C06",
+  "rumusan_cr": "Tim packing memeriksa pesanan sesuai catatan khusus pembeli",
+  "aspect_type": "non_product",
+  "evidence": [
+   {
+    "review_id": "75516547433",
+    "id_asal": "75516547433#C06",
+    "id_evidence": "E06",
+    "kutipan": "padahal udah gue kasih noted dipesanannya biar tim packing cek lagi"
+   }
+  ]
+ }
+]

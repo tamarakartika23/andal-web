@@ -1,0 +1,885 @@
+[
+ {
+  "review_id": "75516547433",
+  "cr": [
+   {
+    "id_cr_lokal": "75516547433#C01",
+    "rumusan_cr": "Bagian depan outsole sepatu rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C01",
+      "id_evidence": "E01",
+      "kutipan": "outsole depannya gak rapi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75516547433#C02",
+    "rumusan_cr": "Bagian belakang outsole sepatu rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C02",
+      "id_evidence": "E02",
+      "kutipan": "bagian outsole belakang juga gak rapi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75516547433#C03",
+    "rumusan_cr": "Karet pada outsole tidak berantakan",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C03",
+      "id_evidence": "E03",
+      "kutipan": "karetnya berantakan"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75516547433#C04",
+    "rumusan_cr": "Tidak terdapat bekas tekanan cetakan pada produk",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C04",
+      "id_evidence": "E04",
+      "kutipan": "timbul bekas pres2an cetakan"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75516547433#C05",
+    "rumusan_cr": "Pesanan yang dikirim telah melalui pemeriksaan kualitas (quality control)",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C05",
+      "id_evidence": "E05",
+      "kutipan": "barang yang dikirim seperti tidak lolos Quality control"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75516547433#C06",
+    "rumusan_cr": "Tim packing memeriksa pesanan sesuai catatan khusus pembeli",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "75516547433",
+      "id_asal": "75516547433#C06",
+      "id_evidence": "E06",
+      "kutipan": "padahal udah gue kasih noted dipesanannya biar tim packing cek lagi"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "30671994012",
+  "cr": [
+   {
+    "id_cr_lokal": "30671994012#C01",
+    "rumusan_cr": "Jahitan produk rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "30671994012",
+      "id_asal": "30671994012#C01",
+      "id_evidence": "E01",
+      "kutipan": "jaitannya kurang rapih"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "36469126072",
+  "cr": [
+   {
+    "id_cr_lokal": "36469126072#C01",
+    "rumusan_cr": "Produk tidak memiliki bekas benang yang tidak dipotong",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "36469126072",
+      "id_asal": "36469126072#C01",
+      "id_evidence": "E01",
+      "kutipan": "tapi ada bekas benang yg g di potong"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "36469126072#C02",
+    "rumusan_cr": "Jumlah produk yang diterima sesuai pesanan",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "36469126072",
+      "id_asal": "36469126072#C02",
+      "id_evidence": "E02",
+      "kutipan": "jumlah nya juga lebih dari 2"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "36469126072#C03",
+    "rumusan_cr": "Warna produk sesuai dengan yang diharapkan",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "36469126072",
+      "id_asal": "36469126072#C03",
+      "id_evidence": "E03",
+      "kutipan": "dari warna oke sesuai putih bersih"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "36469126072#C04",
+    "rumusan_cr": "Produk tidak memiliki bercak",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "36469126072",
+      "id_asal": "36469126072#C04",
+      "id_evidence": "E04",
+      "kutipan": "walau ada bercak kecil seperti di foto"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "36469126072#C05",
+    "rumusan_cr": "Produk memiliki daya tahan yang lama",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "36469126072",
+      "id_asal": "36469126072#C05",
+      "id_evidence": "E05",
+      "kutipan": "moga awet aja"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "77950611283",
+  "cr": [
+   {
+    "id_cr_lokal": "77950611283#C01",
+    "rumusan_cr": "Jahitan produk rapi dan sudah digunting",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "77950611283",
+      "id_asal": "77950611283#C01",
+      "id_evidence": "E01",
+      "kutipan": "banyak jahitan yg masih belum dirapihin/digunting, lumayan ganggu buat estetika dan yap motong sendiri cape dan susah"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "78854399566",
+  "cr": [
+   {
+    "id_cr_lokal": "78854399566#C01",
+    "rumusan_cr": "Jahitan produk rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "78854399566",
+      "id_asal": "78854399566#C01",
+      "id_evidence": "E01",
+      "kutipan": "Jahitan kurang rapi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "78854399566#C02",
+    "rumusan_cr": "Permukaan produk bebas dari goresan",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "78854399566",
+      "id_asal": "78854399566#C02",
+      "id_evidence": "E02",
+      "kutipan": "sedikit ada goresan"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "78854399566#C03",
+    "rumusan_cr": "Kemasan produk dilapisi bubble wrap",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "78854399566",
+      "id_asal": "78854399566#C03",
+      "id_evidence": "E03",
+      "kutipan": "peking transparan tanpa bablerap"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "79165026368",
+  "cr": [
+   {
+    "id_cr_lokal": "79165026368#C01",
+    "rumusan_cr": "Benang pada bagian Eyestay memiliki kualitas jahitan yang baik",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "79165026368",
+      "id_asal": "79165026368#C01",
+      "id_evidence": "E01",
+      "kutipan": "hanya ada satu yang kurang diperhatikan, yaitu benang dekat Eyestay"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "82405322974",
+  "cr": [
+   {
+    "id_cr_lokal": "82405322974#C01",
+    "rumusan_cr": "Produk memiliki ukuran yang cukup longgar untuk digunakan dengan kaos kaki",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "82405322974",
+      "id_asal": "82405322974#C01",
+      "id_evidence": "E01",
+      "kutipan": "ternyata sesak , jd gk bisa dipakein kaos kaki"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "90750080718",
+  "cr": [
+   {
+    "id_cr_lokal": "90750080718#C01",
+    "rumusan_cr": "Ukuran produk pas",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "90750080718",
+      "id_asal": "90750080718#C01",
+      "id_evidence": "E01",
+      "kutipan": "Terlalu pas ukuran 42 nya"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "104703578635",
+  "cr": [
+   {
+    "id_cr_lokal": "104703578635#C01",
+    "rumusan_cr": "Warna sepatu putih bersih",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "104703578635",
+      "id_asal": "104703578635#C01",
+      "id_evidence": "E01",
+      "kutipan": "putih bersih"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "104703578635#C02",
+    "rumusan_cr": "Jahitan sepatu rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "104703578635",
+      "id_asal": "104703578635#C02",
+      "id_evidence": "E02",
+      "kutipan": "jahitan rapi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "104703578635#C03",
+    "rumusan_cr": "Ukuran sepatu presisi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "104703578635",
+      "id_asal": "104703578635#C03",
+      "id_evidence": "E03",
+      "kutipan": "ukuran juga presisi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "104703578635#C04",
+    "rumusan_cr": "Ukuran sepatu tidak kebesaran atau kekecilan",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "104703578635",
+      "id_asal": "104703578635#C04",
+      "id_evidence": "E04",
+      "kutipan": "no drama kebesaran/kekecilan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "107335353134",
+  "cr": [
+   {
+    "id_cr_lokal": "107335353134#C01",
+    "rumusan_cr": "Ukuran sepatu pas dan tidak longgar",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "107335353134",
+      "id_asal": "107335353134#C01",
+      "id_evidence": "E01",
+      "kutipan": "untuk ukuran saya ngambil di 41 sangat mempas sekali,ga ada longgar2 nya"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "107335353134#C02",
+    "rumusan_cr": "Tidak ada bercak hitam pada ujung sepatu",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "107335353134",
+      "id_asal": "107335353134#C02",
+      "id_evidence": "E02",
+      "kutipan": "di ujung sepatunya ada bercak2 hitam"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "21293201629",
+  "cr": [
+   {
+    "id_cr_lokal": "21293201629#C01",
+    "rumusan_cr": "Produk memiliki konsistensi kualitas yang baik antar pembelian",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "21293201629",
+      "id_asal": "21293201629#C01",
+      "id_evidence": "E01",
+      "kutipan": "Konsistensi Kualitas:sangat memuaskan"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "21293201629#C02",
+    "rumusan_cr": "Insole tidak mudah terkelupas dalam waktu singkat",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "21293201629",
+      "id_asal": "21293201629#C02",
+      "id_evidence": "E02",
+      "kutipan": "Belum 2 minggu insole sudah terkelupas."
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "21293201629#C03",
+    "rumusan_cr": "Perekat pada komponen produk kuat dan tahan lama",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "21293201629",
+      "id_asal": "21293201629#C03",
+      "id_evidence": "E03",
+      "kutipan": "Mohon lem nya diperhatikan lagi"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "26939349292",
+  "cr": [
+   {
+    "id_cr_lokal": "26939349292#C01",
+    "rumusan_cr": "Ketersediaan ukuran produk yang lengkap sesuai keinginan pelanggan",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "26939349292",
+      "id_asal": "26939349292#C01",
+      "id_evidence": "E01",
+      "kutipan": "Sayang size 44 habis"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "26939349292#C02",
+    "rumusan_cr": "Produk memiliki ukuran yang pas dan tidak terlalu sempit",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "26939349292",
+      "id_asal": "26939349292#C02",
+      "id_evidence": "E02",
+      "kutipan": "terpaksa ambil size 43 press banget"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "30851563212",
+  "cr": [
+   {
+    "id_cr_lokal": "30851563212#C01",
+    "rumusan_cr": "Tersedia sepatu wanita dengan ukuran 41-44",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "30851563212",
+      "id_asal": "30851563212#C01",
+      "id_evidence": "E01",
+      "kutipan": "buat aero street tolong dongg adain sepatu cewe ukuran 41-44 please bngtt ini mahhh"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "32000880159",
+  "cr": [
+   {
+    "id_cr_lokal": "32000880159#C01",
+    "rumusan_cr": "Jahitan produk rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "32000880159",
+      "id_asal": "32000880159#C01",
+      "id_evidence": "E01",
+      "kutipan": "ada beberapa jahitan yang finishing nya kurang rapih"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "32000880159#C02",
+    "rumusan_cr": "Bagian outsole bersih dari noda",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "32000880159",
+      "id_asal": "32000880159#C02",
+      "id_evidence": "E02",
+      "kutipan": "di bagian outsole ada noda sedikit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "36047433635",
+  "cr": [
+   {
+    "id_cr_lokal": "36047433635#C01",
+    "rumusan_cr": "Produk memiliki kualitas yang baik",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "36047433635",
+      "id_asal": "36047433635#C01",
+      "id_evidence": "E01",
+      "kutipan": "bagus pls"
+     },
+     {
+      "review_id": "36047433635",
+      "id_asal": "36047433635#C01",
+      "id_evidence": "E02",
+      "kutipan": "ga nyangka bakalan sebagus ini"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "36047433635#C02",
+    "rumusan_cr": "Harga produk terjangkau sesuai anggaran",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "36047433635",
+      "id_asal": "36047433635#C02",
+      "id_evidence": "E03",
+      "kutipan": "buat budget 100 ribuan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "41536992667",
+  "cr": [
+   {
+    "id_cr_lokal": "41536992667#C01",
+    "rumusan_cr": "Kualitas jahitan benang sepatu baik dan rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "41536992667",
+      "id_asal": "41536992667#C01",
+      "id_evidence": "E01",
+      "kutipan": "Hanya kasih saran, benang nya tolong diperbaiki lagi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "41536992667#C02",
+    "rumusan_cr": "Sepatu tidak berbau lem yang tidak enak",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "41536992667",
+      "id_asal": "41536992667#C02",
+      "id_evidence": "E02",
+      "kutipan": "bau lem yg tidak enak"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "41536992667#C03",
+    "rumusan_cr": "Benang di bagian dalam sepatu tidak terlihat keluar",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "41536992667",
+      "id_asal": "41536992667#C03",
+      "id_evidence": "E03",
+      "kutipan": "benang yg di dalam sepatu nya keliatan keluar"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "41536992667#C04",
+    "rumusan_cr": "Ukuran sepatu yang diterima sesuai dengan pesanan",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "41536992667",
+      "id_asal": "41536992667#C04",
+      "id_evidence": "E04",
+      "kutipan": "datang nya pas ukuran 42"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "41536992667#C05",
+    "rumusan_cr": "Kondisi kardus pengiriman baik dan tidak rusak",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "41536992667",
+      "id_asal": "41536992667#C05",
+      "id_evidence": "E05",
+      "kutipan": "kardus yang rusak itu emng dari gudang shopee nya yg lempar² barang"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "55435223183",
+  "cr": []
+ },
+ {
+  "review_id": "57217725466",
+  "cr": []
+ },
+ {
+  "review_id": "59253958105",
+  "cr": []
+ },
+ {
+  "review_id": "65120064835",
+  "cr": []
+ },
+ {
+  "review_id": "69269859980",
+  "cr": [
+   {
+    "id_cr_lokal": "69269859980#C01",
+    "rumusan_cr": "Jahitan pada bagian atas dan bawah tali sepatu kuat dan tidak mudah copot",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "69269859980",
+      "id_asal": "69269859980#C01",
+      "id_evidence": "E01",
+      "kutipan": "ada bagian panajng sebelh aja bagian atas bawah tali itu sama kurng jaitan aja soalnya klo ketrik kaya mau copot gitu"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "69269859980#C02",
+    "rumusan_cr": "Proses quality control (QC) produk diperketat",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "69269859980",
+      "id_asal": "69269859980#C02",
+      "id_evidence": "E02",
+      "kutipan": "kurang di pagian qc aja perlu di perketat"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "73957875311",
+  "cr": [
+   {
+    "id_cr_lokal": "73957875311#C01",
+    "rumusan_cr": "Produk memiliki ukuran yang pas bagi pengguna dengan ukuran kaki tertentu",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "73957875311",
+      "id_asal": "73957875311#C01",
+      "id_evidence": "E01",
+      "kutipan": "cuma kalo yng kakinya ragu biasa pake 37 naikin sz 48 biar gak terlalu sempit"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "74674711443",
+  "cr": []
+ },
+ {
+  "review_id": "75360380168",
+  "cr": [
+   {
+    "id_cr_lokal": "75360380168#C01",
+    "rumusan_cr": "Sepatu nyaman digunakan",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75360380168",
+      "id_asal": "75360380168#C01",
+      "id_evidence": "E01",
+      "kutipan": "baru pertama kali menemukan sepatu senyaman ini"
+     },
+     {
+      "review_id": "75360380168",
+      "id_asal": "75360380168#C01",
+      "id_evidence": "E02",
+      "kutipan": "sangat nyaman sekali"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75360380168#C02",
+    "rumusan_cr": "Sepatu tidak menyebabkan lecet pada kaki saat digunakan dalam waktu lama",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75360380168",
+      "id_asal": "75360380168#C02",
+      "id_evidence": "E03",
+      "kutipan": "dipake 8 jam kerjapun ga lecet"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "75360380168#C03",
+    "rumusan_cr": "Sepatu tidak menyebabkan kaki pegal saat digunakan dalam waktu lama",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "75360380168",
+      "id_asal": "75360380168#C03",
+      "id_evidence": "E04",
+      "kutipan": "ga pegel"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "75419508008",
+  "cr": []
+ },
+ {
+  "review_id": "76247071418",
+  "cr": [
+   {
+    "id_cr_lokal": "76247071418#C01",
+    "rumusan_cr": "Produk diterima dalam kondisi tidak rusak",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "76247071418",
+      "id_asal": "76247071418#C01",
+      "id_evidence": "E01",
+      "kutipan": "Barang sampe dengan selamat tidak ada rusak"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "76247071418#C02",
+    "rumusan_cr": "Jahitan produk bagus dan rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "76247071418",
+      "id_asal": "76247071418#C02",
+      "id_evidence": "E02",
+      "kutipan": "jahitan bagus rapih"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "76247071418#C03",
+    "rumusan_cr": "Produk pas saat dipakai",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "76247071418",
+      "id_asal": "76247071418#C03",
+      "id_evidence": "E03",
+      "kutipan": "pas dipakai"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "78897202960",
+  "cr": []
+ },
+ {
+  "review_id": "80897689941",
+  "cr": [
+   {
+    "id_cr_lokal": "80897689941#C01",
+    "rumusan_cr": "Produk memiliki desain yang bagus dan keren",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "80897689941",
+      "id_asal": "80897689941#C01",
+      "id_evidence": "E01",
+      "kutipan": "Bagus, keren"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "80897689941#C02",
+    "rumusan_cr": "Jahitan produk rapi",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "80897689941",
+      "id_asal": "80897689941#C02",
+      "id_evidence": "E02",
+      "kutipan": "jahitan rapi"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "80897689941#C03",
+    "rumusan_cr": "Bahan produk tebal",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "80897689941",
+      "id_asal": "80897689941#C03",
+      "id_evidence": "E03",
+      "kutipan": "bahan tebal"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "80897689941#C04",
+    "rumusan_cr": "Busa produk tebal",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "80897689941",
+      "id_asal": "80897689941#C04",
+      "id_evidence": "E04",
+      "kutipan": "busa tebal"
+     }
+    ]
+   },
+   {
+    "id_cr_lokal": "80897689941#C05",
+    "rumusan_cr": "Produk memiliki daya tahan yang lama (awet)",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "80897689941",
+      "id_asal": "80897689941#C05",
+      "id_evidence": "E05",
+      "kutipan": "Semoga awet"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "83642903926",
+  "cr": [
+   {
+    "id_cr_lokal": "83642903926#C01",
+    "rumusan_cr": "Ukuran sepatu sesuai dengan nomor yang tertera",
+    "aspect_type": "product",
+    "evidence": [
+     {
+      "review_id": "83642903926",
+      "id_asal": "83642903926#C01",
+      "id_evidence": "E01",
+      "kutipan": "Kekecilan boooos 38 nya kecil padahal gua biasanya pakai no37 inimah 38 masih kekecilan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "review_id": "90470189248",
+  "cr": [
+   {
+    "id_cr_lokal": "90470189248#C01",
+    "rumusan_cr": "Kemasan pengiriman tidak penyok dan memiliki ukuran yang longgar untuk melindungi produk",
+    "aspect_type": "non_product",
+    "evidence": [
+     {
+      "review_id": "90470189248",
+      "id_asal": "90470189248#C01",
+      "id_evidence": "E01",
+      "kutipan": "Dus penyok parah, ngepres bgt ukurannya ku kira ukr 40 ada longgar nya dikit ternyata ngepres bgt"
+     }
+    ]
+   }
+  ]
+ }
+]

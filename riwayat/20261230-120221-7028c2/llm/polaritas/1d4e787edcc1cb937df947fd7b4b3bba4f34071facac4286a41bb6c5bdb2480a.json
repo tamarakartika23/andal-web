@@ -1,0 +1,16 @@
+[
+ {
+  "id_cr_lokal": "69269859980#C01",
+  "id_evidence": "E01",
+  "dinilai": true,
+  "alasan": "Ulasan menyebut jahitan bagian atas dan bawah tali kurang sehingga terasa seperti mau copot jika tersentak.",
+  "skor": -0.5
+ },
+ {
+  "id_cr_lokal": "69269859980#C02",
+  "id_evidence": "E02",
+  "dinilai": true,
+  "alasan": "Ulasan menyatakan bagian QC kurang dan perlu diperketat.",
+  "skor": -0.5
+ }
+]

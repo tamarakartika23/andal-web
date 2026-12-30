@@ -1,0 +1,41 @@
+[
+ {
+  "id_cr_lokal": "21293201629#C01",
+  "rumusan_cr": "Produk memiliki konsistensi kualitas yang baik antar pembelian",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "21293201629",
+    "id_asal": "21293201629#C01",
+    "id_evidence": "E01",
+    "kutipan": "Konsistensi Kualitas:sangat memuaskan"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "21293201629#C02",
+  "rumusan_cr": "Insole tidak mudah terkelupas dalam waktu singkat",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "21293201629",
+    "id_asal": "21293201629#C02",
+    "id_evidence": "E02",
+    "kutipan": "Belum 2 minggu insole sudah terkelupas."
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "21293201629#C03",
+  "rumusan_cr": "Perekat pada komponen produk kuat dan tahan lama",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "21293201629",
+    "id_asal": "21293201629#C03",
+    "id_evidence": "E03",
+    "kutipan": "Mohon lem nya diperhatikan lagi"
+   }
+  ]
+ }
+]

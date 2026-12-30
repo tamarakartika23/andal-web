@@ -1,0 +1,162 @@
+[
+ {
+  "pair_id": "PR0348",
+  "id_cr_a": "P0010",
+  "id_cr_b": "P0016",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Kedua CR menyatakan kebutuhan daya tahan lama; perbedaan '(awet)' dan redaksi tidak mengubah makna."
+ },
+ {
+  "pair_id": "PR0449",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0024",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Busa tebal dan konsistensi kualitas antar pembelian adalah kebutuhan berbeda tanpa hubungan semantik yang jelas."
+ },
+ {
+  "pair_id": "PR0807",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0038",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Ukuran presisi dan kualitas jahitan benang adalah aspek produk yang berbeda."
+ },
+ {
+  "pair_id": "PR0683",
+  "id_cr_a": "P0022",
+  "id_cr_b": "P0033",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya menyangkut kondisi permukaan produk bebas cacat, tetapi bercak dan goresan adalah jenis cacat berbeda."
+ },
+ {
+  "pair_id": "PR0488",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0034",
+  "relation": "equivalent",
+  "perlu_review": false,
+  "alasan": "Keduanya menyatakan kebutuhan jahitan rapi; 'bagus dan rapi' tidak mengubah kebutuhan inti."
+ },
+ {
+  "pair_id": "PR0817",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0035",
+  "relation": "b_parent_of_a",
+  "perlu_review": false,
+  "alasan": "CR B (warna putih bersih) lebih umum; CR A (tidak ada bercak hitam di ujung) adalah kebutuhan spesifik dari kebersihan warna putih."
+ },
+ {
+  "pair_id": "PR0822",
+  "id_cr_a": "P0030",
+  "id_cr_b": "P0040",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya tentang cacat/berkas pada permukaan produk, tetapi jenis cacatnya berbeda."
+ },
+ {
+  "pair_id": "PR0314",
+  "id_cr_a": "P0009",
+  "id_cr_b": "P0015",
+  "relation": "b_parent_of_a",
+  "perlu_review": false,
+  "alasan": "CR B (jahitan rapi) lebih umum; CR A menambahkan detail spesifik sudah digunting."
+ },
+ {
+  "pair_id": "PR0592",
+  "id_cr_a": "P0018",
+  "id_cr_b": "P0032",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Bau lem dan karet outsole berantakan adalah aspek berbeda tanpa keterkaitan semantik."
+ },
+ {
+  "pair_id": "PR0025",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0026",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya terkait kenyamanan pemakaian sepatu, tetapi ukuran longgar dan tidak menyebabkan pegal adalah kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0578",
+  "id_cr_a": "P0017",
+  "id_cr_b": "P0043",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Produk pas dipakai dan bahan tebal adalah kebutuhan berbeda tanpa hubungan semantik yang jelas."
+ },
+ {
+  "pair_id": "PR0141",
+  "id_cr_a": "P0004",
+  "id_cr_b": "P0022",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Ukuran pas/tidak sempit dan tidak memiliki bercak adalah aspek berbeda."
+ },
+ {
+  "pair_id": "PR0182",
+  "id_cr_a": "P0005",
+  "id_cr_b": "P0025",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya menuntut kerapian outsole, tetapi pada bagian depan dan belakang yang berbeda."
+ },
+ {
+  "pair_id": "PR0030",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0031",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Ukuran longgar untuk kaos kaki dan desain bagus/keren adalah kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0022",
+  "id_cr_a": "P0001",
+  "id_cr_b": "P0023",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Keduanya menyangkut ukuran sepatu, tetapi satu tentang kelonggaran untuk kaos kaki dan satu tentang ketersediaan ukuran wanita."
+ },
+ {
+  "pair_id": "PR0552",
+  "id_cr_a": "P0016",
+  "id_cr_b": "P0043",
+  "relation": "related",
+  "perlu_review": false,
+  "alasan": "Daya tahan lama dan bahan tebal sama-sama terkait kualitas fisik, tetapi bukan hubungan parent-child."
+ },
+ {
+  "pair_id": "PR0892",
+  "id_cr_a": "P0038",
+  "id_cr_b": "P0042",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "CR A (kualitas jahitan benang baik dan rapi) lebih umum; CR B (benang dalam tidak terlihat keluar) adalah aspek spesifiknya."
+ },
+ {
+  "pair_id": "PR0803",
+  "id_cr_a": "P0029",
+  "id_cr_b": "P0034",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Ukuran presisi dan jahitan rapi adalah aspek produk yang berbeda."
+ },
+ {
+  "pair_id": "PR0462",
+  "id_cr_a": "P0013",
+  "id_cr_b": "P0037",
+  "relation": "unrelated",
+  "perlu_review": false,
+  "alasan": "Busa tebal dan perekat kuat/tahan lama adalah komponen dan kebutuhan berbeda."
+ },
+ {
+  "pair_id": "PR0474",
+  "id_cr_a": "P0014",
+  "id_cr_b": "P0020",
+  "relation": "a_parent_of_b",
+  "perlu_review": false,
+  "alasan": "CR A (jahitan produk bagus dan rapi) lebih umum; CR B (benang Eyestay berkualitas baik) adalah kebutuhan spesifik pada bagian tertentu."
+ }
+]

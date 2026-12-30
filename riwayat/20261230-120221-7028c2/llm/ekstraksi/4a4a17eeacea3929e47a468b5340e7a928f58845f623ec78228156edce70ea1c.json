@@ -1,0 +1,54 @@
+[
+ {
+  "id_cr_lokal": "104703578635#C01",
+  "rumusan_cr": "Warna sepatu putih bersih",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "104703578635",
+    "id_asal": "104703578635#C01",
+    "id_evidence": "E01",
+    "kutipan": "putih bersih"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "104703578635#C02",
+  "rumusan_cr": "Jahitan sepatu rapi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "104703578635",
+    "id_asal": "104703578635#C02",
+    "id_evidence": "E02",
+    "kutipan": "jahitan rapi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "104703578635#C03",
+  "rumusan_cr": "Ukuran sepatu presisi",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "104703578635",
+    "id_asal": "104703578635#C03",
+    "id_evidence": "E03",
+    "kutipan": "ukuran juga presisi"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "104703578635#C04",
+  "rumusan_cr": "Ukuran sepatu tidak kebesaran atau kekecilan",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "104703578635",
+    "id_asal": "104703578635#C04",
+    "id_evidence": "E04",
+    "kutipan": "no drama kebesaran/kekecilan"
+   }
+  ]
+ }
+]

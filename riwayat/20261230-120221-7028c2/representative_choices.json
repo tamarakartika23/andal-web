@@ -1,0 +1,48 @@
+[
+ {
+  "id_kelompok": "G0004",
+  "id_wakil": "P0007",
+  "alasan": "Rumusan ini paling langsung dan jelas menyatakan ukuran sepatu tidak kebesaran atau kekecilan tanpa tambahan yang tidak perlu.",
+  "member_ids": [
+   "P0004",
+   "P0007"
+  ]
+ },
+ {
+  "id_kelompok": "G0006",
+  "id_wakil": "P0006",
+  "alasan": "Rumusan ini paling ringkas dan jelas menyatakan kebutuhan ukuran yang pas tanpa kualifikasi tambahan.",
+  "member_ids": [
+   "P0006",
+   "P0011",
+   "P0029"
+  ]
+ },
+ {
+  "id_kelompok": "G0009",
+  "id_wakil": "P0016",
+  "alasan": "Rumusan ini jelas menyatakan daya tahan lama dan lebih ringkas tanpa penjelasan tambahan.",
+  "member_ids": [
+   "P0010",
+   "P0016"
+  ]
+ },
+ {
+  "id_kelompok": "G0012",
+  "id_wakil": "P0034",
+  "alasan": "Rumusan ini spesifik pada jahitan sepatu dan langsung menyatakan jahitan rapi tanpa kata tambahan.",
+  "member_ids": [
+   "P0014",
+   "P0034"
+  ]
+ },
+ {
+  "id_kelompok": "G0013",
+  "id_wakil": "P0015",
+  "alasan": "Rumusan ini paling ringkas dan jelas menyatakan kebutuhan jahitan produk yang rapi.",
+  "member_ids": [
+   "P0015",
+   "P0038"
+  ]
+ }
+]

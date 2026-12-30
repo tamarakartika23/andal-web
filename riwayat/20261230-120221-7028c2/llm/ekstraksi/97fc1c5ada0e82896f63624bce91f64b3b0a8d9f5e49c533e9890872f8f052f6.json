@@ -1,0 +1,28 @@
+[
+ {
+  "id_cr_lokal": "107335353134#C01",
+  "rumusan_cr": "Ukuran sepatu pas dan tidak longgar",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "107335353134",
+    "id_asal": "107335353134#C01",
+    "id_evidence": "E01",
+    "kutipan": "untuk ukuran saya ngambil di 41 sangat mempas sekali,ga ada longgar2 nya"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "107335353134#C02",
+  "rumusan_cr": "Tidak ada bercak hitam pada ujung sepatu",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "107335353134",
+    "id_asal": "107335353134#C02",
+    "id_evidence": "E02",
+    "kutipan": "di ujung sepatunya ada bercak2 hitam"
+   }
+  ]
+ }
+]

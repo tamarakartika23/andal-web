@@ -1,0 +1,47 @@
+[
+ {
+  "id_cr_lokal": "75360380168#C01",
+  "rumusan_cr": "Sepatu nyaman digunakan",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75360380168",
+    "id_asal": "75360380168#C01",
+    "id_evidence": "E01",
+    "kutipan": "baru pertama kali menemukan sepatu senyaman ini"
+   },
+   {
+    "review_id": "75360380168",
+    "id_asal": "75360380168#C01",
+    "id_evidence": "E02",
+    "kutipan": "sangat nyaman sekali"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75360380168#C02",
+  "rumusan_cr": "Sepatu tidak menyebabkan lecet pada kaki saat digunakan dalam waktu lama",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75360380168",
+    "id_asal": "75360380168#C02",
+    "id_evidence": "E03",
+    "kutipan": "dipake 8 jam kerjapun ga lecet"
+   }
+  ]
+ },
+ {
+  "id_cr_lokal": "75360380168#C03",
+  "rumusan_cr": "Sepatu tidak menyebabkan kaki pegal saat digunakan dalam waktu lama",
+  "aspect_type": "product",
+  "evidence": [
+   {
+    "review_id": "75360380168",
+    "id_asal": "75360380168#C03",
+    "id_evidence": "E04",
+    "kutipan": "ga pegel"
+   }
+  ]
+ }
+]
