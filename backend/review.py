@@ -225,7 +225,7 @@ def create_corrected(run_id):
         new_state = {k: state[k] for k in ("product", "source", "reviews", "reviews_filled", "generated_ids", "excluded") } | {
             "id": new, "created": now.isoformat(timespec="seconds"), "status": "created", "step": None, "done": 0, "total": 0, "message": "", "failed": [],
             "cleaning": state.get("cleaning"), "approved_pairs": None, "candidates": None, "cost_usd": 0.0, "models": {s: runs.models_of(state)[s] for s in cfg.CHOOSABLE},
-            "pairing": runs.pairing_of(state), "started": list(cfg.CHOOSABLE),      # model sama dengan run asal, supaya bedanya hanya koreksi
+            "pairing": runs.pairing_of(state), "note": state.get("note", ""), "started": list(cfg.CHOOSABLE),      # model sama dengan run asal, supaya bedanya hanya koreksi
             "parent": run_id, "checked": {"cr": checked, "total": total},
             "estimate": {"calls": len(todo), "cost_usd": round(len(todo) * cost["usd"], 3), "seconds": round(len(todo) * cost["seconds"] / cfg.PARALLEL)}}
         runs.write_json(target / "run.json", new_state)

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import config as cfg
-from . import demo, evaluation, figures, llm, review, runs
+from . import demo, evaluation, figures, llm, review, runs, sent
 
 
 @asynccontextmanager
@@ -100,8 +100,8 @@ def clean_preview(file: UploadFile = File(), options: dict = Depends(cleaning_op
 
 
 @app.post("/api/runs")
-def create(file: UploadFile = File(), product: str = Form(), options: dict = Depends(cleaning_options)):
-    return runs.create(file.filename or "", file.file.read(), product, options)
+def create(file: UploadFile = File(), product: str = Form(), note: str = Form(""), options: dict = Depends(cleaning_options)):
+    return runs.create(file.filename or "", file.file.read(), product, options, note)
 
 
 @app.post("/api/import")
@@ -157,6 +157,16 @@ class Finished(BaseModel):
 @app.post("/api/runs/{run_id}/review/finished")
 def finish_review(run_id: str, body: Finished):
     return review.set_finished(run_id, body.review_id, body.value)
+
+
+@app.get("/api/runs/{run_id}/prompts")
+def prompts(run_id: str):
+    return sent.view(run_id)
+
+
+@app.get("/api/runs/{run_id}/prompts-text")
+def prompts_text(run_id: str):
+    return download(sent.text(run_id), f"prompt_{run_id}.txt", "text/plain; charset=utf-8")
 
 
 @app.get("/api/runs/{run_id}/evaluation")

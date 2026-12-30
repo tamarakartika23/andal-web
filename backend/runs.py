@@ -209,7 +209,11 @@ def clean_file(name, data, o):
     return cleaned, cleaning.summary(cleaned) | {"flattened": flattened, "extra_labels": extra, "unknown_labels": cleaning.unknown_labels(source, extra) if o["strip_template"] else []}
 
 
-def create(name, data, product, options):
+def cache_key(m, prompt):
+    return sha([m["model"], m["tag"], m["params"], prompt])
+
+
+def create(name, data, product, options, note=""):
     if not product.strip():
         raise UserError("Nama produk wajib diisi.")
     cleaned, info = clean_file(name, data, options)
@@ -225,7 +229,7 @@ def create(name, data, product, options):
     path = cfg.DATA / run_id
     write_json(path / "preprocessing.json", cleaned)
     write_json(path / "reviews_input.json", reviews)
-    state = {"id": run_id, "product": product.strip(), "source": name, "created": now.isoformat(timespec="seconds"),
+    state = {"id": run_id, "product": product.strip(), "note": note.strip()[:300], "source": name, "created": now.isoformat(timespec="seconds"),
              "status": "created", "step": None, "done": 0, "total": 0, "message": "", "reviews": len(reviews), "reviews_filled": filled,
              "generated_ids": not options["id_column"], "cleaning": info | {k: options[k] for k in ("text_column", "follow_up_column", "strip_template")}, "failed": [], "excluded": [], "approved_pairs": None, "candidates": None, "cost_usd": 0.0,
              "models": cfg.DEFAULTS, "pairing": cfg.DEFAULT_PAIRING, "estimate": estimate(filled, cfg.DEFAULTS)}
@@ -253,7 +257,7 @@ class Worker:
     def ask(self, stage, item, prompt, check):
         """item = ID ulasan atau ID batch, hanya untuk log. Jawaban yang sudah lolos disimpan menurut isi prompt dan model, sehingga tidak pernah dibayar dua kali."""
         m = self.models[stage]
-        cache = self.path / "llm" / stage / f"{sha([m['model'], m['tag'], m['params'], prompt])}.json"
+        cache = self.path / "llm" / stage / f"{cache_key(m, prompt)}.json"
         if cache.is_file():
             return read_json(cache)
         result = llm.call(stage, prompt, check, lambda row: self.log({"item": item, **row}), self.stop.is_set, m)
@@ -285,6 +289,7 @@ class Worker:
         state = get(self.id)
         started = started_stages(state)
         update(self.id, step=step, done=0, total=len(jobs), started=started if step in started or not jobs else [*started, step])
+        self.save(f"prompt_{step}", sent.record(jobs))
         results, failed = {}, {}
         pool = ThreadPoolExecutor(cfg.PARALLEL)
         todo = {pool.submit(self.ask, step, key, *job): key for key, job in jobs.items()}
@@ -387,7 +392,7 @@ class Worker:
         self.save("master_cr", masters)
         self.save("source_to_master", mapping)
         self.save("run_manifest", {
-            "product_context": self.product, "date": datetime.now().isoformat(timespec="seconds"),
+            "product_context": self.product, "note": state.get("note", ""), "date": datetime.now().isoformat(timespec="seconds"),
             "mode": "Eksploratif (ANDAL Web); " + ("dikoreksi satu peneliti; " if self.origin else "") + "belum divalidasi",
             "corrected_from": self.origin["id"] if self.origin else None, "corrections": self.origin["review"] if self.origin else None, "pairs_known": len(known), "source_file": state["source"], "generated_ids": state["generated_ids"],
             "models": {s: {k: m[k] for k in ("name", "model", "tag", "params")} for s, m in self.models.items()},
@@ -601,6 +606,7 @@ ANDAL_Hasil_Lengkap.xlsx   ringkasan enam lembar; mulai dari lembar Panduan
 CSV_ANDAL/                 catatan lengkap tiap tahap; mulai dari INDEX.csv
 gambar/                    peta gabungan, opportunity, IPA-Kano, dan jumlah CR per tahap (PNG 300 dpi dan SVG)
 run/                       file JSON asli dan run_results untuk penelusuran; susunannya sesuai skill ANDAL
+prompt.txt                 keempat prompt, model, dan setelannya
 Evaluasi_Peneliti.xlsx     penilaian peneliti atas hasil AI, bila sudah ada
 execution_log.csv          setiap panggilan API, token, dan biaya
 
@@ -643,6 +649,7 @@ def everything(run_id):
             if f.is_file():
                 z.write(f, f.relative_to(out).as_posix())
         z.writestr("execution_log.csv", stage_csv(run_id, "log"))
+        z.writestr("prompt.txt", sent.text(run_id))
         checked = evaluation.summary(run_id)["any"]
         if checked:
             z.writestr("Evaluasi_Peneliti.xlsx", evaluation.excel(run_id))
@@ -742,4 +749,4 @@ def import_zip(data):
     return get(run_id)
 
 
-from . import evaluation, review  # noqa: E402  (keduanya memakai modul ini)
+from . import evaluation, review, sent  # noqa: E402  (ketiganya memakai modul ini)

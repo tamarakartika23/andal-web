@@ -7,6 +7,7 @@ import Home from "./Home.jsx";
 import NewRun from "./NewRun.jsx";
 import Evaluation from "./Evaluation.jsx";
 import Overview from "./Overview.jsx";
+import Prompts from "./Prompts.jsx";
 import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
@@ -17,6 +18,7 @@ const PAGES = [
   ["dataset", "⇧", "Dataset", Stage],
   ["pembersihan", "✦", "Pembersihan data", Stage],
   ["run", "▶", "Run ANDAL · API", Run],
+  ["prompt", "❯", "Prompt", Prompts],
   ["ekstraksi", "☰", "Ekstraksi CR", Stage],
   ["polaritas", "◉", "Polaritas", Stage],
   ["konsolidasi", "▤", "Konsolidasi", Stage],

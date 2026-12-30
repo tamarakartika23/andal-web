@@ -66,6 +66,12 @@ Jawaban yang lolos disimpan per panggilan. Run yang gagal atau dihentikan dilanj
 
 Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi seperti keluaran skill ANDAL: `ANDAL_Hasil_Lengkap.xlsx`, `CSV_ANDAL/`, `run/` (JSON asli dan `run_results`), gambar (PNG 300 dpi dan SVG), serta execution log. Excel, CSV, dan setiap gambar juga dapat diunduh sendiri. Di komputer, data run ada di `data/<id run>/`; folder ini tidak ikut ke Git.
 
+## Prompt
+
+Halaman **Prompt** menampilkan prompt keempat tahap: template, contoh yang benar-benar dikirim (paling banyak 50 per tahap), model, setelan, dan kode versinya. Prompt tidak dapat diubah dari web, supaya run tetap dapat dibandingkan.
+
+**Nama produk ikut dikirim ke AI**, jadi tulis sama persis di setiap run yang akan dibandingkan. Keterangan lain ditulis di **Catatan run**, yang tidak dikirim.
+
 ## Pemeriksaan hasil AI
 
 Pada run yang selesai, halaman **Ekstraksi CR**, **Polaritas**, dan **Konsolidasi** punya tampilan **Periksa** dan **Tabel**. Setiap hasil ditandai Setuju, Tidak setuju (dengan koreksinya), atau Tinjau ulang. CR yang terlewat dapat ditambahkan dengan kutipan yang persis ada di ulasan. Urutan yang disarankan: ekstraksi, polaritas, lalu konsolidasi, karena mengoreksi CR membatalkan tanda di tahap sesudahnya.
@@ -101,6 +107,7 @@ Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawa
 | `backend/figures.py` | Gambar PNG dan SVG |
 | `backend/evaluation.py` | Ringkasan pemeriksaan, Excel, dan gambarnya |
 | `backend/review.py` | Pemeriksaan peneliti dan versi terkoreksi |
+| `backend/sent.py` | Prompt yang dikirim, untuk halaman Prompt |
 | `backend/stages.py` | Aturan deterministik ANDAL |
 | `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |
 | `backend/config.py` | Daftar model, parameter, perkiraan biaya, ukuran batch |

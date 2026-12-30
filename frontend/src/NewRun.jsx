@@ -3,7 +3,8 @@ import { upload } from "./api.js";
 import { number } from "./format.js";
 import { Alert, CleaningFacts, PageHead } from "./ui.jsx";
 
-const EMPTY = { product: "", text_column: "", follow_up_column: "", days_column: "", id_column: "", strip_template: true, extra_labels: "" };
+const EMPTY = { product: "", note: "", text_column: "", follow_up_column: "", days_column: "", id_column: "", strip_template: true, extra_labels: "" };
+const RUN_INFO = /ulasan|teks|bersih|_|\b(?:uji|tes|run|data)\b/i; // tanda nama produk memuat keterangan run
 const CLEANED = /clean|bebas/i; // kolom yang sudah disusun; ulasan lanjutannya sudah ada di dalamnya
 
 function guess(table) {
@@ -44,7 +45,7 @@ export default function NewRun() {
   }
 
   // Pratinjau pembersihan mengikuti pilihan di formulir
-  const { product, ...options } = form;
+  const { product, note, ...options } = form;
   const key = JSON.stringify(options);
   useEffect(() => {
     if (!table || !form.text_column) return setInfo(null);
@@ -95,6 +96,13 @@ export default function NewRun() {
             <label>
               Nama produk
               <input value={form.product} onChange={set("product")} placeholder="misalnya Aerostreet Hoops Low 2.0" required />
+              <small className="muted">Ikut dikirim ke AI. Tulis sama persis di setiap run yang akan dibandingkan.</small>
+            </label>
+            {RUN_INFO.test(product) && <p className="notice warn">Nama ini tampaknya memuat keterangan run. Pindahkan ke Catatan run, supaya tidak ikut dibaca AI.</p>}
+            <label>
+              Catatan run (opsional)
+              <input value={form.note} onChange={set("note")} maxLength={300} placeholder="misalnya 30 ulasan, teks bersih, uji E1" />
+              <small className="muted">Hanya untuk Anda; tidak dikirim ke AI.</small>
             </label>
             <fieldset>
               <legend>Kolom</legend>

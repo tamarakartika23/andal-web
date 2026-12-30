@@ -176,6 +176,38 @@ class ReviewTest(Base):
         self.assertIn(f"data/runs/{self.run_id}/figure/eval_polaritas.svg", demo.namelist())
         self.assertEqual(self.mark(f"e:{LEM}#C01")["finished"], [])
 
+    def test_prompts_page(self):
+        get = lambda i: {x["stage"]: x for x in self.web.get(f"/api/runs/{i}/prompts").json()["stages"]}
+        sent = []
+        old = llm.send
+        llm.send = lambda stage, prompt, m: (sent.append(prompt), self.replay.send(stage, prompt, m))[1]
+        self.addCleanup(setattr, llm, "send", old)
+        run_id = self.create(self.dataset(), product="Produk Uji", note="catatan rahasia")
+        before = get(run_id)
+        self.assertEqual((before["ekstraksi"]["sent"], before["ekstraksi"]["calls"], before["relasi"]["items"]), (False, 30, []))
+        self.start(run_id)
+        self.start(run_id, approved_pairs=221)
+        now = get(run_id)
+        shown = [i["text"] for x in now.values() for i in x["items"]]
+        self.assertEqual(sorted(shown), sorted(sent))      # persis yang dikirim
+        self.assertTrue(all("Produk Uji" in x and "catatan rahasia" not in x for x in shown))
+        self.assertEqual({s: x["calls"] for s, x in now.items()}, {"ekstraksi": 30, "polaritas": 22, "relasi": 12, "wakil": 1})
+        self.assertEqual(self.web.get(f"/api/runs/{run_id}").json()["note"], "catatan rahasia")
+
+        # run dari versi sebelum prompt dicatat: disusun ulang dan harus sama
+        for f in (cfg.DATA / run_id).glob("prompt_*.json"):
+            f.unlink()
+        self.assertEqual(get(run_id), now)
+        manifest = cfg.DATA / run_id / "run_manifest.json"
+        d = json.loads(manifest.read_text(encoding="utf-8"))
+        d["prompt_sha256"]["ekstraksi"] = "0" * 64
+        manifest.write_text(json.dumps(d), encoding="utf-8")
+        x = get(run_id)["ekstraksi"]
+        self.assertEqual((x["same_version"], x["items"], x["version"]), (False, [], "0" * 12))
+        self.assertIn("Produk Uji", self.web.get(f"/api/runs/{run_id}/prompts-text").text)
+        demo = zipfile.ZipFile(io.BytesIO(self.web.get(f"/api/runs/{run_id}/demo").content))
+        self.assertTrue({f"data/runs/{run_id}/prompts.json", f"data/runs/{run_id}/prompts-text.txt"} <= set(demo.namelist()))
+
     def test_wilson_range(self):
         low, high = evaluation.wilson(20, 200)
         self.assertEqual((round(low, 3), round(high, 3), evaluation.wilson(0, 0)), (0.066, 0.149, None))

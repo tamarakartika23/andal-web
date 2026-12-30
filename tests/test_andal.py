@@ -254,7 +254,7 @@ class WebTest(unittest.TestCase):
         # satu ZIP berisi semuanya
         z = zipfile.ZipFile(io.BytesIO(self.web.get(f"/api/runs/{run_id}/all").content))
         names = z.namelist()
-        self.assertEqual({n.split("/")[0] for n in names}, {"BACA_DULU.txt", "ANDAL_Hasil_Lengkap.xlsx", "CSV_ANDAL", "gambar", "run", "execution_log.csv"})
+        self.assertEqual({n.split("/")[0] for n in names}, {"BACA_DULU.txt", "prompt.txt", "ANDAL_Hasil_Lengkap.xlsx", "CSV_ANDAL", "gambar", "run", "execution_log.csv"})
         self.assertTrue({"CSV_ANDAL/INDEX.csv", "CSV_ANDAL/00_preprocessing.csv", "CSV_ANDAL/17_kandidat_hoq.csv", "CSV_ANDAL/20_plot_points.csv"} <= set(names))
         self.assertTrue({f"run/{n}.json" for n in ("reviews", "extraction", "excluded_cr", "polarity", "exact_candidates", "pair_labels", "equivalence_conflicts", "representative_choices",
                                                    "master_cr", "source_to_master", "run_manifest", "plot_points", "run_results/evaluation_report")} <= set(names))

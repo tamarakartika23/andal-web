@@ -4,7 +4,7 @@ import json
 import zipfile
 
 from . import config as cfg
-from . import evaluation, figures, runs
+from . import evaluation, figures, runs, sent
 
 READ_ME = """# Halaman demo ANDAL
 
@@ -40,6 +40,8 @@ def build(run_id):
         z.writestr(f"{base}/excel.xlsx", runs.excel_bytes(run_id))
         z.writestr(f"{base}/csv.zip", runs.csv_zip(run_id))
         z.writestr(f"{base}/all.zip", runs.everything(run_id))
+        z.writestr(f"{base}/prompts.json", dump(sent.view(run_id)))
+        z.writestr(f"{base}/prompts-text.txt", sent.text(run_id))
         checked = evaluation.summary(run_id)
         z.writestr(f"{base}/evaluation.json", dump(checked))
         if checked["any"]:

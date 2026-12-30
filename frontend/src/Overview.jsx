@@ -21,7 +21,7 @@ export default function Overview({ run }) {
 
   return (
     <>
-      <PageHead label="OVERVIEW" title={run.product} intro={`Analisis ulasan pelanggan · hasil eksploratif · ${date(run.created)}`}>
+      <PageHead label="OVERVIEW" title={run.product} intro={`Analisis ulasan pelanggan · hasil eksploratif · ${date(run.created)}${run.note ? ` · ${run.note}` : ""}`}>
         {done && <a className="button" download href={fileUrl(`/runs/${run.id}/excel`)}>↓ Excel report</a>}
         {done && <a className="button" download href={fileUrl(`/runs/${run.id}/csv`)}>↓ CSV lengkap</a>}
         {done && <a className="button primary" title="Excel, semua CSV, JSON asli, gambar, dan execution log" download href={fileUrl(`/runs/${run.id}/all`)}>↓ Unduh semua (ZIP)</a>}

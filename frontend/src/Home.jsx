@@ -36,6 +36,7 @@ export default function Home({ status, setStatus }) {
               <li key={r.id}>
                 <a href={`#/run/${r.id}/${r.status === "done" ? "overview" : "run"}`}>
                   <strong>{r.product}{r.parent && " · versi terkoreksi"}</strong>
+                  {r.note && <span>{r.note}</span>}
                   <span className="muted">{number(r.reviews)} ulasan · {date(r.created)}{r.models && status && ` · ${models(r.models, status)}`}</span>
                   <span className={"tag " + r.status}>{STATUS[r.status]}</span>
                 </a>
