@@ -224,6 +224,13 @@ class ReviewTest(Base):
             self.assertEqual({"".join(sorted(by_id[i]["rumusan_cr"] for i in g)) for g in named.values()}, {"ab", "c"})
             self.assertEqual((len(conflicts), len(stages.known_choices(named, by_id, origin))), (1, 1))
 
+    def test_joined_group_is_named_after_its_best_supported_member(self):
+        """Menandai CR yang jarang lalu menggabungkannya dengan CR yang sering tidak boleh mengganti nama kelompok besar."""
+        rare = next(m for m in self.view()["masters"] if m["cr"] == "Jahitan produk rapi dan sudah digunting")
+        self.mark("k:" + rare["id"], v="no", keep=[rare["rep"]], join=["MP0014"])
+        rows = self.rows(self.correct()["id"])
+        self.assertEqual((rows["Jahitan sepatu rapi"]["reviews"], rare["cr"] in rows), (6, False))
+
     def test_review_follows_the_run_to_another_computer(self):
         self.mark("k:MP0014", v="hm")
         self.assertTrue((cfg.HISTORY / f"{self.run_id}_pemeriksaan.json").is_file())

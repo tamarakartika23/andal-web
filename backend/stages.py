@@ -316,20 +316,26 @@ def known_labels(pairs, by_id, origin):
 
 
 def known_choices(groups, by_id, origin):
-    """Rumusan wakil yang sudah ada: pilihan peneliti, lalu wakil lama bila anggotanya tidak berubah."""
-    marks, picked, old = origin["review"]["marks"], [], {}
+    """Rumusan wakil yang sudah ada: yang diganti peneliti, lalu wakil lama bila anggotanya tidak berubah.
+    Kelompok yang digabung atau dikurangi peneliti memakai wakil lama yang didukung ulasan terbanyak."""
+    marks, picked, old, touched = origin["review"]["marks"], [], {}, []
     for m in origin["masters"]:
         mark = marks.get("k:" + m["id"], {})
         if mark.get("v") == "no":
-            picked.append(m["members"][mark["rep"]])
+            touched.append({m["members"][i] for i in mark["keep"]})
+            if mark["rep"] != m["rep"]:
+                picked.append(m["members"][mark["rep"]])
         old[frozenset(m["members"].values())] = m["members"][m["rep"]]
     out = {}
     for g, members in groups.items():
         ids = {same_wording_key(by_id[i]["rumusan_cr"]): i for i in members}
         human = next((k for k in picked if k in ids), None)
         key = human or old.get(frozenset(ids))
+        if not key and any(t & set(ids) for t in touched):
+            support = lambda keys: len({e["review_id"] for k in keys if k in ids for e in by_id[ids[k]]["evidence"]})
+            key = max(((support(keys), rep) for keys, rep in old.items() if rep in ids), key=lambda x: (x[0], [-ord(c) for c in x[1]]), default=(0, None))[1]
         if len(members) > 1 and key:
-            out[g] = {"id_kelompok": g, "id_wakil": ids[key], "alasan": "Dipilih peneliti." if human else "Sama dengan run asal."}
+            out[g] = {"id_kelompok": g, "id_wakil": ids[key], "alasan": "Dipilih peneliti." if human else "Wakil run asal."}
     return out
 
 

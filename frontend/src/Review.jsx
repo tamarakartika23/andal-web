@@ -304,6 +304,7 @@ function Dialog({ kind, review, cr, evidence, master, names, mark, close, save }
             <legend>Seharusnya digabung dengan</legend>
             <div className="options">
               {master.near.map(([id, similarity]) => <label key={id}><input type="checkbox" name="join" checked={form.join.includes(id)} onChange={() => toggle("join", id)} /><span>{names[id]} <small className="muted">kemiripan {number(similarity, 2)}</small></span></label>)}
+              {form.join.length > 0 && <p className="muted small">Kelompok gabungan memakai rumusan wakil yang didukung ulasan terbanyak, kecuali Anda mengganti wakilnya di atas.</p>}
               {master.near.length === 0 && <p className="muted">Tidak ada data kemiripan untuk Master CR ini.</p>}
             </div>
           </fieldset>
