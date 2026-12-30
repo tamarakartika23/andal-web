@@ -1,2 +1,106 @@
-# andal-web
-AI-Driven Needs Discovery and Analysis
+# ANDAL Web
+
+Aplikasi web lokal untuk tim produk: unggah ulasan → proses ANDAL → telusuri kandidat HoQ sampai kutipannya → unduh Excel atau CSV.
+
+**Status: eksploratif.** Dikembangkan untuk penelitian disertasi. Hasilnya belum divalidasi manusia.
+
+## Menjalankan
+
+Perlu Python 3.10 atau lebih baru dan internet. Node.js tidak diperlukan.
+
+1. Dari folder ini, jalankan `python run.py`. Browser terbuka di http://127.0.0.1:8000.
+2. Klik **+ Dataset baru**, unggah file, lalu periksa kolom dan pratinjau pembersihan.
+3. Periksa halaman **Pembersihan data**.
+4. Di **Run ANDAL**, pilih model, isi API key OpenRouter bila belum ada, klik **Simpan dan tes**, lalu **Mulai run**.
+
+API key dicari berurutan: yang diisi di web, `.env` folder ini, environment komputer, lalu `.env` di folder induk. Bila **Simpan di komputer ini** dicentang, key ditulis sebagai teks biasa ke `.env` folder ini, yang diabaikan Git. Key tidak masuk log, hasil run, atau ekspor.
+
+Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser tidak dibuka.
+
+**Komputer kedua:** clone repo, buat `.env` di sana, jalankan perintah yang sama. Hasil run dipindahkan dengan **Ekspor run ini** dan **Impor run**; keduanya tidak memuat API key.
+
+## Alur
+
+| Tahap | Model bawaan | Catatan |
+|---|---|---|
+| Ekstraksi | Qwen3.5 397B non-thinking | Satu panggilan per ulasan; kutipan harus ada persis di ulasan |
+| Polaritas | DeepSeek V4.1 Flash | Satu panggilan per ulasan yang memiliki CR produk |
+| Persetujuan | – | Berhenti, menampilkan jumlah pasangan, biaya, dan waktu |
+| Relasi semua pasangan | DeepSeek V4.1 Flash | 20 pasangan per panggilan; tanpa batas jumlah CR |
+| Rumusan wakil | DeepSeek V4.1 Flash | Hanya untuk kelompok beranggota lebih dari satu |
+| Prioritas | – | Skrip Python yang sama dengan skill ANDAL |
+
+**Pembersihan data** dikerjakan kode sebelum tahap mana pun, dengan aturan `pipeline_seamless`:
+
+1. Keluarkan ulasan tanpa teks dan ID ganda (baris pertama dipertahankan).
+2. Buang baris isian template Shopee, misalnya `Kualitas:bagus`. Dapat dimatikan, dan labelnya dapat ditambah.
+3. Rapikan spasi, lalu gabungkan ulasan lanjutan: `Ulasan utama: ... Ulasan lanjutan setelah 7 hari: ...`.
+4. Keluarkan ulasan yang hanya berisi isian template.
+
+Pilih kolom teks asli (`review_text`), bukan `review_text_clean`: di sana isian sudah menyatu dalam satu baris dan tidak dapat dipisahkan. Daftar label memuat 11 label riset dan 13 label tambahan yang ditemukan di populasi. Pada sampel 500, label tambahan itu mengubah 11 ulasan; satu di antaranya termasuk 30 ulasan pengembangan (21293201629). Hasil 489 ulasan lain sama persis dengan `review_text_clean_bebas`. Keluhan yang hanya ditulis di isian template ikut hilang.
+
+**Pilihan model.** Ekstraksi, polaritas, dan relasi dapat memakai model berbeda; rumusan wakil selalu memakai model relasi. Setelannya disalin dari run riset dan diuji kecocokannya. Model sebuah tahap dapat diganti sampai tahap itu dimulai, dan dicatat di `run_manifest.json`.
+
+| Model | Ekstraksi, polaritas | Relasi |
+|---|---|---|
+| Qwen3.5 397B non-thinking, DeepSeek V4.1 Flash | biaya dari log riset | biaya dari log riset |
+| Qwen3.5 397B thinking, Llama 4 Maverick | biaya dari log riset | belum pernah dijalankan; biaya hanya taksiran kasar |
+
+GPT-5.5 dan Luna belum tersedia, karena pada riset dipanggil langsung lewat OpenAI dengan API key lain.
+
+Jumlah pasangan tumbuh kuadratik, n(n−1)/2. Dengan rata-rata biaya riset, 44 CR = 946 pasangan (sekitar $0,29), 200 CR = 19.900 pasangan (sekitar $6 dan 4 jam).
+
+Jawaban yang lolos disimpan per panggilan. Run yang gagal atau dihentikan dilanjutkan tanpa mengulang dan membayar panggilan itu lagi.
+
+## Hasil
+
+Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi seperti keluaran skill ANDAL: `ANDAL_Hasil_Lengkap.xlsx`, `CSV_ANDAL/`, `run/` (JSON asli dan `run_results`), gambar (PNG 300 dpi dan SVG), serta execution log. Excel, CSV, dan setiap gambar juga dapat diunduh sendiri. Di komputer, data run ada di `data/<id run>/`; folder ini tidak ikut ke Git.
+
+## Dibuka dari perangkat lain
+
+- **Menjalankan analisis di komputer lain** (misalnya di kampus): clone repo ini di sana, lalu jalankan `python run.py`. Di komputer bersama, jangan centang **Simpan di komputer ini** saat mengisi API key.
+- **Membagikan hasil:** di halaman Run ANDAL, **Buat halaman demo (ZIP)** mengubah satu run yang selesai menjadi situs statis. Taruh isinya di folder `docs/` repo ini, lalu aktifkan GitHub Pages dari `main` dan `/docs`. Halaman itu tetap terbuka walaupun komputer Anda mati, dan siapa pun yang membukanya dapat membaca teks ulasannya.
+
+## Perbedaan dari run riset
+
+- Prompt polaritas hanya memuat CR produk; pada riset, semua CR ulasan itu ikut dikirim.
+- Pembagian pasangan ke dalam batch berbeda, karena tidak ada batch uji awal.
+- Embedding tidak dijalankan, karena semua pasangan dibandingkan.
+- Pembersih membuang lebih banyak label template daripada run riset.
+
+## Isi folder
+
+| Lokasi | Isi |
+|---|---|
+| `run.py` | Menyiapkan `.venv` dan menjalankan server |
+| `backend/app.py` | Alamat API |
+| `backend/runs.py` | Menyimpan, menjalankan, melanjutkan, dan memindahkan run |
+| `backend/cleaning.py` | Pembersihan data |
+| `backend/demo.py` | Halaman demo statis |
+| `backend/figures.py` | Gambar PNG dan SVG |
+| `backend/stages.py` | Aturan deterministik ANDAL |
+| `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |
+| `backend/config.py` | Daftar model, parameter, perkiraan biaya, ukuran batch |
+| `backend/prompts/` | Salinan prompt arsip, tidak diubah |
+| `backend/andal/` | Skrip prioritas dan ekspor dari skill |
+| `frontend/src/` | Tampilan React (satu file per halaman); hasil build ada di `frontend/dist/` |
+| `data/` | Hasil run di komputer ini; tidak masuk Git |
+| `tests/data/` | 30 ulasan pengembangan dan hasil risetnya, tanpa ID akun pembeli |
+
+## Mengubah kode
+
+Pengujian tidak memanggil API. Model tiruan menjawab dari hasil riset 30 ulasan di `tests/data/`, lalu hasilnya dibandingkan dengan hasil resmi: 44 kandidat, 36 Master CR, 2 kandidat HoQ, semua skor sama. Prompt, skema, dan setelan model juga dicocokkan dengan run riset.
+
+    .venv/bin/python -m unittest discover tests        (Windows: .venv\Scripts\python)
+
+Untuk mengubah tampilan, pasang Node.js, lalu di `frontend/` jalankan `npm install` dan `npm run dev` selagi `run.py` berjalan. Akhiri dengan `npm run build`, dan commit `dist/`.
+
+## Batas
+
+- Hanya dapat dibuka dari komputer yang menjalankannya. Untuk dipakai bersama perlu login dan pengaturan jaringan.
+- Satu run pada satu waktu.
+- Teks ulasan dikirim ke OpenRouter dan DeepInfra. Kolom lain, misalnya nama pembeli, tidak disimpan dan tidak dikirim.
+
+## Rencana
+
+Saat ini ANDAL berhenti di kandidat CR untuk House of Quality. Tahap berikutnya yang direncanakan: engineering characteristics (EC) dari dokumen teknis, matriks hubungan CR–EC, arah pengembangan EC, dan atap HoQ.

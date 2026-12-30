@@ -1,0 +1,5 @@
+.env
+.venv/
+data/
+frontend/node_modules/
+__pycache__/

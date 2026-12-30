@@ -1,0 +1,160 @@
+import { useState } from "react";
+import { duration, number, usd } from "./format.js";
+import KeyForm from "./KeyForm.jsx";
+import { PageHead } from "./ui.jsx";
+
+const STEPS = [
+  ["ekstraksi", "Mencari kebutuhan di setiap ulasan"],
+  ["polaritas", "Menilai kepuasan pada setiap kutipan"],
+  ["relasi", "Membandingkan semua pasangan kebutuhan"],
+  ["wakil", "Memilih rumusan wakil"],
+  ["hasil", "Menghitung prioritas"],
+];
+const CHOICES = [
+  ["ekstraksi", "Ekstraksi CR", "ulasan"],
+  ["polaritas", "Polaritas", "ulasan"],
+  ["relasi", "Relasi antar-CR dan rumusan wakil", "pasangan"],
+];
+
+export default function Run({ run, act, status, setStatus }) {
+  const [busy, setBusy] = useState(false);
+  const running = run.status === "running";
+  const send = async (path, data) => {
+    setBusy(true);
+    await act(path, data);
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <PageHead label="RUN API" title={run.product} intro={`${number(run.reviews)} ulasan${run.cleaning ? " bersih" : ""} dari ${run.source}. Biaya sejauh ini ${usd(run.cost_usd)}.`}>
+        {!running && run.status !== "created" && <a className="button" href={`/api/runs/${run.id}/export`}>↓ Ekspor run ini</a>}
+      </PageHead>
+
+      <Models run={run} status={status} busy={busy} choose={(models) => send("models", models)} />
+
+      {run.status !== "done" && !running && <KeyForm status={status} setStatus={setStatus} />}
+
+      {run.status === "created" && (
+        <section className="card">
+          <h2>Tahap 1: ekstraksi dan polaritas</h2>
+          <p>
+            Sampai {number(run.estimate.calls)} panggilan API, perkiraan biaya {usd(run.estimate.cost_usd)}
+            {run.estimate.seconds ? ` dan waktu ${duration(run.estimate.seconds)}` : ""}. Setelah itu aplikasi berhenti dan menunjukkan jumlah pasangan sebelum melanjutkan.
+          </p>
+          <button className="primary" disabled={busy || !status?.key_set} onClick={() => send("start")}>Mulai run</button>
+        </section>
+      )}
+
+      {run.status === "waiting" && (
+        <section className="card">
+          <h2>Tahap 2: bandingkan semua pasangan</h2>
+          <p>Ditemukan <strong>{number(run.candidates)} kebutuhan produk unik</strong>. Untuk menemukan yang bermakna sama, semuanya dibandingkan satu per satu.</p>
+          <dl className="facts">
+            <div><dt>Pasangan</dt><dd>{number(run.pairs)}</dd></div>
+            <div><dt>Panggilan API</dt><dd>{number(run.pair_calls)}</dd></div>
+            <div><dt>Perkiraan biaya</dt><dd>{usd(run.pair_cost_usd)}</dd></div>
+            {run.pair_seconds != null && <div><dt>Perkiraan waktu</dt><dd>{duration(run.pair_seconds)}</dd></div>}
+          </dl>
+          {run.pair_measured === false && <p className="notice warn">Model ini belum pernah dipakai untuk tahap relasi pada riset. Biaya dan waktunya hanya taksiran kasar dan bisa meleset jauh.</p>}
+          <p className="muted">Biaya sebenarnya mengikuti OpenRouter. Anda dapat menghentikan dan melanjutkannya kapan saja.</p>
+          <button className="primary" disabled={busy} onClick={() => send("start", { approved_pairs: run.pairs })}>Setujui dan lanjutkan</button>
+        </section>
+      )}
+
+      {running && (
+        <section className="card">
+          <Progress run={run} />
+          <button onClick={() => send("cancel")} disabled={busy || !!run.message}>Hentikan</button>
+          {run.message && <p className="muted" role="status">{run.message}</p>}
+        </section>
+      )}
+
+      {(run.status === "failed" || run.status === "stopped") && (
+        <section className="card">
+          <p className={"notice " + (run.status === "failed" ? "bad" : "warn")}>{run.message || "Run belum selesai."}</p>
+          {run.failed.length > 0 && (
+            <ul className="failures">{run.failed.map((f) => <li key={f.review_id}><code>{f.review_id}</code> {f.error}</li>)}</ul>
+          )}
+          <div className="row">
+            <button className="primary" disabled={busy} onClick={() => send("start")}>{run.status === "failed" ? "Coba lagi" : "Lanjutkan"}</button>
+            {run.failed.length > 0 && <button disabled={busy} onClick={() => send("start", { exclude_failed: true })}>Lanjutkan tanpa {run.failed.length} ulasan ini</button>}
+          </div>
+          <p className="muted">Panggilan yang sudah berhasil tidak diulang dan tidak dibayar lagi.</p>
+        </section>
+      )}
+
+      {run.status === "done" && (
+        <section className="card">
+          <h2>Run selesai</h2>
+          <p>Semua tahap sudah tersimpan.</p>
+          <a className="button primary" href={`#/run/${run.id}/overview`}>Lihat hasil</a>
+        </section>
+      )}
+
+      {run.status === "done" && (
+        <section className="card">
+          <h2>Halaman demo untuk dibagikan</h2>
+          <p>Mengubah run ini menjadi situs statis yang hanya bisa dilihat, tanpa server dan API key. Unggah isi ZIP-nya ke GitHub Pages atau hosting lain.</p>
+          <p className="notice warn">Siapa pun yang membuka halaman demo dapat membaca semua teks ulasan, kutipan, dan hasil run ini. Tombol ini hanya membuat file; belum ada yang diterbitkan.</p>
+          <a className="button" download href={`/api/runs/${run.id}/demo`}>↓ Buat halaman demo (ZIP)</a>
+        </section>
+      )}
+    </>
+  );
+}
+
+function Models({ run, status, busy, choose }) {
+  if (!status) return null;
+  const chosen = { ...status.defaults, ...run.models };
+  const editable = run.status !== "running" && run.status !== "done";
+  const order = STEPS.map(([key]) => key);
+  const started = run.started ?? (run.status === "created" ? [] : order.slice(0, order.indexOf(run.step) + 1));
+  return (
+    <section className="card">
+      <h2>Model per tahap</h2>
+      <p className="muted">{run.status === "running" ? "Hentikan run untuk mengganti model tahap yang belum dimulai." : "Setelan setiap model mengikuti run riset. Model sebuah tahap terkunci setelah tahap itu dimulai; untuk mencoba model lain, buat run baru."}</p>
+      <div className="columns">
+        {CHOICES.map(([stage, label, unit]) => {
+          const model = status.models[chosen[stage]];
+          const cost = model?.cost[stage];
+          return (
+            <div key={stage}>
+              <label>
+                {label}
+                <select value={chosen[stage]} disabled={!editable || busy || started.includes(stage)} onChange={(e) => choose({ ...chosen, [stage]: e.target.value })}>
+                  {Object.entries(status.models).map(([key, m]) => <option key={key} value={key}>{m.name}</option>)}
+                </select>
+              </label>
+              {cost && (
+                <p className="muted small">
+                  Sekitar ${number(cost.usd * 1000, 2)} per 1.000 {unit}{!cost.measured && " (taksiran kasar, belum diukur)"}. {model.notes[stage] ?? model.notes.semua}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Progress({ run }) {
+  const current = STEPS.findIndex(([key]) => key === run.step);
+  return (
+    <ol className="steps">
+      {STEPS.map(([key, label], i) => (
+        <li key={key} className={i < current ? "past" : i === current ? "now" : ""}>
+          <span>{label}</span>
+          {i === current && run.total > 0 && (
+            <>
+              <progress value={run.done} max={run.total} aria-label={label} />
+              <span className="muted">{number(run.done)} dari {number(run.total)}</span>
+            </>
+          )}
+          {i < current && <span className="muted">selesai</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
