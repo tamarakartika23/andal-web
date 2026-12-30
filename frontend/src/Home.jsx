@@ -43,6 +43,7 @@ export default function Home({ status, setStatus }) {
             ))}
           </ul>
         )}
+        <p className="muted small">Run yang selesai dicadangkan di folder <code>riwayat/</code>. Commit dan push folder itu supaya run tersedia di komputer lain setelah pull dan aplikasi dibuka ulang.</p>
       </section>
       <KeyForm status={status} setStatus={setStatus} />
     </>

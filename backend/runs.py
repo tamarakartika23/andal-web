@@ -377,7 +377,8 @@ class Worker:
             "pairs": pairs_n, "pairs_all": pairs_all, "excluded_reviews": state["excluded"], "cost_usd": get(self.id)["cost_usd"]})
         shutil.rmtree(self.path / "run_results", ignore_errors=True)
         script("prioritize.py", self.path / "master_cr.json", "--out-dir", self.path / "run_results", "--reviews", self.path / "reviews.json")
-        update(self.id, status="done", done=1, message="")
+        done = {"status": "done", "done": 1, "message": ""}
+        update(self.id, history=save_history(self.id, get(self.id) | done), **done)
 
 
 def script(name, *args):
@@ -637,6 +638,52 @@ def export_zip(run_id):
     return buffer.getvalue()
 
 
+# ---------- folder riwayat/ ----------
+
+def save_history(run_id, state):
+    """Simpan run yang selesai ke riwayat/<id>.zip supaya dapat di-commit. Mengembalikan {"file"} atau {"error"}; kegagalan di sini tidak menggagalkan run.
+
+    Versi ringan dari Ekspor run: tanpa vektor embedding (sekitar 80% ukuran) dan tanpa pasangan yang tersaring. Keduanya tidak dipakai lagi setelah run selesai."""
+    target, path = cfg.HISTORY / f"{run_id}.zip", folder(run_id)
+    if target.is_file():
+        return {"file": target.name}
+    tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        cfg.HISTORY.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(path.rglob("*")):
+                name = f.relative_to(path).as_posix()
+                if not f.is_file() or not ARCHIVE.match(name) or name.startswith("llm/embedding/"):
+                    continue
+                if name == "run.json":
+                    z.writestr(name, json.dumps({k: v for k, v in state.items() if k != "history"}, ensure_ascii=False, indent=1))
+                elif name == "pair_similarity.json":
+                    z.writestr(name, json.dumps([r for r in read_json(f) if r["status"] == "dibandingkan"], ensure_ascii=False, indent=1))
+                else:
+                    z.write(f, name)
+        if tmp.stat().st_size > cfg.MAX_HISTORY:
+            return {"error": f"Ukurannya {tmp.stat().st_size / 1e6:.0f} MB, di atas batas file GitHub. Simpan dengan Ekspor run ini."}
+        os.replace(tmp, target)
+        return {"file": target.name}
+    except OSError as e:
+        return {"error": f"Tidak dapat menulis ke folder riwayat ({type(e).__name__}). Simpan dengan Ekspor run ini."}
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def sync_history():
+    """Saat aplikasi dibuka: pulihkan run dari riwayat/ yang belum ada di komputer ini, lalu cadangkan run selesai yang belum ada di riwayat/."""
+    for f in sorted(cfg.HISTORY.glob("*.zip")) if cfg.HISTORY.is_dir() else []:
+        if RUN_ID.match(f.stem) and not (cfg.DATA / f.stem).exists():
+            try:
+                import_zip(f.read_bytes())
+            except (UserError, OSError) as e:
+                print(f"riwayat/{f.name} dilewati: {e}")
+    for r in list_runs():
+        if r["status"] == "done" and not (cfg.HISTORY / f"{r['id']}.zip").is_file():
+            update(r["id"], history=save_history(r["id"], r))
+
+
 def import_zip(data):
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
@@ -662,4 +709,6 @@ def import_zip(data):
         raise UserError("File ini bukan ekspor run ANDAL Web.") from e
     if state.get("status") == "running":
         update(run_id, status="stopped")
+    if state.get("status") == "done":
+        update(run_id, history=save_history(run_id, state))
     return get(run_id)

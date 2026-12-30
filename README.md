@@ -17,7 +17,9 @@ API key dicari berurutan: yang diisi di web, `.env` folder ini, environment komp
 
 Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser tidak dibuka.
 
-**Komputer kedua:** clone repo, buat `.env` di sana, jalankan perintah yang sama. Hasil run dipindahkan dengan **Ekspor run ini** dan **Impor run**; keduanya tidak memuat API key.
+**Riwayat run di repo.** Setiap run yang selesai otomatis dicadangkan ke `riwayat/<id run>.zip`. Commit dan push folder itu lewat GitHub Desktop; aplikasi tidak melakukannya sendiri. Saat aplikasi dibuka, run di `riwayat/` yang belum ada di komputer itu dipulihkan. Isinya sama dengan ekspor, tetapi tanpa vektor embedding dan pasangan yang tersaring. File di atas 95 MB tidak disimpan, karena GitHub menolak file di atas 100 MB. **Repo ini publik:** teks ulasan dan hasil run dapat dibaca siapa pun, dan sulit dihapus setelah masuk riwayat Git. API key tidak ikut.
+
+**Komputer kedua:** clone repo, buat `.env` di sana, jalankan perintah yang sama. Run yang belum selesai dipindahkan dengan **Ekspor run ini** dan **Impor run**.
 
 ## Alur
 
@@ -94,6 +96,7 @@ Setelah run selesai, **Overview** menyediakan **Unduh semua (ZIP)** dengan isi s
 | `backend/andal/` | Skrip prioritas dan ekspor dari skill |
 | `frontend/src/` | Tampilan React (satu file per halaman); hasil build ada di `frontend/dist/` |
 | `data/` | Hasil run di komputer ini; tidak masuk Git |
+| `riwayat/` | Cadangan run yang selesai; masuk Git |
 | `tests/data/` | 30 ulasan pengembangan, vektor embedding, dan hasil risetnya, tanpa ID akun pembeli |
 
 ## Mengubah kode

@@ -92,6 +92,13 @@ export default function Run({ run, act, status, setStatus }) {
         <section className="card">
           <h2>Run selesai</h2>
           <p>Semua tahap sudah tersimpan.</p>
+          {run.history?.file && (
+            <p className="notice">
+              Cadangan: <code>riwayat/{run.history.file}</code>. Supaya ikut ke GitHub, buka GitHub Desktop, lalu Commit dan Push.
+              Repo ini publik: file itu memuat teks ulasan dan hasil run, tanpa API key.
+            </p>
+          )}
+          {run.history?.error && <p className="notice warn">Run ini tidak masuk folder riwayat. {run.history.error}</p>}
           <a className="button primary" href={`#/run/${run.id}/overview`}>Lihat hasil</a>
         </section>
       )}

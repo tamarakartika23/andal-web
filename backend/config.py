@@ -7,6 +7,8 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("ANDAL_DATA", ROOT / "data"))
+HISTORY = Path(os.environ.get("ANDAL_HISTORY", ROOT / "riwayat"))      # cadangan run yang selesai; ikut ke Git
+MAX_HISTORY = 95 * 10**6      # GitHub menolak file di atas 100 MB
 DIST = ROOT / "frontend" / "dist"
 SCRIPTS = ROOT / "backend" / "andal"
 PROMPTS = ROOT / "backend" / "prompts"

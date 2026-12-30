@@ -15,6 +15,7 @@ from . import demo, figures, llm, runs
 @asynccontextmanager
 async def lifespan(_):
     runs.recover()
+    runs.sync_history()
     yield
 
 

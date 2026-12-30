@@ -90,7 +90,7 @@ class WebTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.replay = Replay()
-        for obj, name, value in ((cfg, "DATA", Path(tmp.name)), (llm, "send", self.replay.send), (llm, "send_embedding", self.replay.send_embedding)):
+        for obj, name, value in ((cfg, "DATA", Path(tmp.name) / "data"), (cfg, "HISTORY", Path(tmp.name) / "riwayat"), (llm, "send", self.replay.send), (llm, "send_embedding", self.replay.send_embedding)):
             old = getattr(obj, name)
             setattr(obj, name, value)
             self.addCleanup(setattr, obj, name, old)
@@ -158,6 +158,43 @@ class WebTest(unittest.TestCase):
         archive = self.web.get(f"/api/runs/{run_id}/export").content
         cfg.DATA = cfg.DATA / "lain"
         self.assertEqual(self.web.post("/api/import", files={"file": ("r.zip", archive)}).json()["status"], "done")
+
+    def test_finished_run_is_kept_in_history(self):
+        run_id = self.create(self.dataset())
+        self.start(run_id)
+        self.assertFalse(cfg.HISTORY.exists())      # hanya run yang selesai
+        state = self.start(run_id, approved_pairs=221)
+        file = cfg.HISTORY / f"{run_id}.zip"
+        self.assertEqual(state["history"], {"file": file.name})
+        z = zipfile.ZipFile(file)
+        self.assertFalse([n for n in z.namelist() if n.startswith("llm/embedding/")])
+        self.assertEqual((json.loads(z.read("run.json"))["status"], len(json.loads(z.read("pair_similarity.json")))), ("done", 221))
+        self.assertLess(file.stat().st_size, len(self.web.get(f"/api/runs/{run_id}/export").content) / 2)
+
+        # komputer lain setelah pull: run muncul saat aplikasi dibuka, dan semua unduhan tetap jalan
+        res, old = self.web.get(f"/api/runs/{run_id}/results").json(), cfg.DATA
+        cfg.DATA = old.with_name("lain")
+        (cfg.HISTORY / "20260101-000000-abcdef.zip").write_bytes(b"rusak")
+        runs.sync_history()
+        self.assertEqual([r["id"] for r in runs.list_runs()], [run_id])
+        self.assertEqual(self.web.get(f"/api/runs/{run_id}/results").json(), res)
+        for x in ("all", "demo"):
+            self.assertEqual(self.web.get(f"/api/runs/{run_id}/{x}").status_code, 200)
+
+        # run selesai dari versi sebelum ada riwayat ikut dicadangkan
+        cfg.DATA = old
+        file.unlink()
+        runs.sync_history()
+        self.assertTrue(file.is_file())
+
+        # terlalu besar untuk GitHub: tidak disimpan, tetapi run tetap selesai
+        file.unlink()
+        limit, cfg.MAX_HISTORY = cfg.MAX_HISTORY, 10
+        self.addCleanup(setattr, cfg, "MAX_HISTORY", limit)
+        runs.sync_history()
+        state = runs.get(run_id)
+        self.assertEqual((state["status"], list(state["history"]), file.exists()), ("done", ["error"], False))
+        self.assertEqual([f.name for f in cfg.HISTORY.iterdir()], ["20260101-000000-abcdef.zip"])
 
     def test_embedding_failure_can_be_resumed(self):
         run_id, good = self.create(self.dataset()), llm.send_embedding
