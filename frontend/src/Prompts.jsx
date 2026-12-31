@@ -56,6 +56,7 @@ export function Stages({ data, names }) {
         </div>
         <p className="muted small">
           {blank ? <><span className="slot">{"{hijau}"}</span> = tempat yang diisi aplikasi untuk setiap panggilan</> : <><mark>Kuning</mark> = nama produk yang Anda ketik</>}
+          . Latar biru = bagian INPUT; instruksi di luarnya sama untuk setiap panggilan
           {!blank && x.calls > x.items.length && `. Ditampilkan ${number(x.items.length)} contoh pertama dari ${number(x.calls)} panggilan`}
           {!x.items.length && ". Belum ada prompt terisi untuk tahap ini"}.
         </p>
@@ -66,14 +67,18 @@ export function Stages({ data, names }) {
 }
 
 function Text({ value, product }) {
+  const lines = value.split("\n");
+  const from = lines.indexOf("INPUT"); // instruksi di atasnya selalu sama; bagian ini diisi aplikasi untuk setiap panggilan
+  const after = lines.indexOf("FORMAT OUTPUT", from);
+  const to = after < 0 ? lines.length : after;
   return (
     <div className="prompt" tabIndex={0}>
-      {value.split("\n").map((line, i) => {
+      {lines.map((line, i) => {
         let parts = line;
         if (HEADING.test(line)) parts = <b>{line}</b>;
         else if (product) parts = line.split(product).map((x, n) => <span key={n}>{n > 0 && <mark>{product}</mark>}{x}</span>);
         else parts = line.split(SLOT).map((x, n) => (SLOT.test(x) ? <span key={n} className="slot">{x}</span> : x));
-        return <span key={i}>{parts}{"\n"}</span>;
+        return <span key={i} className={from >= 0 && i >= from && i < to ? "input-part" : undefined}>{parts}{"\n"}</span>;
       })}
     </div>
   );

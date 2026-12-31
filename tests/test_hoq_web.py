@@ -20,7 +20,7 @@ class WebTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.model = Model()
-        for obj, name, value in ((cfg, "DATA", Path(tmp.name) / "data"), (cfg, "HISTORY", Path(tmp.name) / "riwayat"), (cfg, "api_key", lambda: "k"), (llm, "send", self.model.send), (llm, "send_embedding", self.model.embed)):
+        for obj, name, value in ((cfg, "DATA", Path(tmp.name) / "data"), (cfg, "HISTORY", Path(tmp.name) / "riwayat"), (cfg, "api_key", lambda: "k"), (pipeline, "allow_draft_prompts", True), (llm, "send", self.model.send), (llm, "send_embedding", self.model.embed)):
             self.addCleanup(setattr, obj, name, getattr(obj, name))
             setattr(obj, name, value)
         shutil.copytree(DATA, cfg.HISTORY)

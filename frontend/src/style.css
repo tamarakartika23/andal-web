@@ -236,6 +236,7 @@ textarea { font: inherit; font-weight: 400; color: inherit; border: 1px solid #c
 
 .prompt { white-space: pre-wrap; overflow-wrap: anywhere; font: 0.9375rem/1.65 ui-monospace, Consolas, monospace; background: #f8faf7; border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-top: 16px; max-height: 70vh; overflow: auto; }
 .prompt b { color: var(--accent); }
+.input-part { display: block; background: #eaf2fc; margin: 0 -22px; padding: 0 22px; }
 .slot { background: var(--soft); color: var(--accent); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
 .stage-tabs { flex-wrap: wrap; width: fit-content; background: var(--panel); margin-bottom: 18px; }
 .prompt-facts { margin-top: 0; }

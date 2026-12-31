@@ -184,7 +184,7 @@ class PipelineTest(unittest.TestCase):
         for x in rows:
             self.assertTrue(x["started"] or x["cache"] == "hit", x)
             if x["kind"] == "llm" and x["cache"] == "miss":
-                self.assertEqual((x["total_tokens"], x["cached_tokens"], x["prompt_version"]), (120, 40, "v0.1"))
+                self.assertEqual((x["total_tokens"], x["cached_tokens"], x["prompt_version"]), (120, 40, prompting.VERSIONS[x["substage"]]))
             if x["kind"] == "deterministic":
                 self.assertEqual((x["model"], x["prompt_version"], x["total_tokens"], x["cost_usd"], x["algorithm"]), (None, None, None, None, engine.ALGORITHM_VERSION))
         self.assertTrue({"exact_deduplication", "pengelompokan", "agregasi_arah", "interaksi_desain", "technical_prioritization", "indeks", "retrieval"} <= {x["substage"] for x in rows})
@@ -395,11 +395,11 @@ class RulesTest(unittest.TestCase):
         self.assertEqual([h[0] for h in i.top(np.array([1.0, 0, 0]), 1, ["c", "a"])], ["a", "c"])
 
     def test_approval_is_tied_to_the_exact_text(self):
-        self.assertTrue(prompting.approved("ekstraksi_ec"))
+        self.assertTrue(prompting.approved("relasi_ec"))
         old = prompting.template
         self.addCleanup(setattr, prompting, "template", old)
         prompting.template = lambda stage: old(stage) + " "
-        self.assertFalse(prompting.approved("ekstraksi_ec"))
+        self.assertFalse(prompting.approved("relasi_ec"))
 
     def test_prompts_are_general_and_versioned(self):
         for stage in prompting.SCHEMAS:

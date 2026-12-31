@@ -238,8 +238,8 @@ def module_prompts(analysis_id: str, run_id: str):
     for s in engine.STAGE_MODELS[manifest["module"]]:
         sent, used = path / f"prompt_{s}.json", manifest["prompts"][s]
         saved = runs.read_json(sent) if sent.is_file() else {"calls": 0, "items": []}
-        out.append({"stage": s, "model": manifest["models"][s]["name"], "params": manifest["models"][s]["params"], "version": used["version"], "same_version": used["sha256"] == runs.sha(prompting.template(s)),
-                    "template": prompting.template(s), "calls": saved["calls"], "items": [{"label": i["id"], "text": i["prompt"]} for i in saved["items"]]})
+        out.append({"stage": s, "model": manifest["models"][s]["name"], "params": manifest["models"][s]["params"], "version": used["version"], "same_version": used["sha256"] == runs.sha(prompting.template(s, used["version"])),
+                    "template": prompting.template(s, used["version"]), "calls": saved["calls"], "items": [{"label": i["id"], "text": i["prompt"]} for i in saved["items"]]})
     return {"product": pipeline.get(analysis_id)["product_name"], "stages": out}
 
 

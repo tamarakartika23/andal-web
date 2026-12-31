@@ -6,7 +6,7 @@ from pathlib import Path
 from ..llm import TEXT, _array, _object
 
 FOLDER = Path(__file__).resolve().parent / "prompts"
-VERSIONS = dict.fromkeys(("ekstraksi_ec", "relasi_ec", "wakil_ec", "joint", "atap"), "v0.1")
+VERSIONS = {"ekstraksi_ec": "v0.2", "relasi_ec": "v0.1", "wakil_ec": "v0.1", "joint": "v0.2", "atap": "v0.2"}      # v0.2 memindahkan semua input ke bagian INPUT di akhir (keputusan 53); v0.1 disimpan untuk membaca hasil lama
 # Isi prompt yang disetujui peneliti, dikunci dengan sha256: mengubah satu huruf saja membatalkan persetujuannya.
 APPROVED = {
     "ekstraksi_ec": "f59064ce6c8e7ca4d795d728df236ffe567559f1f6a315a0eab29a741c151523",      # 31 Desember 2026, keputusan 41
@@ -38,8 +38,8 @@ SCHEMAS = {
     "atap": _object(technical_correlation=_enum("+", "-", "0", "?"), condition=TEXT, chunk_id=TEXT, quotes=QUOTES, rationale=TEXT)}
 
 
-def template(stage):
-    return (FOLDER / f"{stage}_{VERSIONS[stage].replace('.', '_')}.txt").read_text(encoding="utf-8")
+def template(stage, version=None):
+    return (FOLDER / f"{stage}_{(version or VERSIONS[stage]).replace('.', '_')}.txt").read_text(encoding="utf-8")
 
 
 def approved(stage):
