@@ -342,6 +342,13 @@ class RulesTest(unittest.TestCase):
         self.assertEqual([h[0] for h in i.mmr(np.array([.958, 0, .287]))], ["a", "c", "b"])
         self.assertEqual([h[0] for h in i.top(np.array([1.0, 0, 0]), 1, ["c", "a"])], ["a", "c"])
 
+    def test_approval_is_tied_to_the_exact_text(self):
+        self.assertTrue(prompting.approved("ekstraksi_ec"))
+        old = prompting.template
+        self.addCleanup(setattr, prompting, "template", old)
+        prompting.template = lambda stage: old(stage) + " "
+        self.assertFalse(prompting.approved("ekstraksi_ec"))
+
     def test_prompts_are_general_and_versioned(self):
         for stage in prompting.SCHEMAS:
             text = prompting.template(stage)

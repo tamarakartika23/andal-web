@@ -1,4 +1,5 @@
-"""Prompt HoQ bernomor versi dan skema jawabannya. Status: DRAF, menunggu persetujuan peneliti sebelum dipakai dengan API sungguhan."""
+"""Prompt HoQ bernomor versi dan skema jawabannya. Prompt yang belum disetujui peneliti tidak dapat dipakai dengan API sungguhan."""
+import hashlib
 import re
 from pathlib import Path
 
@@ -6,7 +7,10 @@ from ..llm import TEXT, _array, _object
 
 FOLDER = Path(__file__).resolve().parent / "prompts"
 VERSIONS = dict.fromkeys(("ekstraksi_ec", "relasi_ec", "wakil_ec", "joint", "atap"), "v0.1")
-APPROVED = set()      # {(tahap, versi)} yang sudah disetujui peneliti; yang lain ditolak pelaksana kecuali untuk pengujian
+# Isi prompt yang disetujui peneliti, dikunci dengan sha256: mengubah satu huruf saja membatalkan persetujuannya.
+APPROVED = {
+    "ekstraksi_ec": "f59064ce6c8e7ca4d795d728df236ffe567559f1f6a315a0eab29a741c151523",      # 31 Desember 2026, keputusan 41
+}
 SLOT = re.compile(r"\{(nama_produk|cr|ec|ec_a|ec_b|chunks|pairs|groups)\}")
 
 
@@ -32,6 +36,10 @@ SCHEMAS = {
 
 def template(stage):
     return (FOLDER / f"{stage}_{VERSIONS[stage].replace('.', '_')}.txt").read_text(encoding="utf-8")
+
+
+def approved(stage):
+    return APPROVED.get(stage) == hashlib.sha256(template(stage).encode()).hexdigest()
 
 
 def fill(stage, **values):

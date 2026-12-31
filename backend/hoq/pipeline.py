@@ -87,7 +87,7 @@ def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_
     chosen = dict.fromkeys(STAGE_MODELS[module], DEFAULT_MODEL) | (models or {})
     if set(chosen) != set(STAGE_MODELS[module]) or any(k not in cfg.CATALOG for k in chosen.values()):
         raise UserError("Pilihan model tidak dikenal.")
-    drafts = [s for s in STAGE_MODELS[module] if (s, prompting.VERSIONS[s]) not in prompting.APPROVED]
+    drafts = [s for s in STAGE_MODELS[module] if not prompting.approved(s)]
     if drafts and not allow_draft_prompts:
         raise UserError(f"Prompt {', '.join(drafts)} masih draf dan belum disetujui, jadi API tidak dipanggil.")
     need = estimate(analysis_id, module, refs)["calls"]
