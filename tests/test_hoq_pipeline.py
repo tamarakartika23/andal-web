@@ -156,6 +156,8 @@ class PipelineTest(unittest.TestCase):
         ids = {n: x["ec_id"] for n, x in master.items()}
         tank, motor = cells[COOL, ids["volume tangki"]], cells[COOL, ids["daya motor"]]
         self.assertEqual((tank["score"], tank["direction"], motor["score"], motor["direction"]), ("0", None, "N/A", None))
+        self.assertIn("bukti proksi", cells[COOL, ids["laju aliran udara"]]["flags"][0])
+        self.assertEqual((tank["flags"], next(x["counts"]["proxy"] for x in pipeline.module_runs(self.id) if x["module"] == "mapping")), ([], 3))
         sent = {x["item"]: set() for x in out(m, "retrieval")}
         for x in out(m, "retrieval"):
             sent[x["item"]].add(x["chunk_id"])
