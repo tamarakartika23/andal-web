@@ -226,11 +226,15 @@ function StageCheck({ run, stage, module, kinds, next }) {
 
 const labels = (d) => [Object.fromEntries(d.cr.map((c) => [c.cr_id, c.cr_label])), Object.fromEntries(d.ec.map((e) => [e.ec_id, e.ec_name]))];
 
+/** Total satu EC; dalam kurung bila masih ada sel N/A. */
+const total = (r) => (r.absolute == null ? "–" : r.rankable ? number(r.absolute, 2) : `(${number(r.absolute, 2)})`);
+/** Suku-suku penjumlahannya, misalnya "1,59 × 9 + 0,74 × 0". */
+const terms = (d, r) => d.cr.filter((c) => r.contributions[c.cr_id] != null).map((c) => `${number(c.opportunity_score, 2)} × ${d.cells.find((x) => x.cr_id === c.cr_id && x.ec_id === r.ec_id).score}`).join(" + ") || "semua sel N/A";
+
 /** Bobot CR × skor hubungan untuk setiap sel, dan jumlahnya per EC. Angkanya dari perhitungan prioritas, tidak dihitung ulang di sini. */
 function Weighted({ data }) {
   const row = Object.fromEntries(data.priority.rows.map((r) => [r.ec_id, r]));
   const cell = Object.fromEntries(data.cells.map((c) => [c.cr_id + c.ec_id, c]));
-  const shown = (r) => (r.absolute == null ? "–" : r.rankable ? number(r.absolute, 2) : `(${number(r.absolute, 2)})`);
   return (
     <section className="card">
       <h2>Bobot CR × skor hubungan</h2>
@@ -244,7 +248,7 @@ function Weighted({ data }) {
                 {data.ec.map((e) => { const v = row[e.ec_id].contributions[c.cr_id], x = cell[c.cr_id + e.ec_id]; return <td key={e.ec_id} className={"r" + x.score.replace("/", "")}>{v == null ? "N/A" : <>{number(v, 2)}<small>{number(c.opportunity_score, 2)} × {x.score}</small></>}</td>; })}
               </tr>
             ))}
-            <tr className="sum"><th>Jumlah (prioritas teknis)</th><td />{data.ec.map((e) => <td key={e.ec_id}>{shown(row[e.ec_id])}</td>)}</tr>
+            <tr className="sum"><th>Jumlah (prioritas teknis)</th><td />{data.ec.map((e) => <td key={e.ec_id}>{total(row[e.ec_id])}</td>)}</tr>
             <tr className="sum"><th>Peringkat</th><td />{data.ec.map((e) => <td key={e.ec_id}>{row[e.ec_id].rank ?? "–"}</td>)}</tr>
           </tbody>
         </table>
@@ -259,6 +263,8 @@ export function RelationshipMatrix({ run }) {
   const d = stage.data;
   const cell = Object.fromEntries((d?.cells ?? []).map((c) => [c.cr_id + c.ec_id, c]));
   const count = (v) => d.cells.filter((c) => c.score === v).length;
+  const row = Object.fromEntries((d?.priority?.rows ?? []).map((r) => [r.ec_id, r]));
+  const example = d?.priority?.rows.find((r) => r.absolute > 0);
   return (
     <Page stage={stage} title="Relationship matrix" intro="Kekuatan hubungan setiap kebutuhan pelanggan dengan setiap EC." csv={`${stage.base}/hubungan_cr_ec.csv${stage.query}`}>
       {d && (
@@ -267,12 +273,19 @@ export function RelationshipMatrix({ run }) {
             <table className="matrix relation">
               <thead><tr><th>Customer requirement</th><th>Opp.</th>{d.ec.map((e) => <th key={e.ec_id} title={e.ec_definition}>{e.ec_id}<small>{e.ec_name}</small></th>)}</tr></thead>
               <tbody>{d.cr.map((c) => <tr key={c.cr_id}><th>{c.cr_label}</th><td>{number(c.opportunity_score, 2)}</td>{d.ec.map((e) => { const v = cell[c.cr_id + e.ec_id]; return <td key={e.ec_id} className={"r" + v?.score.replace("/", "")} title={v?.source === "reasoning" ? "Tidak ada mekanisme, menurut penalaran AI" : STRENGTH[v?.score]}>{v?.zero === "proposed" ? "0*" : v?.score}</td>; })}</tr>)}</tbody>
+              {d.priority && (
+                <tfoot>
+                  <tr><th>Total = Σ (Opp. × skor)</th><td />{d.ec.map((e) => <td key={e.ec_id} title={terms(d, row[e.ec_id])}>{total(row[e.ec_id])}</td>)}</tr>
+                  <tr><th>Persentase</th><td />{d.ec.map((e) => <td key={e.ec_id}>{row[e.ec_id].relative == null ? "–" : `${number(100 * row[e.ec_id].relative, 1)}%`}</td>)}</tr>
+                  <tr><th>Peringkat</th><td />{d.ec.map((e) => <td key={e.ec_id}>{row[e.ec_id].rank ?? "–"}</td>)}</tr>
+                </tfoot>
+              )}
             </table>
           </div>
           <p className="muted">{["9", "3", "1", "0", "N/A"].map((v) => `${v}: ${number(count(v))} sel`).join(" · ")}.{d.unreviewed_zero > 0 && ` 0* = usulan AI yang belum diperiksa (${number(d.unreviewed_zero)}).`}</p>
+          {example && <p className="note">Total adalah perkalian matriks: bobot CR (Opportunity) dikali skor di kolom EC, lalu dijumlahkan ke bawah. Contoh {example.ec_id}: {terms(d, example)} = {total(example)}.{d.priority.incomplete > 0 && " Angka dalam kurung masih sementara, karena sel N/A belum ikut dihitung; EC itu belum diperingkat."}</p>}
         </section>
       )}
-      {d?.priority && <Weighted data={d} />}
       {stage.ready && <StageCheck run={run} stage={stage} module="mapping" kinds={["skor", "nol"]} next={<a href={`#/run/${run.id}/arah`}>Lanjut ke Direction of improvement</a>} />}
     </Page>
   );
