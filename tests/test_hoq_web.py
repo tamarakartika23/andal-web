@@ -129,6 +129,10 @@ class WebTest(unittest.TestCase):
         calls = sum(self.model.calls.values())
         self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})      # input sama: run lama dipakai, tidak ada salinan
         self.assertEqual((self.finish()["module_run_id"], sum(self.model.calls.values())), (job["module_run_id"], calls))
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2, "fresh": True})      # dijalankan ulang dari awal: run baru, AI ditanya lagi
+        again = self.finish()
+        self.assertNotEqual(again["module_run_id"], job["module_run_id"])
+        self.assertEqual(self.model.calls["ekstraksi_ec"], 4)
         shutil.rmtree(cfg.DATA / "produk")      # komputer lain: hasil tetap terbaca, dokumennya tidak ada
         self.assertFalse(self.get(base)["documents_here"])
         self.assertEqual(self.get(f"/run/{FIXED}")["product"], None)

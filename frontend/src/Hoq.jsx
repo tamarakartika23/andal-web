@@ -83,7 +83,7 @@ export function RunStatus({ module, job, last, cancel, disabled, children }) {
       </ol>
       {state === "running" && (mine?.message ? <p className="muted">{mine.message}</p> : <button disabled={disabled} onClick={cancel}>Hentikan</button>)}
       {(state === "stopped" || state === "failed") && <p className={"notice " + (state === "failed" ? "bad" : "warn")}>{mine?.message || last?.message} Yang sudah berhasil tidak diulang dan tidak dibayar lagi.</p>}
-      {state === "done" && last && !last.current_prompts && <p className="notice warn">Hasil ini dibuat dengan versi prompt lama. Jalankan lagi untuk memakai versi sekarang; jawaban yang promptnya tidak berubah dipakai lagi tanpa biaya.</p>}
+      {state === "done" && last && !last.current_prompts && <p className="notice warn">Hasil ini dibuat dengan versi prompt lama. Klik Jalankan ulang di bawah untuk memakai versi sekarang; jawaban yang promptnya tidak berubah dipakai lagi tanpa biaya.</p>}
       {state === "done" && children}
     </section>
   );
@@ -270,6 +270,7 @@ export function EcRun({ run, status, setStatus }) {
   const { state, setState, error, setError } = useHoq(run);
   const [chosen, setChosen] = useState({});
   const [sending, setSending] = useState(false);
+  const [fresh, setFresh] = useState(false);
   const act = async (path, body) => {
     setSending(true);
     setError("");
@@ -286,6 +287,7 @@ export function EcRun({ run, status, setStatus }) {
   const model = (stage) => chosen[stage] ?? state.default_model;
   const past = state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec").map((m) => ({ ...m, analysis: a }))).sort((a, b) => b.order - a.order) ?? [];
   const average = need?.average_usd[model("ekstraksi_ec")];
+  const ran = past[0]?.status === "done";
   const docs = state?.product?.documents.filter((d) => d.active ?? true).length ?? 0;
   return (
     <>
@@ -302,7 +304,7 @@ export function EcRun({ run, status, setStatus }) {
           </RunStatus>
           {!running && (
             <section className="card">
-              <h2>{past[0]?.status === "done" ? "Jalankan lagi" : "Yang akan dijalankan"}</h2>
+              <h2>{ran ? "Jalankan ulang" : "Yang akan dijalankan"}</h2>
               <Source source={state.source} />
               {!state.source.items.length ? <p className="notice warn">{state.source.reason}</p> : !need ? (
                 <p className="notice warn">Belum ada dokumen teknis yang dipakai. <a href={`#/run/${run.id}/dokumen`}>Unggah dokumen</a></p>
@@ -328,7 +330,9 @@ export function EcRun({ run, status, setStatus }) {
                     Perkiraan embedding {usd(need.embedding.cost_usd)}. {average != null ? `Ekstraksi sekitar ${usd(average * need.calls)}, dari rata-rata log di komputer ini.` : "Biaya ekstraksi dengan model ini belum pernah tercatat di komputer ini."}
                     {" "}Setelah EC ditemukan, ditambah paling banyak 50 panggilan relasi dan beberapa panggilan rumusan wakil.
                   </p>
-                  <button className="primary" disabled={sending || !status?.key_set} onClick={() => act("ec", { approved_calls: need.calls, models: Object.fromEntries(MODELS.map(([s]) => [s, model(s)])) })}>Setujui dan jalankan</button>
+                  {ran && <label className="check"><input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />Tanya AI dari awal, tanpa memakai jawaban lama (biaya penuh; berguna untuk melihat apakah jawabannya konsisten)</label>}
+                  {ran && !fresh && <p className="muted">Bila dokumen, CR, dan modelnya sama, hasil yang ada dipakai lagi tanpa biaya.</p>}
+                  <button className="primary" disabled={sending || !status?.key_set} onClick={() => act("ec", { approved_calls: need.calls, fresh, models: Object.fromEntries(MODELS.map(([s]) => [s, model(s)])) })}>{ran ? "Jalankan ulang" : "Setujui dan jalankan"}</button>
                 </>
               )}
             </section>
