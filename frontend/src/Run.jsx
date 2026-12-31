@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { duration, number, usd } from "./format.js";
+import { duration, number, STATUS, usd } from "./format.js";
 import KeyForm from "./KeyForm.jsx";
 import { PageHead } from "./ui.jsx";
 
@@ -32,6 +32,20 @@ export default function Run({ run, act, status, setStatus }) {
       <PageHead label="RUN API" title={run.product} intro={`${number(run.reviews)} ulasan${run.cleaning ? " bersih" : ""} dari ${run.source}. Biaya sejauh ini ${usd(run.cost_usd)}.`}>
         {!running && run.status !== "created" && <a className="button" href={`/api/runs/${run.id}/export`}>↓ Ekspor run ini</a>}
       </PageHead>
+
+      <section className={"card run-status " + run.status} role="status">
+        <div className="row spread"><h2>{statusTitle(run)}</h2><span className={"tag " + run.status}>{STATUS[run.status]}</span></div>
+        <Progress run={run} />
+        {running && <button onClick={() => send("cancel")} disabled={busy || !!run.message}>Hentikan</button>}
+        {running && run.message && <p className="muted">{run.message}</p>}
+        {run.status === "done" && (
+          <>
+            {run.history?.file && <p className="muted">Cadangan: <code>riwayat/{run.history.file}</code>. Supaya ikut ke GitHub, buka GitHub Desktop, lalu Commit dan Push. File itu memuat teks ulasan dan hasil run, tanpa API key; siapa pun yang dapat membuka repo dapat membacanya.</p>}
+            {run.history?.error && <p className="notice warn">Run ini tidak masuk folder riwayat. {run.history.error}</p>}
+            <a className="button primary" href={`#/run/${run.id}/overview`}>Lihat hasil</a>
+          </>
+        )}
+      </section>
 
       <Models run={run} status={status} busy={busy} choose={(models) => send("models", models)} choosePairing={(pairing) => send("pairing", { pairing })} />
 
@@ -82,14 +96,6 @@ export default function Run({ run, act, status, setStatus }) {
         </section>
       )}
 
-      {running && (
-        <section className="card">
-          <Progress run={run} />
-          <button onClick={() => send("cancel")} disabled={busy || !!run.message}>Hentikan</button>
-          {run.message && <p className="muted" role="status">{run.message}</p>}
-        </section>
-      )}
-
       {(run.status === "failed" || run.status === "stopped") && (
         <section className="card">
           <p className={"notice " + (run.status === "failed" ? "bad" : "warn")}>{run.message || "Run belum selesai."}</p>
@@ -101,21 +107,6 @@ export default function Run({ run, act, status, setStatus }) {
             {run.failed.length > 0 && <button disabled={busy} onClick={() => send("start", { exclude_failed: true })}>Lanjutkan tanpa {run.failed.length} ulasan ini</button>}
           </div>
           <p className="muted">Panggilan yang sudah berhasil tidak diulang dan tidak dibayar lagi.</p>
-        </section>
-      )}
-
-      {run.status === "done" && (
-        <section className="card">
-          <h2>Run selesai</h2>
-          <p>Semua tahap sudah tersimpan.</p>
-          {run.history?.file && (
-            <p className="notice">
-              Cadangan: <code>riwayat/{run.history.file}</code>. Supaya ikut ke GitHub, buka GitHub Desktop, lalu Commit dan Push.
-              Repo ini publik: file itu memuat teks ulasan dan hasil run, tanpa API key.
-            </p>
-          )}
-          {run.history?.error && <p className="notice warn">Run ini tidak masuk folder riwayat. {run.history.error}</p>}
-          <a className="button primary" href={`#/run/${run.id}/overview`}>Lihat hasil</a>
         </section>
       )}
 
@@ -180,21 +171,29 @@ function Models({ run, status, busy, choose, choosePairing }) {
   );
 }
 
+const stepsOf = (run) => STEPS.filter(([key]) => key !== "embedding" || run.pairing === "embedding");
+/** Langkah yang sedang atau terakhir dikerjakan; jumlah langkah bila selesai, -1 bila belum mulai. */
+const position = (run) => (run.status === "done" ? stepsOf(run).length : run.status === "created" ? -1 : Math.max(0, stepsOf(run).findIndex(([key]) => key === run.step)));
+
+function statusTitle(run) {
+  const of = `langkah ${position(run) + 1} dari ${stepsOf(run).length}`;
+  return { created: "Belum dijalankan", running: `Sedang berjalan: ${of}`, waiting: `Menunggu persetujuan Anda: ${of}`, stopped: `Dihentikan di ${of}`, failed: `Gagal di ${of}`, done: "Run selesai" }[run.status];
+}
+
 function Progress({ run }) {
-  const steps = STEPS.filter(([key]) => key !== "embedding" || run.pairing === "embedding");
-  const current = steps.findIndex(([key]) => key === run.step);
+  const at = position(run);
   return (
     <ol className="steps">
-      {steps.map(([key, label], i) => (
-        <li key={key} className={i < current ? "past" : i === current ? "now" : ""}>
+      {stepsOf(run).map(([key, label], i) => (
+        <li key={key} className={i < at ? "past" : i === at ? "now" : ""}>
           <span>{label}</span>
-          {i === current && run.total > 0 && (
+          {i < at && <span className="done-mark">✓ selesai</span>}
+          {i === at && run.status === "running" && run.total > 0 && (
             <>
               <progress value={run.done} max={run.total} aria-label={label} />
               <span className="muted">{number(run.done)} dari {number(run.total)}</span>
             </>
           )}
-          {i < current && <span className="muted">selesai</span>}
         </li>
       ))}
     </ol>

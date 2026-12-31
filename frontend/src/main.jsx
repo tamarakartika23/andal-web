@@ -12,15 +12,16 @@ import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
 import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
-import { House, HouseEvaluation, HouseLog, HousePrompts, Mapping, Roof } from "./House.jsx";
+import { Consolidation, Correlation, Deduplication, Directions, EcRetrieval, EcReview, Extraction, Indexing, Interaction, Joint, MapLog, MapPrompt, MapRetrieval, MapReview, OutputLog, Priority, RelationshipMatrix, RoofLog, RoofPrompt, RoofRetrieval, RoofReview, Rules } from "./HoqStages.jsx";
+import { House, HouseEvaluation, Mapping, Roof } from "./House.jsx";
 import "./style.css";
 
 const CR_PAGES = [
   ["overview", "▦", "Overview", Overview],
   ["dataset", "⇧", "Dataset", Stage],
   ["pembersihan", "✦", "Pembersihan data", Stage],
-  ["run", "▶", "Run ANDAL · API", Run],
   ["prompt", "❯", "Prompt", Prompts],
+  ["run", "▶", "Run ANDAL · API", Run],
   ["ekstraksi", "☰", "Ekstraksi CR", Stage],
   ["polaritas", "◉", "Polaritas", Stage],
   ["konsolidasi", "▤", "Konsolidasi", Stage],
@@ -31,21 +32,45 @@ const CR_PAGES = [
 ];
 const EC_PAGES = [
   ["dokumen", "⇪", "Dokumen teknis", Documents],
-  ["ec", "▷", "EC Discovery · API", EcRun],
+  ["indexing", "▦", "Document indexing", Indexing],
   ["prompt_ec", "❯", "Prompt EC", EcPrompts],
-  ["master", "▤", "Master EC", MasterEc],
+  ["ec", "▶", "Run EC", EcRun],
+  ["retrieval_ec", "⌕", "Evidence retrieval", EcRetrieval],
+  ["ekstraksi_ec", "☰", "Ekstraksi EC", Extraction],
+  ["dedup_ec", "≡", "Exact deduplication", Deduplication],
+  ["konsolidasi_ec", "▤", "Semantic consolidation", Consolidation],
+  ["master", "◈", "Master EC", MasterEc],
+  ["evaluasi_ec", "✓", "Evaluasi EC", EcReview],
   ["log_ec", "◷", "Execution log EC", EcLog],
 ];
-const HOQ_PAGES = [
-  ["mapping", "▷", "Mapping CR–EC", Mapping],
-  ["atap", "△", "Atap", Roof],
-  ["prompt_hoq", "❯", "Prompt HoQ", HousePrompts],
+const MAP_PAGES = [
+  ["prompt_map", "❯", "Prompt mapping", MapPrompt],
+  ["mapping", "▶", "Run mapping", Mapping],
+  ["retrieval_map", "⌕", "Evidence retrieval", MapRetrieval],
+  ["joint", "☰", "Joint assessment", Joint],
+  ["matriks", "▦", "Relationship matrix", RelationshipMatrix],
+  ["arah", "↕", "Direction of improvement", Directions],
+  ["evaluasi_map", "✓", "Evaluasi mapping", MapReview],
+  ["log_map", "◷", "Execution log mapping", MapLog],
+];
+const ROOF_PAGES = [
+  ["prompt_atap", "❯", "Prompt roof", RoofPrompt],
+  ["atap", "▶", "Run roof", Roof],
+  ["retrieval_atap", "⌕", "Evidence retrieval", RoofRetrieval],
+  ["korelasi", "±", "Technical correlation", Correlation],
+  ["interaksi", "⇄", "Design interaction", Interaction],
+  ["evaluasi_atap", "✓", "Evaluasi roof", RoofReview],
+  ["log_atap", "◷", "Execution log roof", RoofLog],
+];
+const OUTPUT_PAGES = [
+  ["aturan", "Σ", "Aturan perhitungan", Rules],
+  ["prioritas_teknis", "◈", "Technical prioritization", Priority],
   ["hoq", "⌂", "House of Quality", House],
   ["evaluasi_hoq", "✓", "Evaluasi HoQ", HouseEvaluation],
-  ["log_hoq", "◷", "Execution log HoQ", HouseLog],
+  ["log_hoq", "◷", "Execution log HoQ", OutputLog],
 ];
 // Halaman demo hanya memuat hasil CR
-const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["HOUSE OF QUALITY", HOQ_PAGES]];
+const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["CR–EC MAPPING", MAP_PAGES], ["HOQ ROOF", ROOF_PAGES], ["HOQ OUTPUT", OUTPUT_PAGES]];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
 
 // Alamat halaman: "#/" riwayat, "#/new" dataset baru, "#/run/<id>/<halaman>" isi satu run
@@ -56,11 +81,18 @@ function parse(hash) {
   return { id, page: PAGES.some(([key]) => key === page) ? page : "overview" };
 }
 
+/** Tanda kecil di menu: apakah modul ini sudah dijalankan. */
+function RunMark({ status }) {
+  const [text, title] = { done: ["✓", "Selesai"], running: ["●", "Sedang berjalan"], waiting: ["!", "Menunggu persetujuan"], stopped: ["!", "Dihentikan"], failed: ["!", "Gagal"], none: ["○", "Belum dijalankan"], created: ["○", "Belum dijalankan"] }[status] ?? [];
+  return text ? <i className={"run-mark " + status} title={title} aria-label={title}>{text}</i> : null;
+}
+
 function App() {
   const [route, setRoute] = useState(() => parse(location.hash));
   const [status, setStatus] = useState(null);
   const [run, setRun] = useState(null);
   const [error, setError] = useState("");
+  const [hoq, setHoq] = useState({}); // status run EC, mapping, dan atap untuk tanda di menu
   const [folded, setFolded] = useState({}); // kelompok menu yang dibuka atau dilipat sendiri oleh pengguna
 
   useEffect(() => {
@@ -90,6 +122,21 @@ function App() {
     return () => clearInterval(timer);
   }, [running, refresh]);
 
+  const opened = run?.status === "done" ? run.id : null;
+  useEffect(() => {
+    if (DEMO || !opened) return setHoq({});
+    let timer;
+    let current = true;
+    const check = () => get(`/hoq/run/${opened}/status`).then((x) => {
+      if (!current) return;
+      setHoq(x);
+      timer = setTimeout(check, 2500);
+    }, () => {});
+    check();
+    return () => { current = false; clearTimeout(timer); };
+  }, [opened, route.page]);
+  const mark = (key) => ({ run: run?.status, ec: hoq.ec, mapping: hoq.mapping, atap: hoq.roof })[key];
+
   async function act(path, data) {
     setError("");
     try {
@@ -118,7 +165,7 @@ function App() {
             <div key={name} className="menu">
               {GROUPS.length > 1 && <button className="fold" aria-expanded={open} onClick={() => setFolded({ ...folded, [name]: !open })}>{name}<span aria-hidden="true">{open ? "−" : "+"}</span></button>}
               {open && pages.map(([key, icon, label]) => run ? (
-                <a key={key} className="item" href={`#/run/${run.id}/${key}`} aria-current={route.page === key ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}</a>
+                <a key={key} className="item" href={`#/run/${run.id}/${key}`} aria-current={route.page === key ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}<RunMark status={mark(key)} /></a>
               ) : (
                 <span key={key} className="item off" title="Pilih atau buat run dulu"><span aria-hidden="true">{icon}</span>{label}</span>
               ))}

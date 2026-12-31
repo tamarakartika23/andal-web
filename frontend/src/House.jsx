@@ -1,23 +1,22 @@
 import { useState } from "react";
 import { fileUrl, post } from "./api.js";
 import { date, number, usd } from "./format.js";
-import { Job, MODULE, ModuleLog, ModulePrompts, Quote, useEc } from "./Hoq.jsx";
-import Check from "./HoqReview.jsx";
+import { Job, Quote, RunStatus, useEc } from "./Hoq.jsx";
 import { percent as share, range, StageBar, VERDICTS } from "./Evaluation.jsx";
 import KeyForm from "./KeyForm.jsx";
 import { Alert, PageHead, useData } from "./ui.jsx";
 
 const percent = (value, digits = 0) => (value == null ? "–" : number(value * 100, digits) + "%");
 const RELATED = ["9", "3", "1"];
-const STRENGTH = { 9: "Hubungan kuat", 3: "Hubungan sedang", 1: "Hubungan lemah", 0: "Tidak ada hubungan, menurut dokumen", "N/A": "Belum diketahui: tidak ada bukti" };
-const DIRECTION = { "↑": "Dinaikkan", "↓": "Diturunkan", "◇": "Ada nilai optimum", "?": "Belum diketahui", conflict: "Berlawanan antar-CR" };
-const INTERACTION = { synergy: "Sinergi", trade_off: "Trade-off", no_interaction: "Tidak saling memengaruhi", unknown: "Belum diketahui" };
+export const STRENGTH = { 9: "Hubungan kuat", 3: "Hubungan sedang", 1: "Hubungan lemah", 0: "Tidak ada hubungan, menurut dokumen", "N/A": "Belum diketahui: tidak ada bukti" };
+export const DIRECTION = { "↑": "Dinaikkan", "↓": "Diturunkan", "◇": "Ada nilai optimum", "?": "Belum diketahui", conflict: "Berlawanan antar-CR" };
+export const INTERACTION = { synergy: "Sinergi", trade_off: "Trade-off", no_interaction: "Tidak saling memengaruhi", unknown: "Belum diketahui" };
 const isProxy = (cell) => RELATED.includes(cell.score) && cell.outcome_type === "proksi";
 
 const picked = {}; // hasil EC -> mapping yang dipilih untuk dilihat
 
 /** Isi rumah untuk hasil EC yang dipilih. */
-function useHouse(run) {
+export function useHouse(run) {
   const ec = useEc(run);
   const [tick, setTick] = useState(0);
   const id = ec.current?.module_run_id;
@@ -41,7 +40,7 @@ function useHouse(run) {
   return { ec, base, query, data, error: ec.error || error, chooser, job, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
 }
 
-const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
+export const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
 
 /* ---------- menjalankan ---------- */
 
@@ -69,7 +68,7 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
   const shown = step?.runs.find((m) => m.module_run_id === done);
   return (
     <>
-      <PageHead label="HOUSE OF QUALITY" title={title} intro={intro}>
+      <PageHead label={module === "mapping" ? "CR–EC MAPPING" : "HOQ ROOF"} title={title} intro={intro}>
         {chooser}
         {data?.priority && <a className="button primary" href={`#/run/${run.id}/hoq`}>Lihat House of Quality</a>}
       </PageHead>
@@ -80,7 +79,13 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
         <>
           {!status?.key_set && status && <KeyForm status={status} setStatus={setStatus} />}
           {!data.documents_here && <p className="notice warn">Hasil ini dari komputer lain. Untuk menjalankan modul di sini, unggah dokumennya dan jalankan EC Discovery lagi. Memeriksa hasilnya tetap bisa.</p>}
-          <Job job={job} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})} />
+          <Job job={job} except={module} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})} />
+          <RunStatus module={module} job={job} last={shown ?? step?.runs[0]} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})}>
+            <p className="row">
+              <a className="button primary" href={`#/run/${run.id}/${module === "mapping" ? "matriks" : "korelasi"}`}>Baca hasil</a>
+              <a className="button" href={`#/run/${run.id}/${module === "mapping" ? "evaluasi_map" : "evaluasi_atap"}`}>Periksa hasil</a>
+            </p>
+          </RunStatus>
           <Step data={data} status={status} disabled={busy || running || !data.documents_here} module={module} step={step} done={done} title={stepTitle} text={step ? text(data) : waiting}
             corrected={ec.current.parent} run={(body) => send(`${base}/start/${module}`, body, module === "mapping" ? showNewest : reload)} />
           {module === "mapping" && done && !data.priority && !running && (
@@ -90,13 +95,6 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
               <button className="primary" disabled={busy} onClick={() => send(`${base}/priority/${data.mapping_run}`, {}, reload)}>Hitung prioritas</button>
             </section>
           )}
-          {shown?.correction && <p className="notice warn">Yang dipakai sekarang versi terkoreksi. Yang diperiksa di bawah tetap jawaban AI asli; versi baru dibuat dari semua tanda Anda.</p>}
-          {done && !running && step.calls > 0 && (
-            <>
-              <h2 className="section-title">Periksa hasil</h2>
-              <Check key={done} analysis={data.analysis.analysis_id} runId={done} evaluation={`#/run/${run.id}/evaluasi_hoq`} onCorrected={() => { showNewest(); location.hash = `/run/${run.id}/hoq`; }} />
-            </>
-          )}
         </>
       )}
     </>
@@ -104,22 +102,21 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
 }
 
 export const Mapping = (props) => (
-  <ModulePage {...props} module="mapping" title="Mapping CR–EC" intro="Kekuatan hubungan setiap kebutuhan pelanggan dengan setiap EC, dan arah perbaikannya." stepTitle="Jalankan mapping"
+  <ModulePage {...props} module="mapping" title="Jalankan mapping" intro="Kekuatan hubungan setiap kebutuhan pelanggan dengan setiap EC, dan arah perbaikannya." stepTitle="Mapping CR–EC"
     text={(d) => `${number(d.cr.length)} CR × ${number(d.ec.length)} EC. Satu panggilan menilai skor (9/3/1/0/N/A) dan arah dari dokumen. Untuk sel yang tidak dibahas dokumen, AI lalu mencari mekanismenya; bila tidak ada, ia mengusulkan 0. Prioritas teknis dihitung otomatis setelahnya, tanpa AI.`} />
 );
 
 export const Roof = (props) => (
-  <ModulePage {...props} module="roof" title="Atap HoQ" intro="Korelasi teknis antar-EC, serta sinergi dan trade-off-nya." stepTitle="Jalankan atap"
+  <ModulePage {...props} module="roof" title="Jalankan atap" intro="Korelasi teknis antar-EC, serta sinergi dan trade-off-nya." stepTitle="Atap HoQ"
     text={() => "Setiap pasangan EC dinilai sekali. Sinergi dan trade-off dihitung kode dari korelasi dan arah."} waiting="Selesaikan mapping dulu, karena sinergi dan trade-off memerlukan arah setiap EC." />
 );
 
 function Step({ module, step, done, title, text, status, data, disabled, corrected, run }) {
   const [model, setModel] = useState(data.default_model);
   const average = step?.average_usd[model];
-  const last = step?.runs[0];
   return (
     <section className={"card" + (step ? "" : " waiting-card")}>
-      <div className="row spread"><h2>{title}</h2>{done && <span className="tag done">Selesai</span>}</div>
+      <div className="row spread"><h2>{done ? "Jalankan lagi" : title}</h2></div>
       <p className="muted">{text}</p>
       {step && step.calls === 0 && !done && <p className="muted">Hanya ada satu EC, jadi tidak ada pasangan yang perlu dinilai.</p>}
       {step && (
@@ -140,7 +137,6 @@ function Step({ module, step, done, title, text, status, data, disabled, correct
             {done && " Bila model dan inputnya sama, hasil yang ada dipakai lagi tanpa biaya."}
             {!done && corrected && " Pasangan yang EC-nya tidak berubah memakai jawaban lama, jadi biayanya lebih kecil dari perkiraan."}
           </p>
-          {last && last.status !== "done" && last.status !== "running" && <p className="notice warn">{MODULE[module]} terakhir belum selesai: {last.message} Yang berhasil tidak diulang.</p>}
         </>
       )}
     </section>
@@ -159,7 +155,7 @@ export function House({ run }) {
   const file = (name) => fileUrl(`${base}/${name}${query}`);
   return (
     <>
-      <PageHead label="HOUSE OF QUALITY" title="House of Quality" intro={data ? `${data.analysis.product_name}. Klik sel, atap, atau nama EC untuk membaca buktinya.` : "Matriks hubungan, atap, dan prioritas teknis."}>{chooser}</PageHead>
+      <PageHead label="HOQ OUTPUT" title="House of Quality" intro={data ? `${data.analysis.product_name}. Klik sel, atap, atau nama EC untuk membaca buktinya.` : "Matriks hubungan, atap, dan prioritas teknis."}>{chooser}</PageHead>
       <Alert>{error}</Alert>
       {ec.none}
       {data && !data.ec.length && <NoEc run={run} />}
@@ -179,7 +175,7 @@ export function House({ run }) {
                 {data.pairs && <a download href={file("atap.csv")}>CSV atap</a>}<a download href={file("prioritas_teknis.csv")}>CSV prioritas</a>
               </p>
             </div>
-            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/mapping`}>Periksa</a></p>}
+            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/evaluasi_map`}>Periksa</a></p>}
             {human > 0 && <p className="notice warn">{number(human)} sel dikoreksi manusia, ditandai M. Klik selnya untuk melihat jawaban AI semula dan alasannya.</p>}
             {!data.pairs && <p className="notice warn">Atap belum dinilai. <a href={`#/run/${run.id}/atap`}>Jalankan atap</a></p>}
             <div className="scroll"><Matrix data={data} open={open} pick={(x) => setOpen(open?.key === x.key ? null : x)} /></div>
@@ -190,7 +186,6 @@ export function House({ run }) {
             </dl>
             <div aria-live="polite">{open && <Detail key={open.key} open={open} data={data} close={() => setOpen(null)} />}</div>
           </section>
-          <Ranking data={data} />
           <p className="note">Hasil eksploratif dari AI dan belum divalidasi pakar. Kode memastikan kutipannya ada di dokumen, bukan bahwa penilaiannya tepat.</p>
         </>
       )}
@@ -351,7 +346,7 @@ function Detail({ open, data, close }) {
   );
 }
 
-function Ranking({ data }) {
+export function Ranking({ data }) {
   const names = Object.fromEntries(data.ec.map((e) => [e.ec_id, e.ec_name]));
   const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
   const ranked = data.priority.rows.filter((r) => r.rank != null);
@@ -382,17 +377,17 @@ export function HouseEvaluation({ run }) {
   const path = base?.replace("/hoq/ec-", "/evaluation/ec-");
   const { data, error: failed } = useData(house?.ec.length ? path + query : null);
   const sections = data ? Object.entries(data.sections).filter(([, s]) => s.total) : [];
-  const page = { ec: "master", grup: "master", skor: "mapping", nol: "mapping", arah: "mapping", atap: "atap" };
+  const page = { ec: "evaluasi_ec", grup: "evaluasi_ec", skor: "evaluasi_map", nol: "evaluasi_map", arah: "evaluasi_map", atap: "evaluasi_atap" };
   return (
     <>
-      <PageHead label="HOUSE OF QUALITY" title="Evaluasi HoQ" intro="Ringkasan penilaian manusia atas EC, mapping, dan atap.">
+      <PageHead label="HOQ OUTPUT" title="Evaluasi HoQ" intro="Ringkasan penilaian manusia atas EC, mapping, dan atap.">
         {chooser}
         {data?.any && <a className="button primary" download href={fileUrl(`${path}/excel${query}`)}>↓ Excel evaluasi</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {ec.none}
       {house && !house.ec.length && <NoEc run={run} />}
-      {data && !data.any && <p className="notice">Belum ada yang diperiksa. Mulai dari <a href={`#/run/${run.id}/master`}>Master EC</a>, tombol Periksa.</p>}
+      {data && !data.any && <p className="notice">Belum ada yang diperiksa. Mulai dari <a href={`#/run/${run.id}/evaluasi_ec`}>Evaluasi EC</a>.</p>}
       {data?.any && (
         <>
           <p className="notice warn"><strong>Persetujuan, bukan akurasi.</strong> Penilai melihat jawaban AI sebelum menilai. Yang dinilai: {Object.entries(data.roles).map(([r, n]) => `${r} ${number(n)} item`).join(", ") || "belum ada"}.</p>
@@ -425,46 +420,6 @@ export function HouseEvaluation({ run }) {
           </div>
         </>
       )}
-    </>
-  );
-}
-
-/* ---------- prompt dan log ---------- */
-
-function useModule(run, modules) {
-  const house = useHouse(run);
-  const [module, setModule] = useState(modules[0]);
-  const available = modules.filter((m) => house.data?.[m + "_run"]);
-  const shown = available.includes(module) ? module : available[0];
-  const path = shown && `/hoq/analysis/${house.data.analysis.analysis_id}/run/${house.data[shown + "_run"]}`;
-  const tabs = available.length > 0 && <div className="tabs stage-tabs" role="group" aria-label="Modul">{available.map((m) => <button key={m} aria-pressed={m === shown} onClick={() => setModule(m)}>{MODULE[m]}</button>)}</div>;
-  const none = house.ec.none || (house.data && !available.length && <section className="card"><p className="muted">Belum ada. <a href={`#/run/${run.id}/mapping`}>Jalankan mapping</a></p></section>);
-  return { ...house, path, tabs, none };
-}
-
-export function HousePrompts({ run }) {
-  const { error, chooser, path, tabs, none } = useModule(run, ["mapping", "roof"]);
-  return (
-    <>
-      <PageHead label="HOUSE OF QUALITY" title="Prompt HoQ" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
-      <Alert>{error}</Alert>
-      {none}{tabs}
-      {path && <ModulePrompts key={path} path={path} />}
-    </>
-  );
-}
-
-export function HouseLog({ run }) {
-  const { error, chooser, path, tabs, none } = useModule(run, ["mapping", "roof", "priority"]);
-  return (
-    <>
-      <PageHead label="HOUSE OF QUALITY" title="Execution log HoQ" intro="Setiap proses, panggilan AI, token, dan biaya, per modul.">
-        {chooser}
-        {path && <a className="button" download href={fileUrl(path + "/log.csv")}>↓ CSV log modul ini</a>}
-      </PageHead>
-      <Alert>{error}</Alert>
-      {none}{tabs}
-      {path && <ModuleLog key={path} path={path} />}
     </>
   );
 }

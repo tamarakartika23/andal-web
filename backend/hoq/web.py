@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
-from . import adapter, engine, figure, history, pipeline, products, prompting, review
+from . import adapter, documents, engine, figure, history, pipeline, products, prompting, review
 
 router = APIRouter(prefix="/api/hoq")
 MAX_FILE = 60 * 10**6
@@ -46,8 +46,13 @@ def _new_vectors(product_id, version):
     return {"chunks": len(new), "cost_usd": sum(len(t) for t in new) / 4 * cfg.EMBEDDING["usd_per_token"]}
 
 
+def _current_prompts(m):
+    """Apakah run ini memakai tahap dan versi prompt yang berlaku sekarang."""
+    return set(m["prompts"]) == set(engine.STAGE_MODELS[m["module"]]) and all(p["sha256"] == runs.sha(prompting.template(s)) for s, p in m["prompts"].items())
+
+
 def _summary(m):
-    return {k: m[k] for k in ("module_run_id", "module", "status", "message", "created", "counts")} | {"finished": m.get("finished"), "output_version": m["output_version"], "parent": m.get("parent"), "correction": m.get("correction"), "order": pipeline.order(m), "models": {s: x["name"] for s, x in m["models"].items()}}
+    return {k: m[k] for k in ("module_run_id", "module", "status", "message", "created", "counts")} | {"finished": m.get("finished"), "output_version": m["output_version"], "parent": m.get("parent"), "correction": m.get("correction"), "order": pipeline.order(m), "current_prompts": _current_prompts(m), "calls": m["approved_calls"], "models": {s: x["name"] for s, x in m["models"].items()}}
 
 
 @router.get("/run/{run_id}")
@@ -64,8 +69,36 @@ def overview(run_id: str):
     return {"source": {k: source[k] for k in ("module_run_id", "output_version", "corrected_from", "status", "reason", "product_label", "review_status")}
             | {"items": [{k: i[k] for k in ("cr_id", "cr_label", "opportunity_score", "review_count")} for i in source["items"]]},
             "products": [{"product_id": p["product_id"], "name": p["name"], "documents": len(p["documents"])} for p in products.list_products()],
-            "product": product, "collection_version": version, "current_analysis": current, "estimate": need, "default_model": pipeline.DEFAULT_MODEL, "job": job,
+            "product": product, "collection_version": version, "chunking": documents.CONFIG, "embedding_model": cfg.EMBEDDING["model"], "current_analysis": current, "estimate": need, "default_model": pipeline.DEFAULT_MODEL, "job": job,
             "analyses": [{k: a[k] for k in ("analysis_id", "created", "product_name", "collection_version")} | {"runs": [_summary(m) for m in pipeline.module_runs(a["analysis_id"])]} for a in analyses]}
+
+
+@router.get("/run/{run_id}/status")
+def run_status(run_id: str):
+    """Status setiap modul untuk menu: none, running, stopped, failed, atau done. Mapping dihitung dari EC terbaru, atap dari mapping terbaru."""
+    latest, refs = {}, {}
+    all_runs = [(a["analysis_id"], m) for a in pipeline.analyses(run_id) for m in pipeline.module_runs(a["analysis_id"])]
+    for module, source in (("ec", None), ("mapping", "ec"), ("roof", "mapping")):
+        mine = [(a, m) for a, m in all_runs if m["module"] == module and (source is None or source in refs and any(i["run_id"] == refs[source] for i in m["inputs"]))]
+        if mine:
+            newest = max(mine, key=lambda x: pipeline.order(x[1]))[1]
+            done = [m for _, m in mine if m["status"] == "done"]
+            latest[module] = newest["status"] if newest["status"] == "running" else "done" if done else newest["status"]
+            if done:
+                refs[module] = max(done, key=pipeline.order)["module_run_id"]
+    if _job.get("source_run_id") == run_id and _job.get("status") == "running":
+        latest[_job["module"]] = "running"
+    return {m: latest.get(m, "none") for m in ("ec", "mapping", "roof")}
+
+
+@router.get("/templates/{module}")
+def templates(module: str):
+    """Template prompt yang akan dipakai, supaya dapat dibaca sebelum modul dijalankan."""
+    if module not in ("ec", "mapping", "roof"):
+        raise UserError("Modul tidak dikenal.")
+    m = cfg.CATALOG[pipeline.DEFAULT_MODEL]
+    return {"product": "", "stages": [{"stage": s, "model": f"{m['name']} (bawaan, dapat diganti)", "params": m["params"], "version": prompting.VERSIONS[s], "same_version": True, "template": prompting.template(s), "calls": 0, "items": []}
+                                      for s in engine.STAGE_MODELS[module]]}
 
 
 class ProductChoice(BaseModel):
@@ -237,7 +270,7 @@ def module_log(analysis_id: str, run_id: str):
 def module_prompts(analysis_id: str, run_id: str):
     path = engine.run_folder(analysis_id, run_id)
     manifest, out = runs.read_json(path / "manifest.json"), []
-    for s in engine.STAGE_MODELS[manifest["module"]]:
+    for s in (s for s in engine.STAGE_MODELS[manifest["module"]] if s in manifest["prompts"]):      # run lama belum tentu memiliki semua tahap
         sent, used = path / f"prompt_{s}.json", manifest["prompts"][s]
         saved = runs.read_json(sent) if sent.is_file() else {"calls": 0, "items": []}
         out.append({"stage": s, "model": manifest["models"][s]["name"], "params": manifest["models"][s]["params"], "version": used["version"], "same_version": used["sha256"] == runs.sha(prompting.template(s, used["version"])),
@@ -273,6 +306,18 @@ def ec_csv(analysis_id: str, run_id: str, table: str):
     if table == "kandidat_ec":
         return _csv([{k: v for k, v in c.items() if k != "evidence"} | (_flat(c["evidence"], docs) if c["evidence"] else {}) for c in engine.output(analysis_id, run_id, "candidates")], name)
     raise UserError("Tabel tidak dikenal.")
+
+
+@router.get("/analysis/{analysis_id}/run/{run_id}/retrieval")
+def retrieval_rows(analysis_id: str, run_id: str):
+    """Potongan dokumen yang dibaca AI untuk setiap item. Teksnya hanya ada bila dokumennya ada di komputer ini."""
+    rows, manifest = engine.output(analysis_id, run_id, "retrieval"), runs.read_json(engine.run_folder(analysis_id, run_id) / "manifest.json")
+    info, used = pipeline.get(analysis_id), {r["chunk_id"] for r in rows}
+    try:
+        chunks = {c["chunk_id"]: {k: c[k] for k in ("doc_id", "page", "section", "paragraphs", "text")} for c in products.collection(info["product_id"], info["collection_version"])[1] if c["chunk_id"] in used}
+    except UserError:
+        chunks = {}
+    return {"rows": rows, "chunks": chunks, "config": manifest["retrieval"], "documents": {d["doc_id"]: d for d in history.documents(analysis_id)}}
 
 
 @router.get("/analysis/{analysis_id}/run/{run_id}/log.csv")

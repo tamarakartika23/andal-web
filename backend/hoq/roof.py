@@ -40,6 +40,7 @@ def run(engine, product, ecs, directions, index):
     pairs = {f"{a['ec_id']}_{b['ec_id']}": (a, b) for a, b in combinations(ecs, 2)}
     if not pairs:
         engine.save("pairs", [])
+        engine.save("retrieval", [])
         return {"ec": len(ecs), "pairs": 0}
     queries = {k: f"{text(a)}\n{text(b)}" for k, (a, b) in pairs.items()}
     vectors = engine.embed("retrieval", list(queries.values()))

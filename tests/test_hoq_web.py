@@ -157,6 +157,9 @@ class WebTest(unittest.TestCase):
         for table, text in (("hubungan_cr_ec", AIRFLOW), ("atap", POWER), ("prioritas_teknis", "laju aliran udara")):
             self.assertIn(text, self.web.get(f"/api/hoq{base}/{table}.csv").text)
         self.get(f"{base}?mapping=mapping-20260101-000000-abcd", 400)
+        for run, items in ((job["module_run_id"], 2), (x["mapping_run"], 6), (x["roof_run"], 3)):
+            found = self.get(f"{a}/run/{run}/retrieval")
+            self.assertEqual((len({r["item"] for r in found["rows"]}), set(found["chunks"]) == {r["chunk_id"] for r in found["rows"]}), (items, True))
         for k in ("mapping_run", "roof_run", "priority_run"):
             self.assertTrue(self.get(f"{a}/run/{x[k]}/log")["rows"])
         self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint", "usulan_nol"])
@@ -226,6 +229,25 @@ class WebTest(unittest.TestCase):
         w = self.get(f"{a}/hoq/{e}")
         self.assertEqual((w["mapping_run"], w["pairs"]), (new, z["pairs"]))
         self.assertEqual(self.get(f"{a}/evaluation/{e}"), v)
+
+    def test_status_and_prompts_before_and_after_running(self):
+        path = f"/run/{FIXED}/status"
+        self.assertEqual(self.get(path), {"ec": "none", "mapping": "none", "roof": "none"})
+        self.assertEqual([s["stage"] for s in self.get("/templates/mapping")["stages"]], ["joint", "usulan_nol"])      # prompt terbaca sebelum run
+        self.get("/templates/lain", 400)
+        a, e, x = self.built()
+        self.assertEqual(self.get(path), {"ec": "done", "mapping": "done", "roof": "done"})
+        self.assertTrue(x["steps"]["mapping"]["runs"][0]["current_prompts"])
+        f = engine.run_folder(a.split("/")[-1], x["mapping_run"]) / "manifest.json"      # run dari versi sebelum ada usulan 0
+        m = runs.read_json(f)
+        for k in ("prompts", "models"):
+            del m[k]["usulan_nol"]
+        runs.write_json(f, m)
+        self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint"])
+        self.assertFalse(self.get(f"{a}/hoq/{e}")["steps"]["mapping"]["runs"][0]["current_prompts"])
+        self.post(f"{a}/review/{e}/mark", {"key": f"ec:{x['ec'][0]['ec_id']}", "mark": {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"}, "by": {"role": "peneliti"}})
+        self.post(f"{a}/review/{e}/corrected")
+        self.assertEqual(self.get(path), {"ec": "done", "mapping": "none", "roof": "none"})      # EC baru: mapping-nya belum dijalankan
 
     def test_zero_proposed_by_reasoning(self):
         self.model.no_mechanism = True

@@ -383,11 +383,12 @@ def create_corrected(analysis_id, run_id):
         if roofs:      # korelasi teknis tidak bergantung pada arah; hanya sinergi dan trade-off yang dihitung ulang
             old = roofs[-1]
             pairs = roof.interactions(engine.output(analysis_id, old["module_run_id"], "pairs"), directions)
-            _derive(analysis_id, root(analysis_id, old["module_run_id"]), _lineage(analysis_id, old["inputs"], "mapping", new, [cells, directions]), {"pairs": pairs}, roof.counts(pairs, len(data["ec"])), old["output_version"], note)
+            searched = engine.output(analysis_id, root(analysis_id, old["module_run_id"]), "retrieval") if pairs else []
+            _derive(analysis_id, root(analysis_id, old["module_run_id"]), _lineage(analysis_id, old["inputs"], "mapping", new, [cells, directions]), {"pairs": pairs, "retrieval": searched}, roof.counts(pairs, len(data["ec"])), old["output_version"], note)
         return new
     directions = engine.output(analysis_id, next(i["run_id"] for i in viewed["inputs"] if i["module"] == "mapping"), "ec_directions")
     pairs = roof.interactions(corrected_pairs(data["pairs"], marks), directions)
-    return _derive(analysis_id, origin, viewed["inputs"], {"pairs": pairs}, roof.counts(pairs, len(data["ec"])), "terkoreksi", note)
+    return _derive(analysis_id, origin, viewed["inputs"], {"pairs": pairs, "retrieval": out("retrieval") if pairs else []}, roof.counts(pairs, len(data["ec"])), "terkoreksi", note)
 
 
 # ---------- evaluasi ----------

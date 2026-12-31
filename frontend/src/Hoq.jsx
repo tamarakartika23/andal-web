@@ -3,14 +3,13 @@ import { fileUrl, get, post, upload } from "./api.js";
 import { date, number, usd } from "./format.js";
 import KeyForm from "./KeyForm.jsx";
 import { Stages } from "./Prompts.jsx";
-import Check from "./HoqReview.jsx";
 import { Alert, DataTable, PageHead, useData } from "./ui.jsx";
 
 const TYPES = [
   ["journal_article", "Artikel jurnal"], ["systematic_review", "Tinjauan sistematis"], ["thesis", "Tesis atau disertasi"], ["technical_report", "Laporan uji"],
   ["standard", "Standar"], ["patent", "Paten"], ["product_listing", "Spesifikasi produk"], ["promotional", "Promosi atau brosur"], ["other", "Lainnya"],
 ];
-const typeName = (value) => TYPES.find(([key]) => key === value)?.[1] ?? (value || "Jenis belum diisi");
+export const typeName = (value) => TYPES.find(([key]) => key === value)?.[1] ?? (value || "Jenis belum diisi");
 const MODELS = [["ekstraksi_ec", "Ekstraksi EC"], ["relasi_ec", "Relasi antar-EC"], ["wakil_ec", "Rumusan wakil"]];
 const SUBSTAGE = {
   indeks: "Membaca dokumen (embedding)", retrieval: "Mencari potongan yang relevan", ekstraksi_ec: "Mencari EC", verifikasi_kutipan: "Memeriksa kutipan", exact_deduplication: "Menggabungkan yang identik",
@@ -19,7 +18,7 @@ const SUBSTAGE = {
 };
 const KIND = { llm: "Panggilan AI", embedding: "Embedding", retrieval: "Pencarian", deterministic: "Dihitung kode", human: "Penilaian manusia" };
 export const MODULE = { ec: "EC Discovery", mapping: "Mapping CR–EC", roof: "Atap", priority: "Prioritas teknis" };
-const EVIDENCE = { mendukung: "Mendukung", kondisional: "Bersyarat", membantah: "Membantah" };
+export const EVIDENCE = { mendukung: "Mendukung", kondisional: "Bersyarat", membantah: "Membantah" };
 const RUN_STATUS = { done: "Selesai", running: "Berjalan", stopped: "Dihentikan", failed: "Gagal" };
 
 /** Keadaan HoQ untuk run ini; dimuat ulang selama analisis berjalan. */
@@ -49,9 +48,50 @@ function Source({ source }) {
   );
 }
 
+const FLOW = {
+  ec: [["indeks", "Membaca dokumen"], ["retrieval", "Mencari potongan yang relevan"], ["ekstraksi_ec", "Mengusulkan EC"], ["relasi_ec", "Membandingkan pasangan EC"], ["wakil_ec", "Memilih rumusan wakil dan menyusun Master EC"]],
+  mapping: [["indeks", "Membaca dokumen"], ["retrieval", "Mencari potongan yang relevan"], ["joint", "Menilai skor dan arah setiap pasangan CR–EC"], ["usulan_nol", "Memeriksa sel yang tidak dibahas dokumen"], ["prioritas", "Menghitung prioritas teknis"]],
+  roof: [["indeks", "Membaca dokumen"], ["retrieval", "Mencari potongan yang relevan"], ["atap", "Menilai korelasi setiap pasangan EC"], ["interaksi", "Menghitung sinergi dan trade-off"]],
+};
+
+const SKIPPABLE = { ekstraksi_ec: 1, relasi_ec: 1, wakil_ec: 1, joint: 1, usulan_nol: 1, atap: 1 }; // langkah yang memakai AI
+
+/** Status run satu modul: belum, sedang di langkah berapa, berhenti di mana, atau selesai. last = run terakhir modul ini, atau undefined. */
+export function RunStatus({ module, job, last, cancel, disabled, children }) {
+  const mine = job?.module === module ? job : null;
+  const steps = FLOW[module];
+  const state = mine && mine.status !== "done" ? mine.status : last?.status ?? "none";
+  const at = state === "done" ? steps.length : state === "none" ? -1 : Math.max(0, steps.findIndex(([key]) => key === mine?.substage));
+  const title = {
+    none: "Belum pernah dijalankan", running: `Sedang berjalan: langkah ${at + 1} dari ${steps.length}`, done: "Run selesai",
+    stopped: mine ? `Dihentikan di langkah ${at + 1} dari ${steps.length}` : "Run terakhir dihentikan", failed: mine ? `Gagal di langkah ${at + 1} dari ${steps.length}` : "Run terakhir gagal",
+  }[state];
+  const skipped = (key) => state === "done" && last && key in SKIPPABLE && !(key in last.models); // langkah yang belum ada saat run ini dibuat
+  const known = state !== "none" && (mine || state === "done");
+  return (
+    <section className={"card run-status " + state} role="status">
+      <div className="row spread"><h2>{title}</h2><span className={"tag " + state}>{state === "none" ? "Belum dijalankan" : RUN_STATUS[state]}</span></div>
+      {state === "done" && last && <p className="muted">Selesai {date(last.finished ?? last.created)} dengan {[...new Set(Object.values(last.models))].join(", ")}{last.parent && ", versi terkoreksi"}.</p>}
+      <ol className="steps">
+        {steps.map(([key, label], i) => (
+          <li key={key} className={known && i < at ? "past" : known && i === at ? "now" : ""}>
+            <span>{label}</span>
+            {known && i < at && (skipped(key) ? <span className="muted">belum ada di run ini</span> : <span className="done-mark">✓ selesai</span>)}
+            {state === "running" && i === at && mine?.total > 0 && <><progress value={mine.done} max={mine.total} aria-label={label} /><span className="muted">{number(mine.done)} dari {number(mine.total)}</span></>}
+          </li>
+        ))}
+      </ol>
+      {state === "running" && (mine?.message ? <p className="muted">{mine.message}</p> : <button disabled={disabled} onClick={cancel}>Hentikan</button>)}
+      {(state === "stopped" || state === "failed") && <p className={"notice " + (state === "failed" ? "bad" : "warn")}>{mine?.message || last?.message} Yang sudah berhasil tidak diulang dan tidak dibayar lagi.</p>}
+      {state === "done" && last && !last.current_prompts && <p className="notice warn">Hasil ini dibuat dengan versi prompt lama. Jalankan lagi untuk memakai versi sekarang; jawaban yang promptnya tidak berubah dipakai lagi tanpa biaya.</p>}
+      {state === "done" && children}
+    </section>
+  );
+}
+
 /** Kemajuan analisis yang sedang berjalan, atau alasan berhentinya. Satu pekerjaan berbayar pada satu waktu. */
-export function Job({ job, cancel, disabled }) {
-  if (!job) return null;
+export function Job({ job, cancel, disabled, except }) {
+  if (!job || job.module === except) return null;
   if (job.status === "running") return (
     <section className="card">
       <h2>{MODULE[job.module]} sedang berjalan</h2>
@@ -244,22 +284,25 @@ export function EcRun({ run, status, setStatus }) {
   const running = job?.status === "running";
   const need = state?.estimate;
   const model = (stage) => chosen[stage] ?? state.default_model;
-  const past = state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec").map((m) => ({ ...m, analysis: a }))).sort((a, b) => b.created.localeCompare(a.created)) ?? [];
+  const past = state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec").map((m) => ({ ...m, analysis: a }))).sort((a, b) => b.order - a.order) ?? [];
   const average = need?.average_usd[model("ekstraksi_ec")];
   const docs = state?.product?.documents.filter((d) => d.active ?? true).length ?? 0;
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="EC Discovery" intro="Mencari engineering characteristics (EC) di dokumen teknis untuk setiap kandidat HoQ." />
+      <PageHead label="EC DISCOVERY" title="Jalankan EC Discovery" intro="Mencari engineering characteristics (EC) di dokumen teknis untuk setiap kandidat HoQ." />
       <Alert>{error}</Alert>
       {run.status !== "done" && <NotYet />}
       {state && (
         <>
           {!status?.key_set && status && <KeyForm status={status} setStatus={setStatus} />}
-          <Job job={job} disabled={sending} cancel={() => act("cancel")} />
-          {job?.status === "done" && job.module === "ec" && <p className="notice good" role="status">EC Discovery selesai. <a href={`#/run/${run.id}/master`}>Lihat Master EC</a></p>}
+          <Job job={job} except="ec" disabled={sending} cancel={() => act("cancel")} />
+          <RunStatus module="ec" job={job} last={past[0]} disabled={sending} cancel={() => act("cancel")}>
+            {need && past[0]?.analysis.analysis_id !== state.current_analysis && <p className="notice warn">Dokumen atau CR-nya sudah berubah sejak run ini. Jalankan lagi supaya hasilnya memakai yang terbaru.</p>}
+            <a className="button primary" href={`#/run/${run.id}/master`}>Lihat Master EC</a>
+          </RunStatus>
           {!running && (
             <section className="card">
-              <h2>Yang akan dijalankan</h2>
+              <h2>{past[0]?.status === "done" ? "Jalankan lagi" : "Yang akan dijalankan"}</h2>
               <Source source={state.source} />
               {!state.source.items.length ? <p className="notice warn">{state.source.reason}</p> : !need ? (
                 <p className="notice warn">Belum ada dokumen teknis yang dipakai. <a href={`#/run/${run.id}/dokumen`}>Unggah dokumen</a></p>
@@ -341,7 +384,6 @@ export function MasterEc({ run }) {
   const { base, current, chooser, error, none } = useEc(run);
   const { data, error: failed } = useData(base);
   const [open, setOpen] = useState(null);
-  const [checking, setChecking] = useState(false);
   const crs = Object.fromEntries((data?.cr ?? []).map((c) => [c.cr_id, c.cr_label]));
   const c = data?.run.counts;
   const show = { data, crs };
@@ -350,19 +392,12 @@ export function MasterEc({ run }) {
       <PageHead label="EC DISCOVERY" title="Engineering characteristics" intro="Master EC, bukti, dan asalnya. Klik nama EC untuk membaca kutipannya.">
         {chooser}
         {data?.master_ec.length > 0 && <a className="button" download href={fileUrl(base + "/master_ec.csv")}>↓ CSV Master EC</a>}
-        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/mapping`}>Lanjut ke mapping</a>}
+        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/evaluasi_ec`}>Periksa EC</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {none}
-      {data?.master_ec.length > 0 && (
-        <div className="tabs stage-tabs" role="group" aria-label="Tampilan">
-          <button aria-pressed={!checking} onClick={() => setChecking(false)}>Hasil</button>
-          <button aria-pressed={checking} onClick={() => setChecking(true)}>Periksa</button>
-        </div>
-      )}
-      {data?.run.parent && <p className="notice warn">Versi terkoreksi dengan {number(data.run.correction.changes)} koreksi manusia.{checking && " Yang diperiksa di bawah tetap jawaban AI asli; versi baru dibuat dari semua tanda Anda."}</p>}
-      {data && checking && <Check key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} evaluation={`#/run/${run.id}/evaluasi_hoq`} onCorrected={(id) => { remember(run.id, id); location.hash = `/run/${run.id}/mapping`; }} />}
-      {data && !checking && (
+      {data?.run.parent && <p className="notice warn">Versi terkoreksi dengan {number(data.run.correction.changes)} koreksi manusia.</p>}
+      {data && (
         <>
           <dl className="tiles three">
             <div><dt>Kandidat HoQ</dt><dd>{number(c.cr)}</dd><small>CR {data.analysis.source.output_version}</small></div>
@@ -399,14 +434,6 @@ export function MasterEc({ run }) {
               </div>
             )}
           </section>
-          <PerCr {...show} />
-          {data.candidates.some((x) => x.status === "ditolak") && (
-            <section className="card">
-              <h2>Kandidat yang ditolak kode</h2>
-              <p className="muted">Tidak masuk Master EC, tetapi tetap dicatat. <a download href={fileUrl(base + "/kandidat_ec.csv")}>CSV semua kandidat</a></p>
-              <ul className="crs">{data.candidates.filter((x) => x.status === "ditolak").map((x) => <li key={x.ec_candidate_id}><b>{x.ec_name}</b><span className="muted">{x.ec_candidate_id} · {x.issues.join(", ")}</span></li>)}</ul>
-            </section>
-          )}
           <p className="note">Kode hanya memastikan kutipan benar-benar ada di dokumen. Apakah kutipan itu mendukung EC-nya masih perlu dinilai manusia.</p>
         </>
       )}
@@ -414,7 +441,7 @@ export function MasterEc({ run }) {
   );
 }
 
-function PerCr({ data, crs }) {
+export function PerCr({ data, crs }) {
   return (
     <section className="card">
       <h2>Hasil per kebutuhan</h2>
@@ -454,7 +481,7 @@ function EcDetail({ ec, data, crs }) {
   );
 }
 
-const place = (e) => (e.page ? `halaman ${e.page}` : [e.section, e.paragraphs && `paragraf ${e.paragraphs.join("–")}`].filter(Boolean).join(", "));
+export const place = (e) => (e.page ? `halaman ${e.page}` : [e.section, e.paragraphs && `paragraf ${e.paragraphs.join("–")}`].filter(Boolean).join(", "));
 
 export function Quote({ e, data, note }) {
   const [text, setText] = useState(null);
@@ -488,16 +515,20 @@ function Marked({ text, quotes }) {
 const PROMPT_NAMES = { ekstraksi_ec: "Ekstraksi EC", relasi_ec: "Relasi antar-EC", wakil_ec: "Rumusan wakil", joint: "Hubungan dan arah", usulan_nol: "Usulan 0", atap: "Atap" };
 
 export function EcPrompts({ run }) {
-  const { log, chooser, error, none } = useEc(run);
-  const { data, error: failed } = useData(log && log + "/prompts");
+  const { hoq, log, chooser, error } = useEc(run);
   return (
     <>
       <PageHead label="EC DISCOVERY" title="Prompt EC" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
-      <Alert>{error || failed}</Alert>
-      {none}
-      {data && <Stages key={log} data={data} names={PROMPT_NAMES} />}
+      <Alert>{error}</Alert>
+      {run.status !== "done" ? <Templates module="ec" /> : hoq.state && (log ? <ModulePrompts key={log} path={log} /> : <Templates module="ec" />)}
     </>
   );
+}
+
+/** Prompt yang akan dipakai, sebelum modulnya pernah dijalankan. */
+export function Templates({ module }) {
+  const { data, error } = useData(`/hoq/templates/${module}`);
+  return <><Alert>{error}</Alert><p className="notice">Belum dijalankan. Ini prompt yang akan dipakai; bagian hijau diisi aplikasi saat run.</p>{data && <Stages data={data} names={PROMPT_NAMES} />}</>;
 }
 
 /** Prompt satu run modul HoQ. */
