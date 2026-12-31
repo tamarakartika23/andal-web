@@ -60,6 +60,11 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
     }
   };
   const mark = (key, value) => send("mark", { key, mark: value });
+  /** Nilai dari penilaian sendiri untuk sel yang tidak dibahas dokumen: AI tetap benar menurut dokumen, yang berubah hanya nilai untuk HoQ. */
+  const ownValue = async ({ key, item }, { own, ...x }) => {
+    const id = key.split(":")[1];
+    return (await mark(`nol:${id}`, x.score === item.score ? { v: "ok" } : { v: "no", ...x })) || mark(`skor:${id}`, { v: "ok" });
+  };
   const reviewer = (value) => { setBy(value); localStorage.setItem(KEY, JSON.stringify(value)); };
   const vote = (key, label, open, note) => (
     <div className="hoq-vote">
@@ -107,12 +112,13 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
         {c.mechanism && <p className="muted">Mekanisme: {c.mechanism}</p>}
         {c.flags.map((f) => <p key={f} className="fix-note">{f[0].toUpperCase() + f.slice(1)}.</p>)}
         <Answer label="Skor AI menurut dokumen" value={byDocument(c)} text={c.relationship_rationale} evidence={c.relationship_evidence && { ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} />
-        {vote(`skor:${id}`, byDocument(c) === "N/A" ? "Dokumen tidak membahasnya" : "Skor", { kind: "skor", item: c }, (m) => `${byDocument(c)} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+        {vote(`skor:${id}`, byDocument(c) === "N/A" ? "Benar tidak dibahas dokumen?" : "Skor", { kind: "skor", item: c }, (m) => `${byDocument(c)} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
         {byDocument(c) === "N/A" && (
           <div className="answer">
             <p><span className="muted">Nilai untuk HoQ</span> <b className="value">{c.score}</b> {c.source === "reasoning" ? "Usulan AI dari penalaran, bukan dari dokumen." : c.proposal ? "AI menemukan mekanisme yang mungkin, jadi sel ini tetap N/A." : "Run ini dibuat sebelum ada usulan 0. Jalankan ulang mapping untuk mendapatkannya."}</p>
             {c.proposal && <Proposal value={c.proposal} />}
-            {vote(`nol:${id}`, `Pakai ${c.score}`, { kind: "nol", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+            {c.score === "N/A" && marks[`nol:${id}`]?.v !== "no" && <button className="add" onClick={() => setDialog({ key: `nol:${id}`, kind: "nol", item: c, preset: { score: "0", reason: "tidak_ada_mekanisme" } })}>Isi 0: tidak berhubungan</button>}
+            {vote(`nol:${id}`, c.score === "N/A" ? "Biarkan N/A?" : `Pakai ${c.score}?`, { kind: "nol", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
           </div>
         )}
         {c.direction !== null && (
@@ -176,7 +182,7 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
           <button className="add" onClick={() => setDialog({ kind: "add" })}>+ Tambah EC</button>
         </section>
       )}
-      {dialog && <Dialog {...dialog} data={data} cr={cr} mark={marks[dialog.key]} close={() => setDialog(null)} save={(x) => (dialog.kind === "add" ? send("added", { items: [...added, x] }) : mark(dialog.key, { v: "no", ...x }))} />}
+      {dialog && <Dialog {...dialog} data={data} cr={cr} mark={marks[dialog.key]} close={() => setDialog(null)} save={(x) => (dialog.kind === "add" ? send("added", { items: [...added, x] }) : x.own ? ownValue(dialog, x) : mark(dialog.key, { v: "no", ...x }))} />}
     </>
   );
 }
@@ -209,21 +215,25 @@ const Choices = ({ legend, name, options, value, set, skip }) => (
 
 const TITLE = { ec: "Koreksi EC", grup: "Koreksi konsolidasi", skor: "Koreksi skor menurut dokumen", nol: "Nilai lain untuk HoQ", arah: "Koreksi arah", atap: "Koreksi korelasi atap", add: "Tambah EC yang terlewat" };
 
-function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
+function Dialog({ kind, item, unique, data, cr, mark, preset, close, save }) {
   const ref = useRef(null);
   const old = mark?.v === "no" ? mark : {};
   const [form, setForm] = useState(() => ({
     action: old.action ?? "ubah", into: old.into ?? "", out: old.out ?? [], score: old.score, direction: old.direction, correlation: old.correlation, reason: old.reason ?? "", why: old.why ?? "", origin_cr_ids: [],
     ...Object.fromEntries(FIELDS.map(([k]) => [k, old[k] ?? (kind === "ec" ? item[k] : "")])),
+    ...preset,
   }));
+  const [own, setOwn] = useState(mark?.v !== "no"); // sel N/A: penilaian sendiri, atau AI melewatkan isi dokumen
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => { ref.current.showModal(); }, []);
-  const set = (name) => (value) => setForm((f) => ({ ...f, [name]: value }));
+  const set = (name) => (value) => { setForm((f) => ({ ...f, [name]: value })); setError(""); };
   const toggle = (name, id) => set(name)(form[name].includes(id) ? form[name].filter((x) => x !== id) : [...form[name], id]);
   const before = kind === "skor" ? byDocument(item) : item?.score;
-  const cited = kind === "skor" && before === "N/A"; // AI melewatkan isi dokumen: minta letaknya
-  const unsupported = kind === "add" || kind === "nol" || { arah: item?.direction === "?", atap: item?.technical_correlation === "?" }[kind];
+  const empty = kind === "skor" && before === "N/A";
+  const cited = empty && !own; // AI melewatkan isi dokumen: minta letaknya
+  const judged = kind === "nol" || (empty && own); // penilaian sendiri, tanpa dokumen
+  const unsupported = kind === "add" || judged || { arah: item?.direction === "?", atap: item?.technical_correlation === "?" }[kind];
   const newLink = (kind === "skor" || kind === "nol") && item.direction === null && RELATED.includes(form.score);
   const heading = { ec: () => item.ec_name, grup: () => item.ec_name, skor: () => `${cr[item.cr_id]} × ${data.ec.find((e) => e.ec_id === item.ec_id).ec_name}`, atap: () => [item.ec_a, item.ec_b].map((id) => data.ec.find((e) => e.ec_id === id).ec_name).join(" ↔ "), add: () => "" };
   heading.arah = heading.nol = heading.skor;
@@ -237,7 +247,7 @@ function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
     };
     value.nol = value.skor;
     setBusy(true);
-    const problem = await save({ ...value[kind](), why: form.why, ...(kind === "add" ? {} : { reason: form.reason }) });
+    const problem = await save({ ...value[kind](), why: form.why, ...(kind === "add" ? {} : { reason: form.reason }), ...(empty && own ? { own: true } : {}) });
     setBusy(false);
     if (problem) setError(problem);
     else close();
@@ -259,10 +269,19 @@ function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
         {kind === "add" && <fieldset><legend>Untuk kebutuhan</legend><div className="options">{data.cr.map((c) => <label key={c.cr_id}><input type="checkbox" checked={form.origin_cr_ids.includes(c.cr_id)} onChange={() => toggle("origin_cr_ids", c.cr_id)} />{c.cr_label}</label>)}</div></fieldset>}
         {kind === "grup" && item.member_ids.length > 1 && <fieldset><legend>Yang harus dipisah menjadi EC sendiri</legend><div className="options">{item.member_ids.map((u) => <label key={u}><input type="checkbox" checked={form.out.includes(u)} onChange={() => toggle("out", u)} />{unique[u].ec_name}</label>)}</div></fieldset>}
         {kind === "grup" && <label>Seharusnya digabung ke<select name="into" value={form.into} onChange={(e) => set("into")(e.target.value)}><option value="">Tidak ada</option>{data.ec.filter((e) => e.ec_id !== item.ec_id).map((e) => <option key={e.ec_id} value={e.ec_id}>{e.ec_name}</option>)}</select></label>}
-        {(kind === "skor" || kind === "nol") && <Choices legend={kind === "nol" ? `Nilai yang dipakai (sekarang: ${before})` : `Skor yang tepat (AI: ${before})`} name="score" options={SCORES} value={form.score} set={set("score")} skip={before} />}
+        {empty && (
+          <fieldset>
+            <legend>Dari mana nilainya?</legend>
+            <div className="options">
+              <label><input type="radio" name="basis" checked={own} onChange={() => { setOwn(true); set("reason")(""); }} />Penilaian saya; dokumennya memang tidak membahas</label>
+              <label><input type="radio" name="basis" checked={!own} onChange={() => { setOwn(false); set("reason")("terlewat"); }} />Dari dokumen; AI melewatkan kutipannya</label>
+            </div>
+          </fieldset>
+        )}
+        {(kind === "skor" || kind === "nol") && <Choices legend={judged ? `Nilai yang dipakai (sekarang: ${before})` : `Skor yang tepat (AI: ${before})`} name="score" options={SCORES} value={form.score} set={set("score")} skip={before} />}
         {(kind === "arah" || newLink) && <Choices legend={kind === "arah" ? `Arah yang tepat (AI: ${item.direction})` : "Arah perbaikannya"} name="direction" options={DIRECTIONS} value={form.direction} set={set("direction")} skip={kind === "arah" ? item.direction : undefined} />}
         {kind === "atap" && <Choices legend={`Bila EC pertama naik, EC kedua (AI: ${sign(item.technical_correlation)})`} name="correlation" options={CORRELATIONS} value={form.correlation} set={set("correlation")} skip={item.technical_correlation} />}
-        {kind !== "add" && <label>{kind === "nol" ? "Atas dasar apa?" : "Mengapa jawaban AI tidak tepat?"}<select value={form.reason} onChange={(e) => set("reason")(e.target.value)}><option value="" disabled>Pilih alasan</option>{Object.entries(data.reasons[kind]).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
+        {kind !== "add" && !cited && <label>{judged ? "Atas dasar apa?" : "Mengapa jawaban AI tidak tepat?"}<select value={form.reason} onChange={(e) => set("reason")(e.target.value)}><option value="" disabled>Pilih alasan</option>{Object.entries(data.reasons[judged ? "nol" : kind]).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
         <label>{cited ? "Kutipan dan halamannya (wajib)" : unsupported ? "Dasar penilaian Anda (wajib, karena tidak ada dokumennya)" : "Penjelasan (opsional)"}<textarea name="why" rows={2} value={form.why} onChange={(e) => set("why")(e.target.value)} /></label>
         <Alert>{error}</Alert>
         <div className="row"><button className="primary" disabled={busy}>Simpan</button><button type="button" onClick={close}>Batal</button></div>
