@@ -112,6 +112,7 @@ Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawa
 | `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |
 | `backend/config.py` | Daftar model, parameter, perkiraan biaya, ukuran batch |
 | `backend/prompts/` | Salinan prompt arsip, tidak diubah |
+| `backend/hoq/` | Pengembangan House of Quality. Sekarang baru `adapter.py`: kandidat HoQ sebagai input tahap EC, belum terhubung ke tampilan |
 | `backend/andal/` | Skrip prioritas dan ekspor dari skill |
 | `frontend/src/` | Tampilan React (satu file per halaman); hasil build ada di `frontend/dist/` |
 | `data/` | Hasil run di komputer ini; tidak masuk Git |
