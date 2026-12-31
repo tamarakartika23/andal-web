@@ -58,15 +58,24 @@ def run(engine, product, crs, ecs, index):
         out = []
         for k, (c, e) in pairs.items():
             cell = {"cr_id": c["cr_id"], "ec_id": e["ec_id"], "origin": c["cr_id"] in e["origin_cr_ids"], **judge(answers[k], sent[k], index)}
-            cell["flags"] = ["EC ditemukan untuk CR ini, tetapi hubungannya N/A"] if cell["origin"] and cell["score"] == "N/A" else []
-            if cell["score"] in RELATED and cell["outcome_type"] == "proksi":      # keputusan 45: proksi boleh mendapat skor apa pun, tetapi selalu ditandai
-                cell["flags"].append("bukti proksi: dokumen tidak mengukur CR ini secara langsung")
+            cell["flags"] = flags(cell)
             out.append(cell)
         return out
     result = engine.step("verifikasi_kutipan", cells, len(answers))
     engine.save("cells", result)
     directions = engine.step("agregasi_arah", lambda: aggregate(result, [e["ec_id"] for e in ecs]), len(result))
     engine.save("ec_directions", directions)
+    return counts(result, directions, len(crs))
+
+
+def flags(cell):
+    out = ["EC ditemukan untuk CR ini, tetapi hubungannya N/A"] if cell["origin"] and cell["score"] == "N/A" else []
+    if cell["score"] in RELATED and cell["outcome_type"] == "proksi":      # keputusan 45: proksi boleh mendapat skor apa pun, tetapi selalu ditandai
+        out.append("bukti proksi: dokumen tidak mengukur CR ini secara langsung")
+    return out
+
+
+def counts(result, directions, crs):
     count = lambda v: sum(c["score"] == v for c in result)
-    return {"cr": len(crs), "ec": len(ecs), "cells": len(result), **{f"score_{v}": count(v) for v in KNOWN}, "not_available": count("N/A"), "proxy": sum(c["score"] in RELATED and c["outcome_type"] == "proksi" for c in result),
-            "direction_unknown": sum(d["direction"] == "?" for d in directions), "direction_conflict": sum(d["direction"] == "conflict" for d in directions)}
+    return {"cr": crs, "ec": len(directions), "cells": len(result), **{f"score_{v}": count(v) for v in KNOWN}, "not_available": count("N/A"), "proxy": sum(c["score"] in RELATED and c["outcome_type"] == "proksi" for c in result),
+            "direction_unknown": sum(d["direction"] == "?" for d in directions), "direction_conflict": sum(d["direction"] == "conflict" for d in directions), "human": sum("human" in c for c in result)}

@@ -51,5 +51,9 @@ def run(engine, product, ecs, directions, index):
     rows = engine.step("verifikasi_kutipan", lambda: [{"ec_a": a["ec_id"], "ec_b": b["ec_id"], **judge(answers[k], sent[k], index)} for k, (a, b) in pairs.items()], len(answers))
     rows = engine.step("interaksi_desain", lambda: interactions(rows, directions), len(rows))
     engine.save("pairs", rows)
-    return {"ec": len(ecs), "pairs": len(rows), **{k: sum(r["design_interaction"] == k for r in rows) for k in ("synergy", "trade_off", "no_interaction", "unknown")},
-            "correlation_unknown": sum(r["technical_correlation"] == "?" for r in rows)}
+    return counts(rows, len(ecs))
+
+
+def counts(rows, ecs):
+    return {"ec": ecs, "pairs": len(rows), **{k: sum(r["design_interaction"] == k for r in rows) for k in ("synergy", "trade_off", "no_interaction", "unknown")},
+            "correlation_unknown": sum(r["technical_correlation"] == "?" for r in rows), "human": sum("human" in r for r in rows)}

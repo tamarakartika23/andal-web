@@ -1,4 +1,7 @@
 """Analisis HoQ: mengunci sumber CR dan versi dokumen, lalu menjalankan modul dengan versi input yang dipilih eksplisit."""
+import time
+from datetime import datetime
+
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
@@ -53,7 +56,16 @@ def get(analysis_id):
 
 def module_runs(analysis_id):
     path = analysis_folder(analysis_id)
-    return [runs.read_json(f) for m in MODULES for f in sorted((path / m).glob("*/manifest.json"))]
+    return [x for m in MODULES for x in sorted((runs.read_json(f) for f in (path / m).glob("*/manifest.json")), key=order)]
+
+
+def stamp():
+    return time.time()
+
+
+def order(manifest):
+    """Urutan pembuatan. Run dari versi lama hanya mencatat waktu sampai detik."""
+    return manifest.get("stamp") or datetime.fromisoformat(manifest["created"]).timestamp()
 
 
 def _crs(analysis_id):
@@ -64,7 +76,7 @@ def _inputs(analysis_id, module, refs):
     """Isi setiap input dan catatan versinya. Semua input harus berasal dari EC yang sama."""
     if set(refs) != set(NEEDS[module]):
         raise UserError(f"Modul {module} memerlukan pilihan run: {', '.join(NEEDS[module]) or 'tidak ada'}.")
-    data = {"cr": _crs(analysis_id)}
+    data, version = {"cr": _crs(analysis_id)}, lambda r: runs.read_json(run_folder(analysis_id, r) / "manifest.json")["output_version"]
     lineage = [{"module": "cr", "run_id": get(analysis_id)["source"]["module_run_id"], "output_version": get(analysis_id)["source"]["output_version"], "sha256": runs.sha(data["cr"])}]
     if "mapping" in refs:
         source = next(i["run_id"] for i in runs.read_json(run_folder(analysis_id, refs["mapping"]) / "manifest.json")["inputs"] if i["module"] == "ec")
@@ -74,9 +86,9 @@ def _inputs(analysis_id, module, refs):
         refs = {"ec": source, **refs}
     if "ec" in refs:
         data["ec"] = output(analysis_id, refs["ec"], "master_ec")
-        lineage.append({"module": "ec", "run_id": refs["ec"], "output_version": "otomatis", "sha256": runs.sha(data["ec"])})
+        lineage.append({"module": "ec", "run_id": refs["ec"], "output_version": version(refs["ec"]), "sha256": runs.sha(data["ec"])})
     if "mapping" in refs:
-        lineage.append({"module": "mapping", "run_id": refs["mapping"], "output_version": "otomatis", "sha256": runs.sha([data["cells"], data["directions"]])})
+        lineage.append({"module": "mapping", "run_id": refs["mapping"], "output_version": version(refs["mapping"]), "sha256": runs.sha([data["cells"], data["directions"]])})
     return data, lineage
 
 
@@ -129,7 +141,7 @@ def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_
     again = next((m for m in module_runs(analysis_id) if m["module"] == module and m["status"] != "done" and m["fingerprint"] == fingerprint and m["use_cache"] == use_cache), None)
     run_id = again["module_run_id"] if again else engine.new_id(module)
     path = analysis_folder(analysis_id) / module / run_id
-    manifest = {"schema_version": "1.0", "module": module, "module_run_id": run_id, "output_version": "otomatis", "created": again["created"] if again else products.now(), "status": "running", "message": "",
+    manifest = {"schema_version": "1.0", "module": module, "module_run_id": run_id, "output_version": "otomatis", "created": again["created"] if again else products.now(), "stamp": order(again) if again else stamp(), "status": "running", "message": "",
                 "inputs": lineage, "human_input": any(i["output_version"] != "otomatis" for i in lineage), **config, "fingerprint": fingerprint, "use_cache": use_cache, "approved_calls": need, "counts": {}}
     runs.write_json(path / "manifest.json", manifest)
     worker = engine.Engine(analysis_id, path, "resume" if again else "first_run", use_cache, stop, report)

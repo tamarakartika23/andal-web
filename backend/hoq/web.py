@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
-from . import adapter, engine, figure, history, pipeline, products, prompting
+from . import adapter, engine, figure, history, pipeline, products, prompting, review
 
 router = APIRouter(prefix="/api/hoq")
 MAX_FILE = 60 * 10**6
@@ -47,7 +47,7 @@ def _new_vectors(product_id, version):
 
 
 def _summary(m):
-    return {k: m[k] for k in ("module_run_id", "module", "status", "message", "created", "counts")} | {"finished": m.get("finished"), "models": {s: x["name"] for s, x in m["models"].items()}}
+    return {k: m[k] for k in ("module_run_id", "module", "status", "message", "created", "counts")} | {"finished": m.get("finished"), "output_version": m["output_version"], "parent": m.get("parent"), "correction": m.get("correction"), "order": pipeline.order(m), "models": {s: x["name"] for s, x in m["models"].items()}}
 
 
 @router.get("/run/{run_id}")
@@ -140,6 +140,8 @@ def _work(analysis_id, module, body, stop):
         _job.update(substage=substage, done=done, total=total)
     try:
         m = pipeline.start(analysis_id, module, body.refs, body.models, body.approved_calls, stop=stop, report=report, reuse=True)
+        if module != "ec" and m["status"] == "done":
+            review.carry(analysis_id, m["module_run_id"])
         if module == "mapping" and m["status"] == "done":      # prioritas dihitung kode tanpa biaya, jadi langsung menyusul
             pipeline.start(analysis_id, "priority", {"mapping": m["module_run_id"]}, approved_calls=0, reuse=True)
         _job.update(status=m["status"], message=m["message"], module_run_id=m["module_run_id"])
@@ -346,12 +348,66 @@ def house_csv(analysis_id: str, ec_run: str, table: str, mapping: str = ""):
     cr, ec, docs = {c["cr_id"]: c["cr_label"] for c in x["cr"]}, {e["ec_id"]: e["ec_name"] for e in x["ec"]}, x["documents"]
     bukti = lambda e, awal="": {awal + k: v for k, v in _flat(e, docs).items()} if e else {}
     if table == "hubungan_cr_ec":
-        rows = [{"cr_id": c["cr_id"], "cr": cr[c["cr_id"]], "ec_id": c["ec_id"], "ec": ec[c["ec_id"]], **{k: c[k] for k in ("score", "score_llm", "direction", "direction_llm", "outcome_type", "evidence_type", "relationship_rationale", "direction_rationale", "relationship_issues", "direction_issues", "flags")},
+        rows = [{"cr_id": c["cr_id"], "cr": cr[c["cr_id"]], "ec_id": c["ec_id"], "ec": ec[c["ec_id"]], **{k: c[k] for k in ("score", "score_llm", "direction", "direction_llm", "outcome_type", "evidence_type", "relationship_rationale", "direction_rationale", "relationship_issues", "direction_issues", "flags", "source")}, "manusia": c.get("human", ""),
                  **bukti(c["relationship_evidence"]), **bukti(c["direction_evidence"], "arah_")} for c in x["cells"]]
     elif table == "atap":
-        rows = [{"ec_a": p["ec_a"], "nama_a": ec[p["ec_a"]], "ec_b": p["ec_b"], "nama_b": ec[p["ec_b"]], **{k: p[k] for k in ("technical_correlation", "technical_correlation_llm", "design_interaction", "interaction_basis", "condition", "rationale", "issues")}, **bukti(p["evidence"])} for p in x["pairs"] or []]
+        rows = [{"ec_a": p["ec_a"], "nama_a": ec[p["ec_a"]], "ec_b": p["ec_b"], "nama_b": ec[p["ec_b"]], **{k: p[k] for k in ("technical_correlation", "technical_correlation_llm", "design_interaction", "interaction_basis", "condition", "rationale", "issues", "source")}, "manusia": p.get("human", ""), **bukti(p["evidence"])} for p in x["pairs"] or []]
     elif table == "prioritas_teknis":
         rows = [{"ec_id": r["ec_id"], "ec": ec[r["ec_id"]], **{k: r[k] for k in ("rank", "absolute", "relative", "coverage", "rankable", "missing_cr_ids", "contributions")}} for r in x["priority"]["rows"]]
     else:
         raise UserError("Tabel tidak dikenal.")
     return _csv(rows, f"{table}_{analysis_id}.csv")
+
+
+# ---------- pemeriksaan manusia ----------
+
+class Mark(BaseModel):
+    key: str
+    mark: dict | None = None
+    by: dict | None = None
+
+
+class Added(BaseModel):
+    items: list[dict]
+    by: dict | None = None
+
+
+@router.get("/analysis/{analysis_id}/review/{run_id}")
+def get_review(analysis_id: str, run_id: str):
+    info = pipeline.get(analysis_id)
+    return review.view(analysis_id, run_id) | {"analysis": info, "documents": {d["doc_id"]: d for d in history.documents(analysis_id)}, "documents_here": any(p["product_id"] == info["product_id"] for p in products.list_products())}
+
+
+@router.post("/analysis/{analysis_id}/review/{run_id}/mark")
+def mark_review(analysis_id: str, run_id: str, body: Mark):
+    with _lock:
+        return review.set_mark(analysis_id, run_id, body.key, body.mark, body.by)
+
+
+@router.post("/analysis/{analysis_id}/review/{run_id}/added")
+def add_ec(analysis_id: str, run_id: str, body: Added):
+    with _lock:
+        return review.set_added(analysis_id, run_id, body.items, body.by)
+
+
+@router.post("/analysis/{analysis_id}/review/{run_id}/corrected")
+def create_corrected(analysis_id: str, run_id: str):
+    with runs._lock:
+        if analysis_id in runs._active:
+            raise UserError("Analisis ini sedang berjalan. Tunggu sampai selesai.")
+        return {"module_run_id": review.create_corrected(analysis_id, run_id)}
+
+
+def _evaluated(analysis_id, ec_run, mapping):
+    x = house(analysis_id, ec_run, mapping)
+    return [ec_run, x["mapping_run"], x["roof_run"]]
+
+
+@router.get("/analysis/{analysis_id}/evaluation/{ec_run}")
+def get_evaluation(analysis_id: str, ec_run: str, mapping: str = ""):
+    return review.compute(analysis_id, _evaluated(analysis_id, ec_run, mapping))
+
+
+@router.get("/analysis/{analysis_id}/evaluation/{ec_run}/excel")
+def evaluation_excel(analysis_id: str, ec_run: str, mapping: str = ""):
+    return _download(review.excel(analysis_id, _evaluated(analysis_id, ec_run, mapping)), f"Evaluasi_HoQ_{analysis_id}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

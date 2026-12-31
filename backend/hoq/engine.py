@@ -40,13 +40,15 @@ def run_folder(analysis_id, run_id):
     return path
 
 
-def output(analysis_id, run_id, name, version="otomatis"):
-    """Keluaran modul yang sudah selesai. Versi terkoreksi menyusul di Fase 6."""
+def output(analysis_id, run_id, name):
+    """Keluaran modul yang sudah selesai. Versi terkoreksi adalah run tersendiri, jadi versinya mengikuti run yang dipilih."""
     path = run_folder(analysis_id, run_id)
-    if runs.read_json(path / "manifest.json")["status"] != "done":
+    manifest = runs.read_json(path / "manifest.json")
+    if manifest["status"] != "done":
         raise UserError(f"Run modul {run_id} belum selesai.")
+    version = manifest["output_version"]
     file = path / version / f"{name}.json"
-    if version != "otomatis" or not file.is_file():
+    if not file.is_file():
         raise UserError(f"Keluaran {name} versi {version} tidak ada di {run_id}.")
     return runs.read_json(file)
 
@@ -161,12 +163,13 @@ class Engine:
         return out / np.linalg.norm(out, axis=1, keepdims=True)
 
     def save(self, name, value):
-        runs.write_json(self.path / "otomatis" / f"{name}.json", value)
+        runs.write_json(self.path / self.manifest["output_version"] / f"{name}.json", value)
 
 
 def read_log(path):
     f = path / "log.jsonl"
-    return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.is_file() else []
+    text = f.read_text(encoding="utf-8", errors="ignore") if f.is_file() else ""
+    return [json.loads(x) for x in text.split("\n")[:-1]]      # baris terakhir yang belum ditutup sedang ditulis
 
 
 def summarize(rows):

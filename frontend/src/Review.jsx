@@ -156,7 +156,7 @@ export default function Review({ page, run }) {
 
 const Aspect = ({ value }) => <span className={"pill " + (value === "product" ? "pos" : "")}>{value}</span>;
 
-function Vote({ mark, choose }) {
+export function Vote({ mark, choose }) {
   return (
     <div className="vote" role="group" aria-label="Penilaian">
       {[["ok", "Setuju"], ["no", "Tidak setuju"], ["hm", "Tinjau ulang"]].map(([v, label]) => (

@@ -21,7 +21,9 @@ Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser ti
 
 **EC Discovery.** Dari halaman Kandidat HoQ, klik **Lanjutkan ke EC Discovery**, pilih atau buat produk, lalu unggah dokumen teknis (PDF, Word, atau TXT berteks). Daftar pustaka dikeluarkan otomatis saat dibaca, dan yang dikeluarkan dapat diperiksa di halaman itu. Aplikasi menunjukkan jumlah panggilan sebelum berjalan. Hasilnya ada di Master EC, lengkap dengan kutipan dan letaknya di dokumen.
 
-**House of Quality.** Dari Master EC, klik **Lanjut ke mapping**. Mapping menilai setiap pasangan CR–EC, prioritas teknis langsung dihitung kode, lalu atap menilai setiap pasangan EC. Rumahnya dapat diklik sampai kutipan dan diunduh sebagai PNG, SVG, dan CSV. EC yang masih memiliki N/A tidak diperingkat. Memeriksa dan mengoreksi hasil HoQ belum tersedia.
+**House of Quality.** Dari Master EC, klik **Lanjut ke mapping**. Mapping menilai setiap pasangan CR–EC, prioritas teknis langsung dihitung kode, lalu atap menilai setiap pasangan EC. Rumahnya dapat diklik sampai kutipan dan diunduh sebagai PNG, SVG, dan CSV. EC yang masih memiliki N/A tidak diperingkat. 
+
+**Memeriksa hasil HoQ.** EC, mapping, dan atap masing-masing dapat ditandai Setuju, Tidak setuju, atau Tinjau ulang; tidak wajib. Penilainya dicatat sebagai peneliti atau pakar. Koreksi menjadi versi baru dan jawaban AI tidak pernah ditimpa. Nilai yang diisi manusia tanpa bukti dokumen wajib disertai dasar penilaian dan ditandai M di matriks. Ringkasannya ada di Evaluasi HoQ, termasuk Excel.
 
 **Hasil HoQ** ikut dicadangkan ke `riwayat/hoq/`, satu ZIP per modul yang selesai: hasil, manifest, log, CR sumber, keterangan dokumen, dan kutipan pendek yang menjadi bukti. Dokumen teknis, potongan teksnya, prompt terisi, dan cache jawaban tidak ikut; semuanya hanya ada di `data/`. Di komputer lain hasilnya dapat dibuka, tetapi untuk menjalankan analisis lagi dokumennya perlu diunggah lagi.
 

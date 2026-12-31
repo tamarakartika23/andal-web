@@ -61,6 +61,8 @@ def draw(x):
             text(left(j) + W / 2, y + H / 2, v["score"], fontsize=10.5, weight="bold", color=INK if v["score"] != "N/A" else "#6b4b00")
             if v["score"] in ("9", "3", "1") and v["outcome_type"] == "proksi":
                 text(left(j) + W - 0.16, y + 0.17, "P", fontsize=6.5, color=MUTED)
+            if "human" in v:
+                text(left(j) + 0.16, y + 0.17, "H", fontsize=6.5, color=RED, weight="bold")
     rows = {r["ec_id"]: r for r in x["priority"]["rows"]}
     percent = lambda v, d=0: "–" if v is None else f"{100 * v:.{d}f}%"
     show = (("Technical priority", lambda r: "–" if r["absolute"] is None else f"{r['absolute']:.2f}" if r["rankable"] else f"({r['absolute']:.2f})"), ("Relative priority", lambda r: percent(r["relative"], 1)),
@@ -71,7 +73,7 @@ def draw(x):
         text(0.05, y + FOOT / 2, name, ha="left", weight="bold")
         for j, e in enumerate(ecs):
             text(left(j) + W / 2, y + FOOT / 2, value(rows[e["ec_id"]]), color=GREEN if k < 3 else MUTED, weight="bold" if k < 3 else "normal")
-    notes = [f"{x['analysis']['product_name']}. CR source: ANDAL run {x['analysis']['source']['module_run_id']}. Relationship 9 strong, 3 moderate, 1 weak, 0 none, N/A no evidence; P = proxy evidence.",
+    notes = [f"{x['analysis']['product_name']}. CR source: ANDAL run {x['analysis']['source']['module_run_id']}. Relationship 9 strong, 3 moderate, 1 weak, 0 none, N/A no evidence; P = proxy evidence" + ("; H = set or corrected by a human reviewer." if any("human" in c for c in x["cells"]) else "."),
              "Direction: ↑ increase, ↓ decrease, ◇ optimum, ? unknown. " + ("Roof: + positive, − negative, 0 none, ? unknown; S = synergy, T = trade-off." if x["pairs"] else "Roof not assessed."),
              "ECs with any N/A are not ranked; the value in parentheses sums only the known cells. Exploratory result from LLM output; not validated by experts."]
     fig.suptitle("House of Quality", x=0.15 / fw, ha="left", fontsize=12.5, color=INK, y=1 - 0.12 / fh, va="top")

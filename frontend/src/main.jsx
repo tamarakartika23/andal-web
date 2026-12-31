@@ -12,7 +12,7 @@ import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
 import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
-import { House, HouseLog, HousePrompts, HouseRun } from "./House.jsx";
+import { House, HouseEvaluation, HouseLog, HousePrompts, Mapping, Roof } from "./House.jsx";
 import "./style.css";
 
 const CR_PAGES = [
@@ -37,9 +37,11 @@ const EC_PAGES = [
   ["log_ec", "◷", "Execution log EC", EcLog],
 ];
 const HOQ_PAGES = [
-  ["hoq_run", "▷", "Mapping dan atap", HouseRun],
+  ["mapping", "▷", "Mapping CR–EC", Mapping],
+  ["atap", "△", "Atap", Roof],
   ["prompt_hoq", "❯", "Prompt HoQ", HousePrompts],
   ["hoq", "⌂", "House of Quality", House],
+  ["evaluasi_hoq", "✓", "Evaluasi HoQ", HouseEvaluation],
   ["log_hoq", "◷", "Execution log HoQ", HouseLog],
 ];
 // Halaman demo hanya memuat hasil CR

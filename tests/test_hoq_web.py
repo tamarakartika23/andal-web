@@ -1,4 +1,5 @@
 """Halaman dokumen teknis dan EC Discovery lewat server web, dengan jawaban model tiruan."""
+import io
 import shutil
 import tempfile
 import threading
@@ -7,10 +8,11 @@ import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 from backend import app as web, config as cfg, llm, runs
-from backend.hoq import documents, engine, pipeline, products, web as hoq_web
-from tests.test_hoq_pipeline import AIRFLOW, DATA, FILLER, FIXED, GOJEK, Model, NOISE, POWER, pdf, word
+from backend.hoq import documents, engine, history, pipeline, products, review, web as hoq_web
+from tests.test_hoq_pipeline import AIRFLOW, COOL, DATA, FILLER, FIXED, GOJEK, Model, NOISE, POWER, pdf, word
 
 KIPAS = pdf(f"{AIRFLOW} {FILLER}", f"{POWER} {FILLER} motor")
 
@@ -161,6 +163,108 @@ class WebTest(unittest.TestCase):
         shutil.rmtree(cfg.DATA / "produk")      # komputer lain: rumahnya terbaca, tetapi tidak dapat dijalankan lagi
         self.assertEqual(len(self.get(base)["cells"]), 6)
         self.post(f"{a}/start/roof", {"approved_calls": 3, "refs": x["steps"]["roof"]["refs"]}, 400)
+
+    def built(self):
+        """Rumah lengkap; mengembalikan (alamat analisis, run ec, isi rumah)."""
+        self.ready()
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        job = self.finish()
+        a, e = f"/analysis/{job['analysis_id']}", job["module_run_id"]
+        for module, calls in (("mapping", 6), ("roof", 3)):
+            self.post(f"{a}/start/{module}", {"approved_calls": calls, "refs": self.get(f"{a}/hoq/{e}")["steps"][module]["refs"]})
+            self.assertEqual(self.finish()["status"], "done")
+        return a, e, self.get(f"{a}/hoq/{e}")
+
+    def test_human_review_of_the_house(self):
+        a, e, x = self.built()
+        ids = {v["ec_name"]: v["ec_id"] for v in x["ec"]}
+        air, power, tank = (ids[n] for n in ("laju aliran udara", "daya motor", "volume tangki"))
+        by, m, calls = {"role": "pakar", "info": "uji"}, x["mapping_run"], sum(self.model.calls.values())
+        mark = lambda run, key, value, code=200, by=by: self.post(f"{a}/review/{run}/mark", {"key": key, "mark": value, "by": by}, code)
+        empty, wrong = f"skor:{COOL}_{power}", f"skor:{COOL}_{air}"
+        self.post(f"{a}/review/{m}/corrected", code=400)      # belum ada koreksi
+        mark(m, wrong, {"v": "ok"}, 400, by=None)      # penilai wajib dikenal
+        mark(m, "skor:X_Y", {"v": "ok"}, 400)
+        mark(m, empty, {"v": "no", "score": "N/A", "reason": "kutipan"}, 400)      # sama dengan jawaban AI
+        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "direction": "↓"}, 400)      # tanpa bukti dokumen: alasan wajib
+        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "why": "pengalaman"}, 400)      # hubungan baru memerlukan arah
+        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "why": "pengalaman", "direction": "↓"})
+        mark(m, wrong, {"v": "no", "score": "3", "reason": "rubrik"})
+        mark(m, f"arah:{COOL}_{air}", {"v": "ok"})
+        mark(m, f"skor:{COOL}_{tank}", {"v": "hm"})
+        new = self.post(f"{a}/review/{m}/corrected")["module_run_id"]
+        self.assertEqual(self.post(f"{a}/review/{new}/corrected")["module_run_id"], new)      # tanda yang sama tidak menggandakan versi
+        y = self.get(f"{a}/hoq/{e}")
+        self.assertEqual((y["mapping_run"], sum(self.model.calls.values())), (new, calls))      # tanpa AI
+        cell = {(c["cr_id"], c["ec_id"]): c for c in y["cells"]}
+        self.assertEqual([(cell[COOL, i]["score"], cell[COOL, i]["direction"], cell[COOL, i]["source"]) for i in (power, air)], [("9", "↓", "human"), ("3", "↑", "document")])
+        self.assertIn("tanpa bukti dokumen", " ".join(cell[COOL, power]["flags"]))
+        before, after = ({r["ec_id"]: r for r in z["priority"]["rows"]} for z in (x, y))
+        self.assertEqual((before[power]["rank"], after[power]["rankable"], after[power]["coverage"]), (None, True, 1.0))
+        self.assertLess(after[air]["absolute"], before[air]["absolute"])
+        self.assertEqual({d["ec_id"]: d["direction"] for d in y["directions"]}[power], "conflict")      # ↑ dari satu CR, ↓ dari manusia
+        pair = lambda z: next(p for p in z["pairs"] if {p["ec_a"], p["ec_b"]} == {air, power})
+        self.assertEqual((pair(x)["design_interaction"], pair(y)["design_interaction"]), ("synergy", "unknown"))      # atap ikut dihitung ulang
+        self.assertEqual(self.get(f"{a}/hoq/{e}?mapping={m}")["cells"], x["cells"])      # hasil otomatis tidak berubah
+
+        key = f"atap:{pair(x)['ec_a']}_{pair(x)['ec_b']}"
+        mark(y["roof_run"], key, {"v": "no", "correlation": "-", "reason": "terbalik"})
+        self.post(f"{a}/review/{y['roof_run']}/corrected")
+        z = self.get(f"{a}/hoq/{e}")
+        self.assertEqual((z["mapping_run"], pair(z)["technical_correlation"], pair(z)["human"]["before"]), (new, "-", "+"))
+        self.assertEqual(self.web.get(f"/api/hoq{a}/hoq/{e}/figure.png").status_code, 200)
+
+        v = self.get(f"{a}/evaluation/{e}")
+        self.assertEqual({s: (d["ok"], d["no"], d["hm"], d["total"]) for s, d in v["sections"].items()}, {"ec": (0, 0, 0, 3), "grup": (0, 0, 0, 1), "skor": (0, 2, 1, 6), "arah": (1, 0, 0, 3), "atap": (0, 1, 0, 3)})
+        self.assertEqual((v["matrix"][4][0], v["matrix"][0][1], v["roles"]), (1, 1, {"Pakar": 5}))
+        book = load_workbook(io.BytesIO(self.web.get(f"/api/hoq{a}/evaluation/{e}/excel").content))
+        self.assertEqual(book.sheetnames, ["Ringkasan", "EC", "Penggabungan EC", "Skor hubungan", "Arah", "Atap"])
+
+        shutil.rmtree(cfg.DATA)      # komputer lain: pemeriksaan dan versi terkoreksi ikut lewat riwayat/
+        history.sync()
+        review.sync()
+        w = self.get(f"{a}/hoq/{e}")
+        self.assertEqual((w["mapping_run"], w["pairs"]), (new, z["pairs"]))
+        self.assertEqual(self.get(f"{a}/evaluation/{e}"), v)
+
+    def test_human_review_of_ec(self):
+        a, e, x = self.built()
+        by, ids = {"role": "peneliti"}, {v["ec_name"]: v["ec_id"] for v in x["ec"]}
+        air, power, tank = (ids[n] for n in ("laju aliran udara", "daya motor", "volume tangki"))
+        mark = lambda run, key, value, code=200: self.post(f"{a}/review/{run}/mark", {"key": key, "mark": value, "by": by}, code)
+        mark(x["mapping_run"], f"skor:{COOL}_{power}", {"v": "hm"})
+        mark(x["mapping_run"], f"skor:{COOL}_{tank}", {"v": "ok"})
+        members = next(v for v in x["ec"] if v["ec_id"] == air)["member_ids"]
+        mark(e, f"grup:{air}", {"v": "no", "out": members, "reason": "beda_besaran"}, 400)      # tidak boleh memisah semuanya
+        mark(e, f"grup:{air}", {"v": "no", "out": members[1:], "reason": "beda_besaran"})
+        mark(e, f"ec:{tank}", {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"})
+        mark(e, f"ec:{power}", {"v": "ok"})
+        extra = {"ec_name": "tingkat kebisingan", "ec_definition": "tekanan suara", "measurement_object": "kipas", "unit": "dB", "origin_cr_ids": [COOL]}
+        self.post(f"{a}/review/{e}/added", {"items": [extra], "by": by}, 400)      # dasar wajib
+        self.post(f"{a}/review/{e}/added", {"items": [extra | {"why": "keluhan umum"}], "by": by})
+        new = self.post(f"{a}/review/{e}/corrected")["module_run_id"]
+        y = self.get(f"{a}/hoq/{new}")
+        got = {v["ec_id"]: v for v in y["ec"]}
+        self.assertEqual((set(got), got[power], y["mapping_run"]), ({air, power, "EC04", "EC05"}, next(v for v in x["ec"] if v["ec_id"] == power), None))      # koreksi EC membatalkan penilaian hilir
+        self.assertEqual(sorted(got[air]["candidate_ids"] + got["EC04"]["candidate_ids"]), sorted(next(v for v in x["ec"] if v["ec_id"] == air)["candidate_ids"]))
+        self.assertEqual((got["EC05"]["ec_name"], got["EC05"]["evidence"]), ("tingkat kebisingan", []))
+        self.assertEqual(len(self.get(f"{a}/ec/{new}")["master_ec"]), 4)
+
+        def answer(stage, prompt, m, real=self.model.send):      # model tiruan belum mengenal EC baru
+            if stage == "joint" and "(EC):\ntingkat kebisingan" in prompt or stage == "atap" and "tingkat kebisingan [" in prompt:
+                self.model.calls["baru"] += 1
+                none = {"chunk_id": "", "quotes": [], "rationale": ""}
+                a = {"mechanism": "", "relationship": {"score": "N/A", "evidence_type": "tidak_ada", "outcome_type": "tidak_ada", "evidence_path": "tidak_ada", **none}, "direction": {"value": "?", "range_condition": "", **none}} if stage == "joint" else {"technical_correlation": "?", "condition": "", **none}
+                return runs.json.dumps(a), {"model": m["model"], "provider": m["provider"], "input_tokens": 1, "output_tokens": 1, "cost_usd": 0}
+            self.model.calls["nama"] += "debit udara kipas" in prompt.split("POTONGAN")[0]
+            return real(stage, prompt.replace("(EC):\ndebit udara kipas", "(EC):\nlaju aliran udara"), m)
+        llm.send = answer
+        joint = self.model.calls["joint"]
+        self.post(f"{a}/start/mapping", {"approved_calls": 8, "refs": {"ec": new}})
+        self.assertEqual(self.finish()["status"], "done", self.finish()["message"])
+        self.assertEqual((self.model.calls["joint"] - joint, self.model.calls["baru"]), (2, 2))      # hanya EC yang baru dinilai AI; sisanya dari cache
+        marks = self.get(f"{a}/review/{self.get(f'{a}/hoq/{new}')['mapping_run']}")["marks"]
+        self.assertEqual({k: (m["v"], m["carried"]) for k, m in marks.items()}, {f"skor:{COOL}_{power}": ("hm", True)})      # tanda ikut untuk sel yang sama persis
 
     def test_one_job_at_a_time_and_stop(self):
         self.ready()

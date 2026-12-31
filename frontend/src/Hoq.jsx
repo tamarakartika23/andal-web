@@ -3,6 +3,7 @@ import { fileUrl, get, post, upload } from "./api.js";
 import { date, number, usd } from "./format.js";
 import KeyForm from "./KeyForm.jsx";
 import { Stages } from "./Prompts.jsx";
+import Check from "./HoqReview.jsx";
 import { Alert, DataTable, PageHead, useData } from "./ui.jsx";
 
 const TYPES = [
@@ -14,9 +15,9 @@ const MODELS = [["ekstraksi_ec", "Ekstraksi EC"], ["relasi_ec", "Relasi antar-EC
 const SUBSTAGE = {
   indeks: "Membaca dokumen (embedding)", retrieval: "Mencari potongan yang relevan", ekstraksi_ec: "Mencari EC", verifikasi_kutipan: "Memeriksa kutipan", exact_deduplication: "Menggabungkan yang identik",
   relasi_ec: "Membandingkan pasangan EC", pengelompokan: "Mengelompokkan", wakil_ec: "Memilih rumusan wakil", master_ec: "Menyusun Master EC",
-  joint: "Menilai hubungan dan arah", agregasi_arah: "Merangkum arah per EC", atap: "Menilai korelasi antar-EC", interaksi_desain: "Menghitung sinergi dan trade-off", technical_prioritization: "Menghitung prioritas teknis",
+  joint: "Menilai hubungan dan arah", agregasi_arah: "Merangkum arah per EC", atap: "Menilai korelasi antar-EC", interaksi_desain: "Menghitung sinergi dan trade-off", technical_prioritization: "Menghitung prioritas teknis", koreksi_manusia: "Menerapkan koreksi manusia",
 };
-const KIND = { llm: "Panggilan AI", embedding: "Embedding", retrieval: "Pencarian", deterministic: "Dihitung kode" };
+const KIND = { llm: "Panggilan AI", embedding: "Embedding", retrieval: "Pencarian", deterministic: "Dihitung kode", human: "Penilaian manusia" };
 export const MODULE = { ec: "EC Discovery", mapping: "Mapping CR–EC", roof: "Atap", priority: "Prioritas teknis" };
 const EVIDENCE = { mendukung: "Mendukung", kondisional: "Bersyarat", membantah: "Membantah" };
 const RUN_STATUS = { done: "Selesai", running: "Berjalan", stopped: "Dihentikan", failed: "Gagal" };
@@ -296,7 +297,7 @@ export function EcRun({ run, status, setStatus }) {
                 {past.map((m) => (
                   <li key={m.module_run_id}>
                     <a href={`#/run/${run.id}/master`} onClick={() => remember(run.id, m.module_run_id)}>
-                      <strong>{m.status === "done" ? `${number(m.counts.master_ec)} Master EC` : "Belum selesai"}</strong>
+                      <strong>{m.status === "done" ? `${number(m.counts.master_ec)} Master EC${m.parent ? " · terkoreksi" : ""}` : "Belum selesai"}</strong>
                       <span className="muted">{date(m.created)} · {m.analysis.product_name} · {[...new Set(Object.values(m.models))].join(", ")}</span>
                       <span className={"tag " + m.status}>{RUN_STATUS[m.status]}</span>
                     </a>
@@ -315,20 +316,20 @@ export function EcRun({ run, status, setStatus }) {
 /* ---------- membaca hasil ---------- */
 
 const picked = {}; // run ANDAL -> run EC yang dipilih untuk dilihat, selama halaman terbuka
-const remember = (run, id) => { picked[run] = id; };
+export const remember = (run, id) => { picked[run] = id; };
 
 /** Pilihan run EC yang selesai, dan alamat API-nya. */
 export function useEc(run) {
   const hoq = useHoq(run);
   const [, redraw] = useState(0);
-  const done = hoq.state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec" && m.status === "done").map((m) => ({ ...m, analysis_id: a.analysis_id }))).sort((a, b) => b.created.localeCompare(a.created)) ?? [];
+  const done = hoq.state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec" && m.status === "done").map((m) => ({ ...m, analysis_id: a.analysis_id }))).sort((a, b) => b.order - a.order) ?? [];
   const current = done.find((m) => m.module_run_id === picked[run.id]) ?? done[0];
   const base = current ? `/hoq/analysis/${current.analysis_id}/ec/${current.module_run_id}` : null;
   const log = current ? `/hoq/analysis/${current.analysis_id}/run/${current.module_run_id}` : null;
   const chooser = done.length > 1 && (
     <label className="row">Hasil
       <select value={current.module_run_id} onChange={(e) => { remember(run.id, e.target.value); redraw((n) => n + 1); }}>
-        {done.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {m.counts.master_ec} EC</option>)}
+        {done.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {m.counts.master_ec} EC{m.parent && " · terkoreksi"}</option>)}
       </select>
     </label>
   );
@@ -337,9 +338,10 @@ export function useEc(run) {
 }
 
 export function MasterEc({ run }) {
-  const { base, chooser, error, none } = useEc(run);
+  const { base, current, chooser, error, none } = useEc(run);
   const { data, error: failed } = useData(base);
   const [open, setOpen] = useState(null);
+  const [checking, setChecking] = useState(false);
   const crs = Object.fromEntries((data?.cr ?? []).map((c) => [c.cr_id, c.cr_label]));
   const c = data?.run.counts;
   const show = { data, crs };
@@ -348,11 +350,19 @@ export function MasterEc({ run }) {
       <PageHead label="EC DISCOVERY" title="Engineering characteristics" intro="Master EC, bukti, dan asalnya. Klik nama EC untuk membaca kutipannya.">
         {chooser}
         {data?.master_ec.length > 0 && <a className="button" download href={fileUrl(base + "/master_ec.csv")}>↓ CSV Master EC</a>}
-        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/hoq_run`}>Lanjut ke mapping</a>}
+        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/mapping`}>Lanjut ke mapping</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {none}
-      {data && (
+      {data?.master_ec.length > 0 && (
+        <div className="tabs stage-tabs" role="group" aria-label="Tampilan">
+          <button aria-pressed={!checking} onClick={() => setChecking(false)}>Hasil</button>
+          <button aria-pressed={checking} onClick={() => setChecking(true)}>Periksa</button>
+        </div>
+      )}
+      {data?.run.parent && <p className="notice warn">Versi terkoreksi dengan {number(data.run.correction.changes)} koreksi manusia.{checking && " Yang diperiksa di bawah tetap jawaban AI asli; versi baru dibuat dari semua tanda Anda."}</p>}
+      {data && checking && <Check key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} evaluation={`#/run/${run.id}/evaluasi_hoq`} onCorrected={(id) => { remember(run.id, id); location.hash = `/run/${run.id}/mapping`; }} />}
+      {data && !checking && (
         <>
           <dl className="tiles three">
             <div><dt>Kandidat HoQ</dt><dd>{number(c.cr)}</dd><small>CR {data.analysis.source.output_version}</small></div>
@@ -431,6 +441,7 @@ function EcDetail({ ec, data, crs }) {
         <div><dt>Kondisi ukur</dt><dd>{ec.measurement_condition || "Tidak disebutkan"}</dd></div>
         <div><dt>Nilai lebih besar berarti</dt><dd>{ec.scale_orientation === "searah" ? "Karakteristik lebih kuat" : "Karakteristik lebih lemah"}</dd></div>
       </dl>
+      {ec.human && <p className="fix-note"><strong>Koreksi {ec.human.by.role}</strong> (semula: {ec.human.before}). {ec.human.why}</p>}
       {ec.flags.map((f) => <p key={f} className="notice warn">Perlu diperiksa: {f}.</p>)}
       {ec.member_ids.length > 1 && (
         <>

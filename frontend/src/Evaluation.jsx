@@ -3,10 +3,10 @@ import { number } from "./format.js";
 import { Alert, PageHead, useData } from "./ui.jsx";
 
 const STAGES = [["ekstraksi", "Ekstraksi"], ["polaritas", "Polaritas"], ["konsolidasi", "Konsolidasi"]];
-const VERDICTS = [["ok", "Setuju"], ["no", "Tidak setuju"], ["hm", "Tinjau ulang"]];
+export const VERDICTS = [["ok", "Setuju"], ["no", "Tidak setuju"], ["hm", "Tinjau ulang"]];
 const LEVELS = ["-1", "-0,5", "0", "0,5", "1", "tidak dinilai"];
-const percent = (v, digits = 0) => (v == null ? "–" : `${number(100 * v, digits)}%`);
-const range = (r) => (r ? `rentang 95%: ${number(100 * r[0], 0)}–${number(100 * r[1], 0)}%` : "belum ada yang diputuskan");
+export const percent = (v, digits = 0) => (v == null ? "–" : `${number(100 * v, digits)}%`);
+export const range = (r) => (r ? `rentang 95%: ${number(100 * r[0], 0)}–${number(100 * r[1], 0)}%` : "belum ada yang diputuskan");
 
 export default function Evaluation({ run }) {
   const done = run.status === "done";
@@ -61,7 +61,7 @@ export default function Evaluation({ run }) {
   );
 }
 
-function StageBar({ label, stage }) {
+export function StageBar({ label, stage }) {
   const n = stage.ok + stage.no + stage.hm;
   return (
     <div className="stage-bar">

@@ -1,0 +1,255 @@
+import { useEffect, useRef, useState } from "react";
+import { post } from "./api.js";
+import { number } from "./format.js";
+import { Quote } from "./Hoq.jsx";
+import { Vote } from "./Review.jsx";
+import { Alert, useData } from "./ui.jsx";
+
+const FILTERS = [["all", "Semua"], ["none", "Belum ditandai"], ["no", "Tidak setuju"], ["hm", "Tinjau ulang"]];
+const SCORES = [["9", "kuat"], ["3", "sedang"], ["1", "lemah"], ["0", "tidak ada"], ["N/A", "belum diketahui"]];
+const DIRECTIONS = [["↑", "dinaikkan"], ["↓", "diturunkan"], ["◇", "nilai optimum"], ["?", "belum diketahui"]];
+const CORRELATIONS = [["+", "ikut naik"], ["-", "turun"], ["0", "tidak terkait"], ["?", "belum diketahui"]];
+const FIELDS = [["ec_name", "Nama EC"], ["ec_definition", "Definisi"], ["measurement_object", "Objek ukur"], ["unit", "Satuan"]];
+const RELATED = ["9", "3", "1"];
+const INTRO = {
+  ec: "Periksa apakah setiap EC adalah besaran yang dapat diukur pada produk, dan apakah kutipannya mengaitkannya dengan kebutuhan pelanggan. EC gabungan punya penilaian kedua: apakah anggotanya memang mengukur hal yang sama.",
+  mapping: "Skor dan arah dinilai terpisah: hubungan bisa benar kuat, tetapi arahnya keliru. Baca kutipannya dulu sebelum menandai.",
+  roof: "Nilai hanya korelasi teknisnya: bila nilai EC pertama naik, apakah yang kedua ikut naik (+), turun (−), atau tidak berubah (0)? Sinergi dan trade-off dihitung kode.",
+};
+const sign = (v) => (v === "-" ? "−" : v);
+
+const KEY = "andal-penilai";
+const savedReviewer = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? { role: "peneliti", info: "" }; } catch { return { role: "peneliti", info: "" }; } };
+
+/** Pemeriksaan satu run modul HoQ. Yang diperiksa selalu jawaban AI asli, juga ketika versi terkoreksinya yang dibuka. */
+export default function Check({ analysis, runId, evaluation, onCorrected }) {
+  const base = `/hoq/analysis/${analysis}/review/${runId}`;
+  const { data: loaded, error: loadError } = useData(base);
+  const [saved, setSaved] = useState(null);
+  const [by, setBy] = useState(savedReviewer);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [dialog, setDialog] = useState(null);
+  const [busy, setBusy] = useState(false);
+  if (!loaded) return loadError ? <Alert>{loadError}</Alert> : <p className="muted">Memuat...</p>;
+  const data = { ...loaded, ...saved };
+  const { marks, added, keys, module } = data;
+  const count = (v) => keys.filter((k) => marks[k]?.v === v).length;
+  const [ok, no, hm] = ["ok", "no", "hm"].map(count);
+  const changes = no + added.length;
+  const show = (list) => filter === "all" || list.some((k) => keys.includes(k) && (filter === "none" ? !marks[k] : marks[k]?.v === filter));
+  const ec = Object.fromEntries(data.ec.map((e) => [e.ec_id, e]));
+  const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
+
+  const send = async (path, body) => {
+    try {
+      const { marks, added } = await post(`${base}/${path}`, { ...body, by });
+      setSaved({ marks, added });
+      setError("");
+      return "";
+    } catch (e) {
+      return e.message;
+    }
+  };
+  const mark = (key, value) => send("mark", { key, mark: value });
+  const reviewer = (value) => { setBy(value); localStorage.setItem(KEY, JSON.stringify(value)); };
+  const vote = (key, label, open, note) => (
+    <div className="hoq-vote">
+      <span>{label}</span>
+      <Vote mark={marks[key]} choose={async (v) => (v === "no" ? setDialog({ key, ...open }) : setError(await mark(key, marks[key]?.v === v ? null : { v })))} />
+      <Note mark={marks[key]} reasons={data.reasons[key.split(":")[0]]}>{note}</Note>
+    </div>
+  );
+  const create = async () => {
+    setBusy(true);
+    try {
+      onCorrected((await post(`${base}/corrected`)).module_run_id);
+    } catch (e) {
+      setError(e.message);
+    }
+    setBusy(false);
+  };
+
+  let items;
+  if (module === "ec") {
+    const unique = Object.fromEntries(data.unique.map((u) => [u.unique_id, u]));
+    items = data.ec.filter((e) => show([`ec:${e.ec_id}`, `grup:${e.ec_id}`])).map((e) => (
+      <section className="card" key={e.ec_id}>
+        <p className="eyebrow">{e.ec_id} · UNTUK {e.origin_cr_ids.map((id) => cr[id]).join("; ").toUpperCase()}</p>
+        <h2>{e.ec_name} <span className="muted">[{e.unit}]</span></h2>
+        <p>{e.ec_definition} Objek ukur: {e.measurement_object}.</p>
+        <ul className="evidence">{e.evidence.map((x) => <Quote key={x.ec_candidate_id} e={x} data={data} />)}</ul>
+        {vote(`ec:${e.ec_id}`, "EC ini", { kind: "ec", item: e }, (m) => ({ keluarkan: "Dikeluarkan.", gabung: `Digabung ke “${ec[m.into]?.ec_name}”.`, ubah: `Menjadi “${m.ec_name}” [${m.unit}].` })[m.action])}
+        {e.member_ids.length > 1 && (
+          <>
+            <p className="apart">Gabungan dari {number(e.member_ids.length)} rumusan:</p>
+            <ul className="members">{e.member_ids.map((u) => <li key={u}><strong>{unique[u].ec_name}</strong> <span className="muted">[{unique[u].unit}] {unique[u].ec_definition}</span></li>)}</ul>
+            {vote(`grup:${e.ec_id}`, "Penggabungannya", { kind: "grup", item: e, unique }, (m) => `Dipisah: ${m.out.map((u) => `“${unique[u].ec_name}”`).join(", ")}.`)}
+          </>
+        )}
+      </section>
+    ));
+  } else if (module === "mapping") {
+    items = data.cells.map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`skor:${id}`, `arah:${id}`])).map(([id, c]) => (
+      <section className="card" key={id}>
+        <p className="eyebrow">{c.cr_id} × {c.ec_id}</p>
+        <h2>{cr[c.cr_id]} × {ec[c.ec_id].ec_name}</h2>
+        {c.mechanism && <p className="muted">Mekanisme: {c.mechanism}</p>}
+        {c.flags.map((f) => <p key={f} className="fix-note">{f[0].toUpperCase() + f.slice(1)}.</p>)}
+        <Answer label="Skor AI" value={c.score} text={c.relationship_rationale} evidence={c.relationship_evidence && { ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} />
+        {vote(`skor:${id}`, "Skor", { kind: "skor", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+        {c.direction !== null && (
+          <>
+            <Answer label="Arah AI" value={c.direction} text={c.direction_rationale} evidence={c.direction_evidence} data={data} same={JSON.stringify(c.direction_evidence?.quotes) === JSON.stringify(c.relationship_evidence?.quotes)} />
+            {vote(`arah:${id}`, "Arah", { kind: "arah", item: c }, (m) => `${c.direction} menjadi ${m.direction}.`)}
+          </>
+        )}
+      </section>
+    ));
+  } else {
+    items = data.pairs.map((p) => [`${p.ec_a}_${p.ec_b}`, p]).filter(([id]) => show([`atap:${id}`])).map(([id, p]) => (
+      <section className="card" key={id}>
+        <p className="eyebrow">{p.ec_a} ↔ {p.ec_b}</p>
+        <h2>{ec[p.ec_a].ec_name} ↔ {ec[p.ec_b].ec_name}</h2>
+        <Answer label="Korelasi AI" value={sign(p.technical_correlation)} text={p.rationale} evidence={p.evidence} data={data} />
+        {vote(`atap:${id}`, "Korelasi", { kind: "atap", item: p }, (m) => `${sign(p.technical_correlation)} menjadi ${sign(m.correlation)}.`)}
+      </section>
+    ));
+  }
+
+  const width = (n) => ({ width: `${keys.length ? (100 * n) / keys.length : 0}%` });
+  return (
+    <>
+      <p className="muted">{INTRO[module]} Pemeriksaan ini tidak wajib.</p>
+      <section className="card">
+        <div className="row spread">
+          <h2>{number(ok + no + hm)} dari {number(keys.length)} sudah ditandai</h2>
+          <label className="row">Tampilkan<select style={{ width: "auto" }} value={filter} onChange={(e) => setFilter(e.target.value)}>{FILTERS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>
+        </div>
+        <div className="meter" aria-hidden="true"><i className="ok" style={width(ok)} /><i className="no" style={width(no)} /><i className="hm" style={width(hm)} /></div>
+        <p className="muted small">{number(ok)} setuju · {number(no)} tidak setuju · {number(hm)} tinjau ulang{added.length > 0 && ` · ${number(added.length)} EC ditambahkan`} · <a href={evaluation}>Lihat Evaluasi HoQ</a></p>
+        <div className="row bottom">
+          <label>Penilai<select className="role" value={by.role} onChange={(e) => reviewer({ ...by, role: e.target.value })}>{Object.entries(data.roles).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>
+          <label className="grow">{by.role === "pakar" ? "Bidang dan pengalaman" : "Keterangan (opsional)"}<input value={by.info} maxLength={200} onChange={(e) => reviewer({ ...by, info: e.target.value })} placeholder={by.role === "pakar" ? "misalnya produksi alas kaki, 10 tahun" : ""} /></label>
+        </div>
+        <p className="muted small">Pilih Pakar hanya bila yang menilai memang ahli di bidangnya. Peran ini tercatat di setiap tanda dan di Excel evaluasi.</p>
+        {changes > 0 && (
+          <>
+            <p className="note">
+              {number(changes)} koreksi siap dipakai sebagai versi baru; jawaban AI tetap ada. {{
+                ec: "Mapping dan atap perlu dijalankan lagi untuk EC yang berubah. Pasangan yang EC-nya tidak berubah memakai jawaban lama tanpa biaya.",
+                mapping: "Prioritas teknis serta sinergi dan trade-off dihitung ulang tanpa biaya.", roof: "Sinergi dan trade-off dihitung ulang tanpa biaya.",
+              }[module]}
+            </p>
+            <button className="primary corrected" disabled={busy} onClick={create}>Buat versi terkoreksi</button>
+          </>
+        )}
+      </section>
+      <Alert>{error}</Alert>
+      {items}
+      {items.length === 0 && <p className="muted">Tidak ada yang cocok dengan pilihan ini.</p>}
+      {module === "ec" && (
+        <section className="card">
+          <h2>EC yang terlewat</h2>
+          {added.length === 0 && <p className="muted">Belum ada yang ditambahkan.</p>}
+          {added.map((x, i) => (
+            <article className="to-check" key={i}>
+              <h3>{x.ec_name} <span className="muted">[{x.unit}]</span></h3>
+              <p className="meta">Untuk {x.origin_cr_ids.map((id) => cr[id]).join("; ")} · dasar: {x.why}</p>
+              <button onClick={async () => setError(await send("added", { items: added.filter((_, n) => n !== i) }))}>Hapus</button>
+            </article>
+          ))}
+          <button className="add" onClick={() => setDialog({ kind: "add" })}>+ Tambah EC</button>
+        </section>
+      )}
+      {dialog && <Dialog {...dialog} data={data} cr={cr} mark={marks[dialog.key]} close={() => setDialog(null)} save={(x) => (dialog.kind === "add" ? send("added", { items: [...added, x] }) : mark(dialog.key, { v: "no", ...x }))} />}
+    </>
+  );
+}
+
+function Answer({ label, value, text, evidence, data, same }) {
+  return (
+    <div className="answer">
+      <p><span className="muted">{label}</span> <b className="value">{value}</b> {text}</p>
+      {evidence && (same ? <p className="muted small">Kutipannya sama dengan kutipan skor.</p> : <ul className="evidence"><Quote e={evidence} data={data} /></ul>)}
+    </div>
+  );
+}
+
+function Note({ mark, reasons, children }) {
+  if (!mark) return null;
+  return (
+    <>
+      {mark.v === "no" && <p className="fix-note"><strong>Koreksi: </strong>{children(mark)} {reasons[mark.reason]}.{mark.why && ` ${mark.why}`}</p>}
+      {mark.carried && <p className="fix-note">Terbawa dari pemeriksaan sebelumnya karena jawabannya sama persis.</p>}
+    </>
+  );
+}
+
+const Choices = ({ legend, name, options, value, set, skip }) => (
+  <fieldset>
+    <legend>{legend}</legend>
+    <div className="scores">{options.filter(([v]) => v !== skip).map(([v, label]) => <label key={v}><input type="radio" name={name} checked={value === v} onChange={() => set(v)} />{sign(v)}<small>{label}</small></label>)}</div>
+  </fieldset>
+);
+
+const TITLE = { ec: "Koreksi EC", grup: "Koreksi penggabungan", skor: "Koreksi skor hubungan", arah: "Koreksi arah", atap: "Koreksi korelasi atap", add: "Tambah EC yang terlewat" };
+
+function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
+  const ref = useRef(null);
+  const old = mark?.v === "no" ? mark : {};
+  const [form, setForm] = useState(() => ({
+    action: old.action ?? "ubah", into: old.into ?? "", out: old.out ?? [], score: old.score, direction: old.direction, correlation: old.correlation, reason: old.reason ?? "", why: old.why ?? "", origin_cr_ids: [],
+    ...Object.fromEntries(FIELDS.map(([k]) => [k, old[k] ?? (kind === "ec" ? item[k] : "")])),
+  }));
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { ref.current.showModal(); }, []);
+  const set = (name) => (value) => setForm((f) => ({ ...f, [name]: value }));
+  const toggle = (name, id) => set(name)(form[name].includes(id) ? form[name].filter((x) => x !== id) : [...form[name], id]);
+  const unsupported = kind === "add" || { skor: item?.score === "N/A", arah: item?.direction === "?", atap: item?.technical_correlation === "?" }[kind];
+  const newLink = kind === "skor" && item.direction === null && RELATED.includes(form.score);
+  const heading = { ec: () => item.ec_name, grup: () => item.ec_name, skor: () => `${cr[item.cr_id]} × ${data.ec.find((e) => e.ec_id === item.ec_id).ec_name}`, atap: () => [item.ec_a, item.ec_b].map((id) => data.ec.find((e) => e.ec_id === id).ec_name).join(" ↔ "), add: () => "" };
+  heading.arah = heading.skor;
+
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(FIELDS.map(([k]) => [k, form[k]]));
+    const value = {
+      ec: () => ({ action: form.action, ...(form.action === "ubah" ? fields : form.action === "gabung" ? { into: form.into } : {}) }), grup: () => ({ out: form.out }),
+      skor: () => ({ score: form.score, ...(newLink ? { direction: form.direction } : {}) }), arah: () => ({ direction: form.direction }), atap: () => ({ correlation: form.correlation }), add: () => ({ ...fields, origin_cr_ids: form.origin_cr_ids }),
+    }[kind]();
+    setBusy(true);
+    const problem = await save({ ...value, why: form.why, ...(kind === "add" ? {} : { reason: form.reason }) });
+    setBusy(false);
+    if (problem) setError(problem);
+    else close();
+  }
+  return (
+    <dialog ref={ref} onClose={close} aria-label={TITLE[kind]}>
+      <form onSubmit={submit}>
+        <h2>{TITLE[kind]}</h2>
+        {heading[kind]() && <h3>{heading[kind]()}</h3>}
+        {kind === "ec" && (
+          <fieldset>
+            <legend>Apa yang harus dilakukan?</legend>
+            <div className="options">
+              {[["ubah", "Perbaiki rumusannya"], ["gabung", "Gabungkan dengan EC lain"], ["keluarkan", "Keluarkan dari HoQ"]].map(([v, label]) => <label key={v}><input type="radio" name="action" checked={form.action === v} onChange={() => set("action")(v)} />{label}</label>)}
+            </div>
+          </fieldset>
+        )}
+        {(kind === "add" || (kind === "ec" && form.action === "ubah")) && FIELDS.map(([k, label]) => <label key={k}>{label}<input name={k} value={form[k]} onChange={(e) => set(k)(e.target.value)} /></label>)}
+        {kind === "ec" && form.action === "gabung" && <label>Digabung ke<select value={form.into} onChange={(e) => set("into")(e.target.value)}><option value="" disabled>Pilih EC</option>{data.ec.filter((e) => e.ec_id !== item.ec_id).map((e) => <option key={e.ec_id} value={e.ec_id}>{e.ec_name}</option>)}</select></label>}
+        {kind === "add" && <fieldset><legend>Untuk kebutuhan</legend><div className="options">{data.cr.map((c) => <label key={c.cr_id}><input type="checkbox" checked={form.origin_cr_ids.includes(c.cr_id)} onChange={() => toggle("origin_cr_ids", c.cr_id)} />{c.cr_label}</label>)}</div></fieldset>}
+        {kind === "grup" && <fieldset><legend>Yang harus dipisah menjadi EC sendiri</legend><div className="options">{item.member_ids.map((u) => <label key={u}><input type="checkbox" checked={form.out.includes(u)} onChange={() => toggle("out", u)} />{unique[u].ec_name}</label>)}</div></fieldset>}
+        {kind === "skor" && <Choices legend={`Skor yang tepat (AI: ${item.score})`} name="score" options={SCORES} value={form.score} set={set("score")} skip={item.score} />}
+        {(kind === "arah" || newLink) && <Choices legend={kind === "arah" ? `Arah yang tepat (AI: ${item.direction})` : "Arah perbaikannya"} name="direction" options={DIRECTIONS} value={form.direction} set={set("direction")} skip={kind === "arah" ? item.direction : undefined} />}
+        {kind === "atap" && <Choices legend={`Bila EC pertama naik, EC kedua (AI: ${sign(item.technical_correlation)})`} name="correlation" options={CORRELATIONS} value={form.correlation} set={set("correlation")} skip={item.technical_correlation} />}
+        {kind !== "add" && <label>Mengapa jawaban AI tidak tepat?<select value={form.reason} onChange={(e) => set("reason")(e.target.value)}><option value="" disabled>Pilih alasan</option>{Object.entries(data.reasons[kind]).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
+        <label>{unsupported ? "Dasar penilaian Anda (wajib, karena tidak ada dokumennya)" : "Penjelasan (opsional)"}<textarea name="why" rows={2} value={form.why} onChange={(e) => set("why")(e.target.value)} /></label>
+        <Alert>{error}</Alert>
+        <div className="row"><button className="primary" disabled={busy}>Simpan</button><button type="button" onClick={close}>Batal</button></div>
+      </form>
+    </dialog>
+  );
+}
