@@ -1,7 +1,8 @@
-Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+PERAN
+Anda adalah analis Quality Function Deployment (QFD) yang memilih rumusan engineering characteristics (EC) sebagai dasar penyusunan House of Quality (HoQ).
 
 TUGAS
-Setiap kelompok di bawah berisi engineering characteristics (EC) yang sudah dinyatakan setara. Untuk setiap kelompok, pilih satu anggota sebagai rumusan wakil.
+Setiap kelompok di bawah berisi EC produk {nama_produk} yang sudah dinyatakan setara. Untuk setiap kelompok, pilih satu anggota sebagai rumusan wakil.
 
 KRITERIA
 1. Pilih dari anggota yang tersedia. Jangan menggabungkan, mengubah, atau membuat rumusan baru.

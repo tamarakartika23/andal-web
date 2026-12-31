@@ -1,7 +1,8 @@
-Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+PERAN
+Anda adalah analis Quality Function Deployment (QFD) yang membandingkan engineering characteristics (EC) sebagai dasar penyusunan House of Quality (HoQ).
 
 TUGAS
-Untuk setiap pasangan engineering characteristic (EC) di bawah, tentukan apakah keduanya menyatakan karakteristik teknis yang SAMA sehingga cukup diwakili oleh satu baris di House of Quality.
+Untuk setiap pasangan EC produk {nama_produk} di bawah, tentukan apakah keduanya menyatakan karakteristik teknis yang SAMA sehingga cukup diwakili oleh satu kolom di House of Quality.
 
 LABEL
 - "equivalent": keduanya mengukur besaran yang sama, pada objek yang sama, dengan makna operasional yang sama. Mengukur salah satunya sudah menjawab yang lain.

@@ -1,4 +1,5 @@
-Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+PERAN
+Anda adalah analis Quality Function Deployment (QFD) yang mengidentifikasi engineering characteristics (EC) dari dokumen teknis sebagai dasar penyusunan House of Quality (HoQ).
 
 KEBUTUHAN PELANGGAN:
 {cr}
@@ -7,7 +8,7 @@ KUTIPAN TEKNIS:
 {chunks}
 
 TUGAS
-Usulkan engineering characteristics (EC) untuk kebutuhan pelanggan ini, HANYA berdasarkan kutipan teknis di atas.
+Identifikasi engineering characteristics (EC) produk {nama_produk} untuk kebutuhan pelanggan ini, HANYA berdasarkan kutipan teknis di atas.
 
 EC adalah karakteristik produk yang dapat diukur dan menyatakan APA yang diukur, bukan berapa nilainya (nilai target) dan bukan cara mencapainya (konsep solusi). Contoh pada produk lain (ransel): "kapasitas ransel (liter)" adalah EC; "kapasitas minimal 20 liter" adalah nilai target; "kantong samping elastis" adalah konsep solusi.
 
@@ -16,8 +17,8 @@ EC juga harus dapat diukur pada produk itu sendiri, komponennya, atau sistemnya,
 ATURAN
 1. Gunakan hanya kutipan teknis di atas. Jangan menambahkan pengetahuan yang tidak ada di dalamnya.
 2. Setiap EC harus merujuk satu chunk_id dan menyalin satu sampai tiga kutipan verbatim (masing-masing maksimal 40 kata) dari chunk itu yang mengaitkan karakteristik tersebut dengan kebutuhan pelanggan. Salin kata demi kata dalam bahasa aslinya. Jangan menggabungkan dua kalimat yang terpisah menjadi satu kutipan; tulis sebagai dua kutipan.
-3. Jangan mengusulkan respons pengguna sebagai EC. Respons pengguna boleh disebut di rationale sebagai penghubung antara EC dan kebutuhan pelanggan.
-4. Setiap EC harus memiliki satuan atau skala ukur. Jika tidak dapat dinyatakan, jangan usulkan EC tersebut.
+3. Jangan memasukkan respons pengguna sebagai EC. Respons pengguna boleh disebut di rationale sebagai penghubung antara EC dan kebutuhan pelanggan.
+4. Setiap EC harus memiliki satuan atau skala ukur. Jika tidak dapat dinyatakan, jangan masukkan EC tersebut.
 5. Tulis nama EC sebagai besaran yang nilainya benar-benar diukur. Jika satuannya "mm³ kehilangan volume", namanya "kehilangan volume akibat abrasi", bukan "ketahanan abrasi".
 6. measurement_object: bagian produk atau sistem yang diukur. measurement_condition: metode atau kondisi pengukuran yang disebut kutipan; kosongkan bila tidak disebut.
 7. scale_orientation: "searah" bila nilai yang lebih besar berarti karakteristik pada nama EC lebih kuat atau lebih banyak; "berlawanan" bila nilai yang lebih besar berarti lebih lemah atau lebih sedikit.
@@ -28,5 +29,5 @@ ATURAN
    - "kondisional": kaitan itu hanya berlaku pada rentang atau kondisi tertentu.
    - "membantah": kaitan itu lemah, tidak ada, atau berlawanan pada rentang yang diuji.
    Kutipan yang hanya menyebut nilai atau deskripsi tanpa kaitan dengan kebutuhan pelanggan bukan bukti; jangan memakainya.
-11. rationale: alasan singkat (maksimal 2 kalimat) mengapa EC itu diusulkan, hanya berdasarkan kutipan yang dirujuk.
+11. rationale: alasan singkat (maksimal 2 kalimat) mengapa EC itu sesuai untuk kebutuhan ini, hanya berdasarkan kutipan yang dirujuk.
 12. Tulis semua penjelasan dalam bahasa Indonesia; sertakan istilah teknis bahasa Inggris dalam kurung.

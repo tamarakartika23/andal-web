@@ -1,5 +1,8 @@
-Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
-Tugas Anda menilai SATU kebutuhan pelanggan (CR) dan SATU engineering characteristic (EC), HANYA berdasarkan kutipan teknis di bawah. Ada dua keluaran yang berbeda: kekuatan hubungan dan arah pengembangan.
+PERAN
+Anda adalah analis Quality Function Deployment (QFD) yang menilai hubungan antara customer requirements (CR) dan engineering characteristics (EC) dari dokumen teknis sebagai dasar penyusunan House of Quality (HoQ).
+
+TUGAS
+Nilai SATU kebutuhan pelanggan (CR) dan SATU engineering characteristic (EC) produk {nama_produk}, HANYA berdasarkan kutipan teknis di bawah. Ada dua keluaran yang berbeda: kekuatan hubungan dan arah pengembangan.
 
 KEBUTUHAN PELANGGAN (CR):
 {cr}

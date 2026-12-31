@@ -1,5 +1,8 @@
-Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
-Tugas Anda menentukan KORELASI TEKNIS antara dua engineering characteristic (EC) untuk atap House of Quality, HANYA berdasarkan kutipan teknis di bawah.
+PERAN
+Anda adalah analis Quality Function Deployment (QFD) yang menilai korelasi teknis antar-engineering characteristics (EC) dari dokumen teknis sebagai dasar penyusunan House of Quality (HoQ).
+
+TUGAS
+Tentukan KORELASI TEKNIS antara dua EC produk {nama_produk} untuk atap House of Quality, HANYA berdasarkan kutipan teknis di bawah.
 
 EC A:
 {ec_a}
