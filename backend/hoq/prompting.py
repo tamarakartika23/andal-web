@@ -10,6 +10,7 @@ VERSIONS = dict.fromkeys(("ekstraksi_ec", "relasi_ec", "wakil_ec", "joint", "ata
 # Isi prompt yang disetujui peneliti, dikunci dengan sha256: mengubah satu huruf saja membatalkan persetujuannya.
 APPROVED = {
     "ekstraksi_ec": "f59064ce6c8e7ca4d795d728df236ffe567559f1f6a315a0eab29a741c151523",      # 31 Desember 2026, keputusan 41
+    "relasi_ec": "2e2cc21a88f8101f9ef331895e6e28c0f48a8ccebba6689828e673bcefd41265",      # 31 Desember 2026, keputusan 43
 }
 SLOT = re.compile(r"\{(nama_produk|cr|ec|ec_a|ec_b|chunks|pairs|groups)\}")
 
