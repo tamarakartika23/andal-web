@@ -25,6 +25,28 @@ def create(product_id, source_run_id, collection_version=None):
     return analysis_id
 
 
+def find(product_id, source_run_id, version):
+    """Analisis terbaru dengan CR dan versi dokumen yang sama persis, atau None."""
+    digest = adapter.load(source_run_id)["sha256"]
+    return next((a["analysis_id"] for a in analyses(source_run_id)
+                 if (a["product_id"], a["collection_version"], a["source"]["sha256"]) == (product_id, version, digest)), None)
+
+
+def analyses(source_run_id):
+    """Semua analisis dari satu run ANDAL, terbaru lebih dulu."""
+    base = cfg.DATA / "hoq"
+    found = [get(p.name) for p in sorted(base.iterdir(), reverse=True) if engine.ANALYSIS_ID.match(p.name) and (p / "hoq.json").is_file()] if base.is_dir() else []
+    return [a for a in found if a["source"]["module_run_id"] == source_run_id]
+
+
+def recover():
+    """Run modul yang terputus karena aplikasi ditutup dapat dilanjutkan."""
+    for f in (cfg.DATA / "hoq").glob("*/*/*/manifest.json"):
+        m = runs.read_json(f)
+        if m["status"] == "running":
+            runs.write_json(f, m | {"status": "stopped", "message": "Aplikasi ditutup saat analisis berjalan. Jalankan lagi; yang berhasil tidak diulang."})
+
+
 def get(analysis_id):
     return runs.read_json(analysis_folder(analysis_id) / "hoq.json")
 
@@ -72,14 +94,17 @@ def estimate(analysis_id, module, refs):
     return {"calls": 0}
 
 
-def average_cost(analysis_id, substage, model):
-    """Rata-rata biaya nyata per panggilan dari log semua run modul, atau None bila belum terkalibrasi."""
-    rows = [r for m in module_runs(analysis_id) for r in engine.read_log(run_folder(analysis_id, m["module_run_id"])) if r["substage"] == substage and r["model"] == model and r["cost_usd"] is not None]
-    return sum(r["cost_usd"] for r in rows) / len(rows) if rows else None
+def average_cost(substage, model):
+    """Rata-rata biaya nyata per panggilan dari log semua analisis di komputer ini, atau None bila belum pernah tercatat."""
+    found = [r["cost_usd"] for f in (cfg.DATA / "hoq").glob("H-*/*/*/log.jsonl") for r in engine.read_log(f.parent)
+             if r["substage"] == substage and (r["model"] or "").startswith(model) and r["cost_usd"] is not None and r["status"] == "ok"]
+    return sum(found) / len(found) if found else None
 
 
-def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_cache=True, stop=None):
-    """Jalankan modul, atau lanjutkan run yang belum selesai dengan input dan setelan yang sama. Mengembalikan manifest."""
+def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_cache=True, stop=None, report=None, reuse=False):
+    """Jalankan modul, atau lanjutkan run yang belum selesai dengan input dan setelan yang sama. Mengembalikan manifest.
+
+    reuse = pakai run yang sudah selesai bila input dan setelannya sama persis, daripada membuat salinannya."""
     if module not in MODULES:
         raise UserError("Modul tidak dikenal.")
     refs, info = refs or {}, get(analysis_id)
@@ -99,13 +124,15 @@ def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_
               "retrieval": {"config": retrieval.CONFIG[module], "embedding": cfg.EMBEDDING["model"]} if module in retrieval.CONFIG else None,
               "collection_version": info["collection_version"], "chunking": documents.CONFIG, "algorithm": engine.ALGORITHM_VERSION}
     fingerprint = runs.sha([lineage, config])
+    if reuse and (same := [m for m in module_runs(analysis_id) if m["module"] == module and m["status"] == "done" and m["fingerprint"] == fingerprint]):
+        return same[-1]
     again = next((m for m in module_runs(analysis_id) if m["module"] == module and m["status"] != "done" and m["fingerprint"] == fingerprint and m["use_cache"] == use_cache), None)
     run_id = again["module_run_id"] if again else engine.new_id(module)
     path = analysis_folder(analysis_id) / module / run_id
     manifest = {"schema_version": "1.0", "module": module, "module_run_id": run_id, "output_version": "otomatis", "created": again["created"] if again else products.now(), "status": "running", "message": "",
                 "inputs": lineage, "human_input": any(i["output_version"] != "otomatis" for i in lineage), **config, "fingerprint": fingerprint, "use_cache": use_cache, "approved_calls": need, "counts": {}}
     runs.write_json(path / "manifest.json", manifest)
-    worker = engine.Engine(analysis_id, path, "resume" if again else "first_run", use_cache, stop)
+    worker = engine.Engine(analysis_id, path, "resume" if again else "first_run", use_cache, stop, report)
     try:
         index = None
         if module in retrieval.CONFIG:

@@ -20,13 +20,14 @@ def clean(text):
 
 def _pdf(data):
     from pypdf import PdfReader
-    from pypdf.errors import PyPdfError
     try:
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted and not reader.decrypt(""):
             raise UserError("PDF ini dikunci dengan kata sandi.")
         return [clean(p.extract_text() or "") for p in reader.pages]
-    except (PyPdfError, ValueError, KeyError) as e:
+    except UserError:
+        raise
+    except Exception as e:      # PDF yang rusak dapat memicu banyak jenis galat di pypdf
         raise UserError("PDF tidak dapat dibaca.") from e
 
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
-from . import documents, engine, pipeline, products
+from . import documents, engine, history, pipeline, products
 
 TITLE = {"ec": "Mencari engineering characteristics", "mapping": "Menilai hubungan CR–EC dan arahnya", "roof": "Menilai korelasi antar-EC (atap)", "priority": "Menghitung prioritas teknis"}
 PRIVATE = {"prompt_"}      # prompt terisi memuat potongan dokumen, jadi tidak ikut arsip hasil
@@ -48,14 +48,8 @@ def prepare(name, folder, run_id, inventory=None, say=print):
         say(f"  {doc_id}  {v['chunks']:>4} potongan  {v['title'][:70]}")
         for w in v["warnings"]:
             say(f"       ! {w}")
-    version, source = products.snapshot(product["product_id"]), pipeline.adapter.load(run_id)
-    base = cfg.DATA / "hoq"
-    for p in sorted(base.iterdir(), reverse=True) if base.is_dir() else []:
-        if engine.ANALYSIS_ID.match(p.name) and (p / "hoq.json").is_file():
-            old = pipeline.get(p.name)
-            if (old["product_id"], old["collection_version"], old["source"]["module_run_id"], old["source"]["sha256"]) == (product["product_id"], version, run_id, source["sha256"]):
-                return p.name
-    return pipeline.create(product["product_id"], run_id, version)
+    version = products.snapshot(product["product_id"])
+    return pipeline.find(product["product_id"], run_id, version) or pipeline.create(product["product_id"], run_id, version)
 
 
 def _finished(analysis_id, module, refs):
@@ -118,12 +112,11 @@ def run(analysis_id, ask, say=print, models=None):
 def archive(analysis_id):
     """ZIP hasil dan log untuk diperiksa bersama. Tidak memuat dokumen, potongan dokumen, prompt terisi, cache, atau API key."""
     base = engine.analysis_folder(analysis_id)
+    history.documents(analysis_id)      # keterangan dokumen, tanpa isinya
     target = cfg.DATA / f"hasil_{analysis_id}.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(base.rglob("*")):
             name = f.relative_to(base).as_posix()
             if f.is_file() and not name.startswith("cache/") and not any(f.name.startswith(p) for p in PRIVATE):
                 z.write(f, name)
-        docs, _ = products.collection(pipeline.get(analysis_id)["product_id"], pipeline.get(analysis_id)["collection_version"])
-        z.writestr("dokumen.json", runs.json.dumps(list(docs.values()), ensure_ascii=False, indent=1))
     return target

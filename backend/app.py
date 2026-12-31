@@ -11,6 +11,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import config as cfg
 from . import demo, evaluation, figures, llm, review, runs, sent
 from .hoq import history as hoq_history
+from .hoq import pipeline as hoq_pipeline
+from .hoq import web as hoq_web
 
 
 @asynccontextmanager
@@ -18,6 +20,7 @@ async def lifespan(_):
     runs.recover()
     runs.sync_history()
     hoq_history.sync()
+    hoq_pipeline.recover()
     yield
 
 
@@ -251,6 +254,8 @@ def everything(run_id: str):
 def export(run_id: str):
     return download(runs.export_zip(run_id), f"run_{run_id}.zip", "application/zip")
 
+
+app.include_router(hoq_web.router)
 
 if cfg.DIST.is_dir():
     app.mount("/", StaticFiles(directory=cfg.DIST, html=True))

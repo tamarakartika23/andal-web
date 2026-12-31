@@ -1,0 +1,138 @@
+"""Halaman dokumen teknis dan EC Discovery lewat server web, dengan jawaban model tiruan."""
+import shutil
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from backend import app as web, config as cfg, llm, runs
+from backend.hoq import engine, pipeline, web as hoq_web
+from tests.test_hoq_pipeline import AIRFLOW, DATA, FILLER, FIXED, GOJEK, Model, NOISE, POWER, pdf, word
+
+KIPAS = pdf(f"{AIRFLOW} {FILLER}", f"{POWER} {FILLER} motor")
+
+
+class WebTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.model = Model()
+        for obj, name, value in ((cfg, "DATA", Path(tmp.name) / "data"), (cfg, "HISTORY", Path(tmp.name) / "riwayat"), (cfg, "api_key", lambda: "k"), (llm, "send", self.model.send), (llm, "send_embedding", self.model.embed)):
+            self.addCleanup(setattr, obj, name, getattr(obj, name))
+            setattr(obj, name, value)
+        shutil.copytree(DATA, cfg.HISTORY)
+        runs.sync_history()
+        hoq_web._job.clear()
+        self.web = TestClient(web.app, base_url="http://127.0.0.1", headers={"X-ANDAL": "1"})
+
+    def get(self, path, code=200):
+        r = self.web.get("/api/hoq" + path)
+        self.assertEqual(r.status_code, code, r.text[:300])
+        return r.json()
+
+    def post(self, path, body=None, code=200, **more):
+        r = self.web.post("/api/hoq" + path, **({"json": body or {}} if not more else more))
+        self.assertEqual(r.status_code, code, r.text[:300])
+        return r.json()
+
+    def ready(self):
+        """Produk dengan dua dokumen; mengembalikan product_id."""
+        p = self.post(f"/run/{FIXED}/product", {"name": "Air Cooler"})["product"]["product_id"]
+        for name, data in (("kipas.pdf", KIPAS), ("tangki.docx", word("# Tangki", f"{NOISE} {FILLER} tangki"))):
+            self.post(f"/products/{p}/documents", files={"file": (name, data)}, data={"source_type": "journal_article"})
+        return p
+
+    def finish(self):
+        for _ in range(200):
+            job = self.get(f"/run/{FIXED}")["job"]
+            if job["status"] != "running" and not runs._active:
+                return job
+            time.sleep(0.02)
+        self.fail("tidak selesai")
+
+    def test_documents(self):
+        first = self.get(f"/run/{FIXED}")
+        self.assertEqual((first["product"], first["estimate"], len(first["source"]["items"])), (None, None, 2))
+        p = self.ready()
+        self.post(f"/run/{FIXED}/product", {"name": "air cooler"}, 400)      # nama yang sama tidak menggandakan produk
+        self.assertIn("sudah ada", self.post(f"/products/{p}/documents", code=400, files={"file": ("lain.pdf", KIPAS)})["detail"])
+        self.post(f"/products/{p}/documents", code=400, files={"file": ("rusak.pdf", b"%PDF-1.4 rusak")})
+        self.post(f"/products/{p}/documents", code=400, files={"file": ("gambar.png", b"x")})
+        o = self.get(f"/run/{FIXED}")
+        self.assertEqual((o["estimate"]["calls"], o["estimate"]["embedding"]["chunks"], o["estimate"]["average_usd"]["deepseek"]), (2, 3, None))
+        self.post(f"/products/{p}/documents/D01", {"title": "Studi kipas", "source_type": "product_listing"})
+        self.post(f"/products/{p}/documents/D02", {"active": False})
+        o = self.get(f"/run/{FIXED}")
+        self.assertEqual(o["estimate"]["embedding"]["chunks"], 2)
+        self.assertEqual((o["product"]["documents"][0]["versions"][0]["title"], o["product"]["documents"][0]["versions"][0]["source_type"]), ("Studi kipas", "product_listing"))
+        self.assertEqual(self.web.get(f"/api/hoq/products/{p}/documents/D01/1/file").content, KIPAS)
+        self.assertEqual(self.web.get(f"/api/hoq/products/{p}/documents/D09/1/file").status_code, 400)
+        self.get("/products/P-000000/passage/D01v1_p001_c01", 400)
+        self.assertEqual(TestClient(web.app, base_url="http://127.0.0.1").post(f"/api/hoq/run/{FIXED}/ec", json={"approved_calls": 2}).status_code, 403)
+
+    def test_run_and_results(self):
+        p = self.ready()
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 1}, 400)
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2, "models": {"ekstraksi_ec": "tidak ada"}}, 400)
+        self.assertEqual(sum(self.model.calls.values()), 0)
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        job = self.finish()
+        self.assertEqual(job["status"], "done", job["message"])
+        base = f"/analysis/{job['analysis_id']}/ec/{job['module_run_id']}"
+        x = self.get(base)
+        self.assertEqual((len(x["master_ec"]), x["documents_here"], x["documents"]["D01"]["file_name"]), (3, True, "kipas.pdf"))
+        e = next(v for m in x["master_ec"] for v in m["evidence"] if v["quotes"] == [AIRFLOW])
+        self.assertIn(AIRFLOW, self.get(f"/products/{p}/passage/{e['chunk_id']}")["text"])
+        log = self.get(base + "/log")["summary"]
+        by = {s["substage"]: s for s in log}
+        self.assertEqual((by["ekstraksi_ec"]["calls"], by["master_ec"]["calls"], by["master_ec"]["cost_usd"]), (2, None, None))
+        self.assertEqual([s["stage"] for s in self.get(base + "/prompts")["stages"]], ["ekstraksi_ec", "relasi_ec", "wakil_ec"])
+        for table in ("master_ec", "kandidat_ec", "execution_log"):
+            r = self.web.get(f"/api/hoq{base}/{table}.csv")
+            self.assertEqual((r.status_code, r.content[:3]), (200, b"\xef\xbb\xbf"))
+        self.assertIn(AIRFLOW, self.web.get(f"/api/hoq{base}/master_ec.csv").text)
+
+        calls = sum(self.model.calls.values())
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})      # input sama: run lama dipakai, tidak ada salinan
+        self.assertEqual((self.finish()["module_run_id"], sum(self.model.calls.values())), (job["module_run_id"], calls))
+        shutil.rmtree(cfg.DATA / "produk")      # komputer lain: hasil tetap terbaca, dokumennya tidak ada
+        self.assertFalse(self.get(base)["documents_here"])
+        self.assertEqual(self.get(f"/run/{FIXED}")["product"], None)
+
+    def test_one_job_at_a_time_and_stop(self):
+        self.ready()
+        hold, real = threading.Event(), llm.send
+        self.addCleanup(hold.set)
+
+        def slow(*a):
+            hold.wait(5)
+            return real(*a)
+        llm.send = slow
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        self.assertIn("berjalan", self.post(f"/run/{FIXED}/ec", {"approved_calls": 2}, 400)["detail"])
+        self.assertIn("Menghentikan", self.post(f"/run/{FIXED}/cancel")["job"]["message"])
+        hold.set()
+        self.assertEqual(self.finish()["status"], "stopped")
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        self.assertEqual(self.finish()["status"], "done")
+        self.assertEqual(len(pipeline.module_runs(self.get(f"/run/{FIXED}")["current_analysis"])), 1)      # dilanjutkan, bukan run baru
+
+    def test_no_candidates_and_interrupted(self):
+        o = self.get(f"/run/{GOJEK}")
+        self.assertEqual((o["source"]["status"], bool(o["source"]["reason"])), ("no_candidates", True))
+        self.post(f"/run/{GOJEK}/product", {"name": "Gojek"})
+        self.post(f"/run/{GOJEK}/ec", {"approved_calls": 0}, 400)
+        self.ready()
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        job = self.finish()
+        f = engine.run_folder(job["analysis_id"], job["module_run_id"]) / "manifest.json"
+        runs.write_json(f, runs.read_json(f) | {"status": "running"})
+        pipeline.recover()
+        self.assertEqual(runs.read_json(f)["status"], "stopped")
+
+
+if __name__ == "__main__":
+    unittest.main()

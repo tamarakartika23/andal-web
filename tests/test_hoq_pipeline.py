@@ -188,7 +188,7 @@ class PipelineTest(unittest.TestCase):
             if x["kind"] == "deterministic":
                 self.assertEqual((x["model"], x["prompt_version"], x["total_tokens"], x["cost_usd"], x["algorithm"]), (None, None, None, None, engine.ALGORITHM_VERSION))
         self.assertTrue({"exact_deduplication", "pengelompokan", "agregasi_arah", "interaksi_desain", "technical_prioritization", "indeks", "retrieval"} <= {x["substage"] for x in rows})
-        self.assertAlmostEqual(pipeline.average_cost(self.id, "joint", cfg.CATALOG["deepseek"]["model"]), 0.002)
+        self.assertAlmostEqual(pipeline.average_cost("joint", cfg.CATALOG["deepseek"]["model"]), 0.002)
 
     def test_nothing_is_sent_without_approval(self):
         with self.assertRaisesRegex(runs.UserError, "2 panggilan"):

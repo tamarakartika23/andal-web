@@ -51,12 +51,18 @@ def output(analysis_id, run_id, name, version="otomatis"):
     return runs.read_json(file)
 
 
+def vector_file(text):
+    key = runs.sha([cfg.EMBEDDING["model"], text])
+    return cfg.DATA / "vektor" / key[:2] / f"{key}.json"
+
+
 class Engine:
     """Satu run modul. Jawaban yang lolos disimpan per analisis menurut model, setelan, dan prompt lengkap (yang memuat evidence dan skema)."""
 
-    def __init__(self, analysis_id, path, trigger="first_run", use_cache=True, stop=None):
+    def __init__(self, analysis_id, path, trigger="first_run", use_cache=True, stop=None, report=None):
         self.path, self.trigger, self.use_cache, self.stop = path, trigger, use_cache, stop or threading.Event()
         self.manifest = runs.read_json(path / "manifest.json")
+        self.report = report or (lambda substage, done, total: None)      # kemajuan untuk layar
         self.cache, self.lock = analysis_folder(analysis_id) / "cache", threading.Lock()
 
     def log(self, substage, kind, **row):
@@ -115,6 +121,7 @@ class Engine:
         """{kunci: (prompt, check)} dijalankan paralel. Berhenti dengan pesan bila ada yang gagal; yang berhasil tetap tersimpan."""
         self.save(f"../prompt_{substage}", {"prompt_version": prompt_version, "schema": schema, "calls": len(jobs), "items": [{"id": k, "prompt": j[0]} for k, j in list(jobs.items())[:50]]})
         results, failed = {}, {}
+        self.report(substage, 0, len(jobs))
         pool = ThreadPoolExecutor(cfg.PARALLEL)
         todo = {pool.submit(self.ask, substage, k, prompt, schema, check, prompt_version): k for k, (prompt, check) in jobs.items()}
         try:
@@ -123,6 +130,7 @@ class Engine:
                     results[todo[f]] = f.result()
                 except ValueError as e:
                     failed[todo[f]] = str(e)
+                self.report(substage, len(results) + len(failed), len(jobs))
         finally:
             pool.shutdown(wait=True, cancel_futures=True)
         if self.stop.is_set():
@@ -136,13 +144,13 @@ class Engine:
         jadi dokumen yang tidak berubah tidak di-embedding ulang."""
         files = {}
         for t in dict.fromkeys(texts):
-            key = runs.sha([cfg.EMBEDDING["model"], t])
-            files[t] = cfg.DATA / "vektor" / key[:2] / f"{key}.json"
+            files[t] = vector_file(t)
         new = [t for t, f in files.items() if not f.is_file()]
         if len(files) > len(new):
             self.log(substage, "embedding", model=cfg.EMBEDDING["model"], cache="hit", count_in=len(files) - len(new))
         for i in range(0, len(new), 64):
             part = new[i:i + 64]
+            self.report(substage, i, len(new))
             try:
                 vectors = llm.embed(part, self._api_log(substage, f"{i + 1}-{i + len(part)}", kind="embedding", count_in=len(part)), self.stop.is_set)
             except ValueError as e:
@@ -159,3 +167,18 @@ class Engine:
 def read_log(path):
     f = path / "log.jsonl"
     return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.is_file() else []
+
+
+def summarize(rows):
+    """Ringkasan per subtahap. Token cache dan reasoning sudah termasuk di input dan output, jadi tidak dijumlahkan lagi.
+    None berarti tidak berlaku untuk subtahap itu."""
+    out = []
+    for name in dict.fromkeys(r["substage"] for r in rows):
+        mine = [r for r in rows if r["substage"] == name]
+        api = [r for r in mine if r["kind"] in ("llm", "embedding")]
+        sent = [r for r in api if r["cache"] != "hit"]
+        total = lambda k: sum(r[k] or 0 for r in sent) if api else None
+        out.append({"substage": name, "kind": mine[0]["kind"], "calls": len(sent) if api else None, "cached": sum(r["cache"] == "hit" for r in api) if api else None,
+                    "failed": sum(r["status"] == "failed" for r in mine), "input_tokens": total("input_tokens"), "output_tokens": total("output_tokens"), "cost_usd": total("cost_usd"),
+                    "seconds": round(sum(r["seconds"] or 0 for r in mine), 3)})
+    return out

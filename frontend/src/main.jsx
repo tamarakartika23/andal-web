@@ -11,9 +11,10 @@ import Prompts from "./Prompts.jsx";
 import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
+import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
 import "./style.css";
 
-const PAGES = [
+const CR_PAGES = [
   ["overview", "▦", "Overview", Overview],
   ["dataset", "⇧", "Dataset", Stage],
   ["pembersihan", "✦", "Pembersihan data", Stage],
@@ -27,26 +28,36 @@ const PAGES = [
   ["evaluasi", "✓", "Evaluasi", Evaluation],
   ["log", "◷", "Execution log", Stage],
 ];
+const EC_PAGES = [
+  ["dokumen", "⇪", "Dokumen teknis", Documents],
+  ["ec", "▷", "EC Discovery · API", EcRun],
+  ["prompt_ec", "❯", "Prompt EC", EcPrompts],
+  ["master", "▤", "Master EC", MasterEc],
+  ["log_ec", "◷", "Execution log EC", EcLog],
+];
+// Halaman demo hanya memuat hasil CR
+const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES]];
+const PAGES = GROUPS.flatMap(([, pages]) => pages);
 
 // Alamat halaman: "#/" riwayat, "#/new" dataset baru, "#/run/<id>/<halaman>" isi satu run
 function parse(hash) {
   if (DEMO && !hash.startsWith(`#/run/${DEMO.run}`)) return { id: DEMO.run, page: "overview" };
   const [, id, page] = hash.match(/^#\/run\/([\w-]+)(?:\/(\w+))?$/) ?? [];
   if (!id) return { page: hash === "#/new" ? "new" : "home" };
-  return { id, page: (DEMO ? PAGES.filter(([key]) => key !== "run") : PAGES).some(([key]) => key === page) ? page : "overview" };
+  return { id, page: PAGES.some(([key]) => key === page) ? page : "overview" };
 }
-
-const SHOWN = DEMO ? PAGES.filter(([key]) => key !== "run") : PAGES;
 
 function App() {
   const [route, setRoute] = useState(() => parse(location.hash));
   const [status, setStatus] = useState(null);
   const [run, setRun] = useState(null);
   const [error, setError] = useState("");
+  const [folded, setFolded] = useState({}); // kelompok menu yang dibuka atau dilipat sendiri oleh pengguna
 
   useEffect(() => {
     const update = () => {
       setRoute(parse(location.hash));
+      setFolded({});
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", update);
@@ -91,11 +102,20 @@ function App() {
         <p className="group">WORKSPACE</p>
         {!DEMO && <a className="item" href="#/" aria-current={route.page === "home" ? "page" : undefined}><span aria-hidden="true">↺</span>Riwayat run</a>}
         <p className="active-run">{run ? <><small>{DEMO ? "Hasil yang ditampilkan" : "Run yang dibuka"}</small><b>{run.product}</b></> : "Belum ada run. Mulai dari + Dataset baru."}</p>
-        {SHOWN.map(([key, icon, label]) => run ? (
-          <a key={key} className="item" href={`#/run/${run.id}/${key}`} aria-current={route.page === key ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}</a>
-        ) : (
-          <span key={key} className="item off" title="Pilih atau buat run dulu"><span aria-hidden="true">{icon}</span>{label}</span>
-        ))}
+        {GROUPS.map(([name, pages], n) => {
+          const inside = pages.some(([key]) => key === route.page);
+          const open = folded[name] ?? (inside || (n === 0 && !current));
+          return (
+            <div key={name} className="menu">
+              {GROUPS.length > 1 && <button className="fold" aria-expanded={open} onClick={() => setFolded({ ...folded, [name]: !open })}>{name}<span aria-hidden="true">{open ? "−" : "+"}</span></button>}
+              {open && pages.map(([key, icon, label]) => run ? (
+                <a key={key} className="item" href={`#/run/${run.id}/${key}`} aria-current={route.page === key ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}</a>
+              ) : (
+                <span key={key} className="item off" title="Pilih atau buat run dulu"><span aria-hidden="true">{icon}</span>{label}</span>
+              ))}
+            </div>
+          );
+        })}
         <p className="proto"><b>Prototype</b>Hasil eksploratif, belum divalidasi</p>
       </nav>
       <div className="body">

@@ -19,12 +19,13 @@ SHARED = ("hoq.json", "cr.json", "dokumen.json")
 INSIDE = re.compile(r"^(manifest\.json|log\.jsonl|(otomatis|terkoreksi)/[a-z_]+\.json)$")
 
 
-def _documents(analysis_id):
-    """Keterangan dokumen tanpa isinya."""
+def documents(analysis_id):
+    """Keterangan dokumen tanpa isinya. Disalin ke analisis, supaya tetap terbaca di komputer yang tidak memiliki dokumennya."""
     path = analysis_folder(analysis_id)
     if not (path / "dokumen.json").is_file():
         info = runs.read_json(path / "hoq.json")
         runs.write_json(path / "dokumen.json", list(products.collection(info["product_id"], info["collection_version"])[0].values()))
+    return runs.read_json(path / "dokumen.json")
 
 
 def save(analysis_id, run_id):
@@ -34,7 +35,7 @@ def save(analysis_id, run_id):
         return target.name
     tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
     try:
-        _documents(analysis_id)
+        documents(analysis_id)
         base, path = analysis_folder(analysis_id), run_folder(analysis_id, run_id)
         target.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:

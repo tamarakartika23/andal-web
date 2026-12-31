@@ -1,0 +1,243 @@
+"""API halaman HoQ. Sumber CR selalu run ANDAL yang sedang dibuka peneliti; produk dan versi dokumennya dikunci saat analisis dibuat."""
+import csv
+import io
+import threading
+from urllib.parse import quote
+
+from fastapi import APIRouter, File, Form, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel
+
+from .. import config as cfg
+from .. import runs
+from ..runs import UserError
+from . import adapter, engine, history, pipeline, products, prompting
+
+router = APIRouter(prefix="/api/hoq")
+MAX_FILE = 60 * 10**6
+_lock = threading.RLock()
+_job = {}      # analisis yang sedang atau terakhir berjalan sejak aplikasi dibuka
+
+
+# ---------- produk dan dokumen ----------
+
+def _choice_file():
+    return cfg.DATA / "hoq" / "produk_per_run.json"
+
+
+def _choices():
+    return runs.read_json(_choice_file()) if _choice_file().is_file() else {}
+
+
+def _chosen(run_id, analyses):
+    """Produk untuk run ini: yang dipilih peneliti, atau yang dipakai analisis terakhirnya."""
+    known = {p["product_id"] for p in products.list_products()}
+    return next((p for p in (_choices().get(run_id), *(a["product_id"] for a in analyses)) if p in known), None)
+
+
+def _snapshot(product):
+    return products.snapshot(product["product_id"]) if any(d.get("active", True) for d in product["documents"]) else None
+
+
+def _new_vectors(product_id, version):
+    """Jumlah potongan yang belum memiliki vektor, dan perkiraan biayanya."""
+    texts = {c["text"] for c in products.collection(product_id, version)[1]}
+    new = [t for t in texts if not engine.vector_file(t).is_file()]
+    return {"chunks": len(new), "cost_usd": sum(len(t) for t in new) / 4 * cfg.EMBEDDING["usd_per_token"]}
+
+
+def _summary(m):
+    return {k: m[k] for k in ("module_run_id", "module", "status", "message", "created", "counts")} | {"finished": m.get("finished"), "models": {s: x["name"] for s, x in m["models"].items()}}
+
+
+@router.get("/run/{run_id}")
+def overview(run_id: str):
+    source, analyses = adapter.load(run_id), pipeline.analyses(run_id)
+    product_id = _chosen(run_id, analyses)
+    product = products.get(product_id) if product_id else None
+    version = _snapshot(product) if product else None
+    current = pipeline.find(product_id, run_id, version) if version else None
+    need = None
+    if version and source["items"]:
+        need = {"calls": len(source["items"]), "embedding": _new_vectors(product_id, version), "average_usd": {k: pipeline.average_cost("ekstraksi_ec", m["model"]) for k, m in cfg.CATALOG.items()}}
+    job = dict(_job) if _job.get("source_run_id") == run_id else None
+    return {"source": {k: source[k] for k in ("module_run_id", "output_version", "corrected_from", "status", "reason", "product_label", "review_status")}
+            | {"items": [{k: i[k] for k in ("cr_id", "cr_label", "opportunity_score", "review_count")} for i in source["items"]]},
+            "products": [{"product_id": p["product_id"], "name": p["name"], "documents": len(p["documents"])} for p in products.list_products()],
+            "product": product, "collection_version": version, "current_analysis": current, "estimate": need, "default_model": pipeline.DEFAULT_MODEL, "job": job,
+            "analyses": [{k: a[k] for k in ("analysis_id", "created", "product_name", "collection_version")} | {"runs": [_summary(m) for m in pipeline.module_runs(a["analysis_id"])]} for a in analyses]}
+
+
+class ProductChoice(BaseModel):
+    product_id: str = ""
+    name: str = ""
+
+
+@router.post("/run/{run_id}/product")
+def choose_product(run_id: str, body: ProductChoice):
+    """Pilih produk yang sudah ada, atau buat baru bila hanya nama yang diisi."""
+    runs.folder(run_id)
+    with _lock:
+        if body.product_id:
+            product = products.get(body.product_id)
+        else:
+            if any(p["name"].casefold() == body.name.strip().casefold() for p in products.list_products()):
+                raise UserError("Produk dengan nama ini sudah ada. Pilih dari daftar supaya dokumennya dipakai lagi.")
+            product = products.create(body.name)
+        runs.write_json(_choice_file(), _choices() | {run_id: product["product_id"]})
+    return overview(run_id)
+
+
+@router.post("/products/{product_id}/documents")
+def upload(product_id: str, file: UploadFile = File(), source_type: str = Form("")):
+    data = file.file.read(MAX_FILE + 1)
+    if len(data) > MAX_FILE:
+        raise UserError(f"File lebih besar dari {MAX_FILE // 10**6} MB.")
+    with _lock:
+        doc_id, version = products.add_document(product_id, file.filename or "", data, source_type=source_type)
+    return {"doc_id": doc_id, **version}
+
+
+class DocumentChange(BaseModel):
+    title: str | None = None
+    source_type: str | None = None
+    url: str | None = None
+    active: bool | None = None
+
+
+@router.post("/products/{product_id}/documents/{doc_id}")
+def change_document(product_id: str, doc_id: str, body: DocumentChange):
+    with _lock:
+        return products.change_document(product_id, doc_id, **body.model_dump())
+
+
+@router.get("/products/{product_id}/documents/{doc_id}/{version}/file")
+def original(product_id: str, doc_id: str, version: int):
+    name, data = products.original(product_id, doc_id, version)
+    return _download(data, name, "application/octet-stream")
+
+
+@router.get("/products/{product_id}/passage/{chunk_id}")
+def passage(product_id: str, chunk_id: str):
+    return products.passage(product_id, chunk_id)
+
+
+# ---------- menjalankan ----------
+
+class Start(BaseModel):
+    approved_calls: int
+    models: dict[str, str] = {}
+
+
+def _work(analysis_id, body, stop):
+    def report(substage, done, total):
+        _job.update(substage=substage, done=done, total=total)
+    try:
+        m = pipeline.start(analysis_id, "ec", {}, body.models, body.approved_calls, stop=stop, report=report, reuse=True)
+        _job.update(status=m["status"], message=m["message"], module_run_id=m["module_run_id"])
+    except UserError as e:
+        _job.update(status="failed", message=str(e))
+    except Exception as e:
+        _job.update(status="failed", message=f"Galat tak terduga ({type(e).__name__}). Jalankan lagi; yang berhasil tidak diulang.")
+        raise
+    finally:
+        with runs._lock:
+            runs._active.pop(analysis_id, None)
+
+
+@router.post("/run/{run_id}/ec")
+def start_ec(run_id: str, body: Start):
+    """Kunci CR dan versi dokumen ke sebuah analisis, lalu jalankan EC Discovery di latar belakang."""
+    if not cfg.api_key():
+        raise UserError("Isi API key OpenRouter dulu.")
+    if set(body.models) - set(engine.STAGE_MODELS["ec"]) or set(body.models.values()) - set(cfg.CATALOG):
+        raise UserError("Pilihan model tidak dikenal.")
+    with runs._lock:      # satu pekerjaan berbayar pada satu waktu, termasuk run ANDAL
+        if runs._active:
+            raise UserError("Masih ada run yang berjalan. Tunggu atau hentikan dulu.")
+        product_id = _chosen(run_id, pipeline.analyses(run_id))
+        if not product_id:
+            raise UserError("Pilih produk dan unggah dokumen teknisnya dulu.")
+        version = products.snapshot(product_id)
+        analysis_id = pipeline.find(product_id, run_id, version) or pipeline.create(product_id, run_id, version)
+        if body.approved_calls != pipeline.estimate(analysis_id, "ec", {})["calls"]:
+            raise UserError("Jumlah panggilan berubah. Muat ulang halaman, lalu setujui lagi.")
+        runs._active[analysis_id] = stop = threading.Event()
+        _job.clear()
+        _job.update(source_run_id=run_id, analysis_id=analysis_id, module="ec", status="running", message="", substage="indeks", done=0, total=0, module_run_id=None)
+        threading.Thread(target=_work, args=(analysis_id, body, stop), daemon=True).start()
+    return overview(run_id)
+
+
+@router.post("/run/{run_id}/cancel")
+def cancel(run_id: str):
+    with runs._lock:
+        if _job.get("source_run_id") == run_id and _job.get("analysis_id") in runs._active:
+            runs._active[_job["analysis_id"]].set()
+            _job["message"] = "Menghentikan; menunggu panggilan yang sedang berjalan..."
+    return overview(run_id)
+
+
+# ---------- hasil EC ----------
+
+def _outputs(analysis_id, run_id, *names):
+    return {n: engine.output(analysis_id, run_id, n) for n in names}
+
+
+@router.get("/analysis/{analysis_id}/ec/{run_id}")
+def ec_result(analysis_id: str, run_id: str):
+    info, manifest = pipeline.get(analysis_id), runs.read_json(engine.run_folder(analysis_id, run_id) / "manifest.json")
+    local = any(p["product_id"] == info["product_id"] for p in products.list_products())      # hasil dari komputer lain tidak membawa dokumennya
+    return {"analysis": info, "run": _summary(manifest) | {"retrieval": manifest["retrieval"]["config"], "embedding": manifest["retrieval"]["embedding"]}, "documents_here": local,
+            "documents": {d["doc_id"]: d for d in history.documents(analysis_id)}, "cr": runs.read_json(engine.analysis_folder(analysis_id) / "cr.json")["items"],
+            **_outputs(analysis_id, run_id, "master_ec", "candidates", "unique", "pair_labels", "conflicts", "cr_status")}
+
+
+@router.get("/analysis/{analysis_id}/ec/{run_id}/log")
+def ec_log(analysis_id: str, run_id: str):
+    rows = engine.read_log(engine.run_folder(analysis_id, run_id))
+    return {"rows": rows, "summary": engine.summarize(rows)}
+
+
+@router.get("/analysis/{analysis_id}/ec/{run_id}/prompts")
+def ec_prompts(analysis_id: str, run_id: str):
+    path = engine.run_folder(analysis_id, run_id)
+    manifest, out = runs.read_json(path / "manifest.json"), []
+    for s in engine.STAGE_MODELS["ec"]:
+        sent, used = path / f"prompt_{s}.json", manifest["prompts"][s]
+        saved = runs.read_json(sent) if sent.is_file() else {"calls": 0, "items": []}
+        out.append({"stage": s, "model": manifest["models"][s]["name"], "params": manifest["models"][s]["params"], "version": used["version"], "same_version": used["sha256"] == runs.sha(prompting.template(s)),
+                    "template": prompting.template(s), "calls": saved["calls"], "items": [{"label": i["id"], "text": i["prompt"]} for i in saved["items"]]})
+    return {"product": pipeline.get(analysis_id)["product_name"], "stages": out}
+
+
+def _download(data, name, kind):
+    return Response(data, media_type=kind, headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}", "X-Content-Type-Options": "nosniff"})
+
+
+def _csv(rows, name):
+    columns, out = list(dict.fromkeys(k for r in rows for k in r)), io.StringIO(newline="")
+    w = csv.DictWriter(out, fieldnames=columns)
+    w.writeheader()
+    w.writerows({k: runs.json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v for k, v in r.items()} for r in rows)
+    return _download(out.getvalue().encode("utf-8-sig"), name, "text/csv")
+
+
+def _flat(e, docs):
+    v = docs.get(e["doc_id"], {})
+    where = f"hlm. {e['page']}" if e["page"] else " ".join(filter(None, [e["section"], f"paragraf {'-'.join(map(str, e['paragraphs']))}" if e["paragraphs"] else ""]))
+    return {"dokumen": v.get("title", e["doc_id"]), "jenis_dokumen": v.get("source_type", ""), "letak": where, "chunk_id": e["chunk_id"], "kutipan": " | ".join(e["quotes"])}
+
+
+@router.get("/analysis/{analysis_id}/ec/{run_id}/{table}.csv")
+def ec_csv(analysis_id: str, run_id: str, table: str):
+    name = f"{table}_{run_id}.csv"
+    if table == "execution_log":
+        return _csv(engine.read_log(engine.run_folder(analysis_id, run_id)), name)
+    docs = {d["doc_id"]: d for d in history.documents(analysis_id)}
+    if table == "master_ec":      # satu baris per bukti, supaya setiap EC dapat dilacak sampai kutipannya
+        return _csv([{k: m[k] for k in ("ec_id", "ec_name", "ec_definition", "measurement_object", "measurement_condition", "unit")} | {"cr_asal": e["origin_cr_id"], "kandidat": e["ec_candidate_id"], **_flat(e, docs)}
+                     for m in engine.output(analysis_id, run_id, "master_ec") for e in m["evidence"]], name)
+    if table == "kandidat_ec":
+        return _csv([{k: v for k, v in c.items() if k != "evidence"} | (_flat(c["evidence"], docs) if c["evidence"] else {}) for c in engine.output(analysis_id, run_id, "candidates")], name)
+    raise UserError("Tabel tidak dikenal.")

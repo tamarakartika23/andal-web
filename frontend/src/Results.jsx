@@ -1,4 +1,4 @@
-import { fileUrl } from "./api.js";
+import { DEMO, fileUrl } from "./api.js";
 import { useMemo, useState } from "react";
 import { number, REGION, SCORE } from "./format.js";
 import { MapCard } from "./PriorityMap.jsx";
@@ -112,7 +112,9 @@ export function Candidates({ run }) {
   const rows = (data?.rows ?? []).filter((r) => r.selected);
   return (
     <>
-      <PageHead label="KANDIDAT HOQ" title="Kandidat House of Quality" intro="Master CR di wilayah underserved, beserta seluruh kutipannya." />
+      <PageHead label="KANDIDAT HOQ" title="Kandidat House of Quality" intro="Master CR di wilayah underserved, beserta seluruh kutipannya.">
+        {!DEMO && rows.length > 0 && <a className="button primary" href={`#/run/${run.id}/dokumen`}>Lanjutkan ke EC Discovery</a>}
+      </PageHead>
       <Alert>{error}</Alert>
       {run.status !== "done" && NOT_YET}
       {data && rows.length === 0 && <section className="card"><p className="muted">Tidak ada CR di wilayah underserved.</p></section>}

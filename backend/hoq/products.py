@@ -71,12 +71,51 @@ def add_document(product_id, file_name, data, doc_id=None, **meta):
     return doc["doc_id"], version
 
 
+def change_document(product_id, doc_id, active=None, **meta):
+    """Ubah keterangan versi terakhir, atau pakai/tidaknya dokumen pada analisis berikutnya. Dokumen tidak pernah dihapus, karena analisis lama merujuknya."""
+    product = get(product_id)
+    doc = next((d for d in product["documents"] if d["doc_id"] == doc_id), None)
+    if not doc:
+        raise UserError("Dokumen tidak ditemukan.")
+    if active is not None:
+        doc["active"] = bool(active)
+    for k in META:
+        if meta.get(k) is not None:
+            doc["versions"][-1][k] = str(meta[k]).strip()
+    doc["versions"][-1]["title"] = doc["versions"][-1]["title"] or Path(doc["versions"][-1]["file_name"]).stem
+    runs.write_json(folder(product_id) / "produk.json", product)
+    return product
+
+
+def _version_folder(product_id, doc_id, version):
+    path = folder(product_id) / "dokumen" / doc_id / f"v{version}"
+    if not re.match(r"^D[0-9]{2,4}$", doc_id) or not (path / "chunks.json").is_file():
+        raise UserError("Isi dokumen ini tidak ada di komputer ini.")
+    return path
+
+
+def passage(product_id, chunk_id):
+    """Satu potongan teks. chunk_id memuat dokumen dan versinya, misalnya D01v1_p003_c02."""
+    m = re.match(r"^(D[0-9]{2,4})v([0-9]+)_", chunk_id)
+    found = m and next((c for c in runs.read_json(_version_folder(product_id, m[1], m[2]) / "chunks.json") if c["chunk_id"] == chunk_id), None)
+    if not found:
+        raise UserError("Potongan dokumen tidak ditemukan.")
+    return found
+
+
+def original(product_id, doc_id, version):
+    """(nama file, isi) dokumen yang diunggah."""
+    path = _version_folder(product_id, doc_id, version)
+    doc = next(d for d in get(product_id)["documents"] if d["doc_id"] == doc_id)
+    return doc["versions"][int(version) - 1]["file_name"], next(path.glob("asli.*")).read_bytes()
+
+
 def snapshot(product_id):
     """Kunci isi koleksi sekarang sebagai versi koleksi. Isi yang sama selalu menghasilkan versi yang sama."""
     product = get(product_id)
-    members = [{"doc_id": d["doc_id"], "version": d["versions"][-1]["version"], "sha256": d["versions"][-1]["sha256"]} for d in product["documents"]]
+    members = [{"doc_id": d["doc_id"], "version": d["versions"][-1]["version"], "sha256": d["versions"][-1]["sha256"]} for d in product["documents"] if d.get("active", True)]
     if not members:
-        raise UserError("Belum ada dokumen teknis untuk produk ini.")
+        raise UserError("Belum ada dokumen teknis yang dipakai untuk produk ini.")
     version = "K-" + runs.sha([members, documents.CONFIG])[:12]
     file = folder(product_id) / "koleksi" / f"{version}.json"
     if not file.is_file():
