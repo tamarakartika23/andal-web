@@ -6,10 +6,11 @@ Setiap kelompok di bawah berisi EC produk {nama_produk} yang sudah dinyatakan se
 
 KRITERIA
 1. Pilih dari anggota yang tersedia. Jangan menggabungkan, mengubah, atau membuat rumusan baru.
-2. Utamakan anggota yang definisi, objek ukur, dan satuannya paling jelas.
-3. Utamakan nama yang menyatakan besaran yang diukur, bukan nilai target atau konsep solusi.
-4. Jika setara, pilih rumusan yang lebih ringkas.
-5. reason: satu kalimat bahasa Indonesia.
+2. Bila anggotanya mencakup EC untuk produk utuh dan EC untuk komponennya, utamakan rumusan untuk produk utuh.
+3. Utamakan anggota yang definisi, objek ukur, dan satuannya paling jelas.
+4. Utamakan nama yang menyatakan besaran yang diukur, bukan nilai target atau konsep solusi.
+5. Jika setara, pilih rumusan yang lebih ringkas.
+6. reason: satu kalimat bahasa Indonesia.
 
 Kembalikan tepat satu jawaban untuk setiap group_id.
 
