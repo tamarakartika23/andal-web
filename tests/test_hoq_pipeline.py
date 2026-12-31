@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+import zipfile
 import zlib
 from collections import Counter
 from contextlib import redirect_stdout
@@ -16,7 +17,7 @@ import docx
 import numpy as np
 
 from backend import config as cfg, llm, runs
-from backend.hoq import cli, documents, ec, engine, evidence, mapping, pipeline, priority, products, prompting, retrieval, roof
+from backend.hoq import cli, documents, ec, engine, evidence, mapping, pilot, pipeline, priority, products, prompting, retrieval, roof
 
 DATA = Path(__file__).resolve().parent / "data" / "hoq"
 FIXED, GOJEK = "20261230-161719-47fe87", "20261230-162910-f2a120"
@@ -250,6 +251,34 @@ class PipelineTest(unittest.TestCase):
         m = self.start("mapping", {"ec": e})["module_run_id"]
         with self.assertRaisesRegex(runs.UserError, "dibuat dari EC"):
             pipeline.estimate(self.id, "roof", {"ec": self.start("ec")["module_run_id"], "mapping": m})
+
+    def test_guided_run(self):
+        folder = Path(self.model_folder())
+        text, answers = io.StringIO(), []
+        ask = lambda q: answers.append(q) or len(answers) != 2      # tolak di modul kedua
+        with redirect_stdout(text):
+            i = pilot.prepare("Kipas Uji", folder, FIXED, folder / "inventaris.csv")
+            self.assertFalse(pilot.run(i, ask))
+        before = self.model.calls.copy()
+        self.assertEqual((before["ekstraksi_ec"], before["joint"]), (2, 0))
+        with redirect_stdout(text):
+            self.assertEqual(pilot.prepare("Kipas Uji", folder, FIXED), i)      # diulang: analisis dan EC yang sama dipakai lagi
+            self.assertTrue(pilot.run(i, lambda q: True))
+        self.assertEqual((self.model.calls["ekstraksi_ec"], self.model.calls["joint"], self.model.calls["atap"]), (2, 6, 3))
+        product = next(p for p in products.list_products() if p["name"] == "Kipas Uji")
+        self.assertEqual([(len(d["versions"]), d["versions"][0]["title"]) for d in product["documents"]], [(1, "Studi kipas"), (1, "tangki")])
+        z = zipfile.ZipFile(pilot.archive(i))
+        self.assertFalse([n for n in z.namelist() if "cache" in n or "prompt_" in n])
+        self.assertNotIn("filler20 filler21", "".join(z.read(n).decode() for n in z.namelist()))      # potongan dokumen tidak ikut
+        self.assertIn("rusak.pdf dilewati", text.getvalue())
+
+    def model_folder(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for name, data in (("kipas.pdf", pdf(f"{AIRFLOW} {FILLER}", f"{POWER} {FILLER} motor")), ("tangki.docx", word("# Tangki", f"{NOISE} {FILLER} tangki")), ("rusak.pdf", b"x"), ("catatan.md", b"x"),
+                           ("inventaris.csv", b"doc_id,title,source_type,file_name\nX,Studi kipas,journal_article,kipas.pdf\n")):
+            Path(tmp.name, name).write_bytes(data)
+        return tmp.name
 
     def test_command_line(self):
         text = io.StringIO()

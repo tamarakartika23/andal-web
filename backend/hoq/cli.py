@@ -1,11 +1,12 @@
 """Menjalankan pipeline HoQ tanpa web.
 
-    python -m backend.hoq.cli sumber                                  run ANDAL yang dapat dipakai
-    python -m backend.hoq.cli produk ["Nama produk"]                  daftar atau buat produk
-    python -m backend.hoq.cli dokumen P-xxxxxx file.pdf [--judul ... --jenis ... --url ... --transfer ... --ganti D01]
-    python -m backend.hoq.cli analisis P-xxxxxx <run ANDAL>
-    python -m backend.hoq.cli jalankan H-... ec|mapping|roof|priority [--ec ec-...] [--mapping mapping-...] [--model tahap=model] [--tanpa-cache] [--setuju N]
-    python -m backend.hoq.cli lihat H-...
+    python hoq.py uji --nama "..." --dokumen FOLDER --run <run ANDAL> [--inventaris file.csv]     semua tahap, dipandu
+    python hoq.py sumber                                  run ANDAL yang dapat dipakai
+    python hoq.py produk ["Nama produk"]                  daftar atau buat produk
+    python hoq.py dokumen P-xxxxxx file.pdf [--judul ... --jenis ... --url ... --transfer ... --ganti D01]
+    python hoq.py analisis P-xxxxxx <run ANDAL>
+    python hoq.py jalankan H-... ec|mapping|roof|priority [--ec ec-...] [--mapping mapping-...] [--model tahap=model] [--tanpa-cache] [--setuju N]
+    python hoq.py lihat H-...
 
 `jalankan` tanpa --setuju hanya menampilkan jumlah panggilan API; tidak ada yang dikirim.
 """
@@ -15,7 +16,8 @@ from pathlib import Path
 
 from ..llm import FatalError
 from ..runs import UserError
-from . import adapter, engine, pipeline, products
+from .. import config as cfg
+from . import adapter, engine, pilot, pipeline, products
 
 
 def _show(analysis_id):
@@ -42,8 +44,13 @@ def _show(analysis_id):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="python -m backend.hoq.cli", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(prog="python hoq.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="command", required=True)
+    u = s.add_parser("uji")
+    for name in ("nama", "dokumen", "run"):
+        u.add_argument("--" + name, required=True)
+    u.add_argument("--inventaris")
+    u.add_argument("--model", action="append", default=[], metavar="TAHAP=MODEL")
     s.add_parser("sumber")
     s.add_parser("produk").add_argument("nama", nargs="?")
     d = s.add_parser("dokumen")
@@ -64,7 +71,22 @@ def main(argv=None):
     j.add_argument("--setuju", type=int)
     s.add_parser("lihat").add_argument("analisis")
     o = p.parse_args(argv)
-    if o.command == "sumber":
+    if o.command == "uji":
+        if not cfg.api_key():
+            raise UserError("API key OpenRouter belum tersimpan. Buka web (python run.py), isi key di halaman Run ANDAL dengan centang Simpan di komputer ini, lalu ulangi.")
+        print(f"Menyiapkan dokumen untuk {o.nama}")
+        analysis_id = pilot.prepare(o.nama, o.dokumen, o.run, o.inventaris)
+        print(f"\nAnalisis {analysis_id}")
+        for c in pipeline._crs(analysis_id):
+            print(f"  {c['cr_id']}  O = {c['opportunity_score']:.2f}  {c['cr_label']}")
+        ask = lambda text: input(f"{text} Ketik ya lalu Enter: ").strip().lower() in ("ya", "y")
+        try:
+            pilot.run(analysis_id, ask, models=dict(x.split("=", 1) for x in o.model if "=" in x))
+        finally:
+            print()
+            _show(analysis_id)
+            print(f"\nArsip hasil untuk diperiksa: {pilot.archive(analysis_id)}")
+    elif o.command == "sumber":
         adapter.main([])
     elif o.command == "produk":
         for x in [products.create(o.nama)] if o.nama else products.list_products():
@@ -91,6 +113,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     try:
         main()
     except (UserError, FatalError) as e:
