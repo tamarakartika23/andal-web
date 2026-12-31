@@ -19,7 +19,7 @@ ALGORITHM_VERSION = "hoq-0.1"
 ANALYSIS_ID = re.compile(r"^H-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")
 MODULES = ("ec", "mapping", "roof", "priority")
 RUN_ID = re.compile(r"^(?:ec|mapping|roof|priority)-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")
-STAGE_MODELS = {"ec": ["ekstraksi_ec", "relasi_ec", "wakil_ec"], "mapping": ["joint"], "roof": ["atap"], "priority": []}
+STAGE_MODELS = {"ec": ["ekstraksi_ec", "relasi_ec", "wakil_ec"], "mapping": ["joint", "usulan_nol"], "roof": ["atap"], "priority": []}
 
 
 def analysis_folder(analysis_id):

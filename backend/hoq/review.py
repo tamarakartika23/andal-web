@@ -4,7 +4,8 @@ pemeriksaan.json di folder run modul = {"updated", "marks": {kunci: tanda}, "add
 juga ketika versi terkoreksinya yang sedang dibuka. Kunci tanda:
   ec:<ec_id>            {"v", "action": ubah|keluarkan|gabung, ...}   ubah = field EC baru, gabung = {"into": ec_id}
   grup:<ec_id>          {"v", "out": [unique_id yang dipisah]}         hanya EC gabungan
-  skor:<cr>_<ec>        {"v", "score", "direction"}                    direction hanya bila hubungan baru muncul dari koreksi
+  skor:<cr>_<ec>        {"v", "score", "direction"}                    benar menurut dokumen? direction hanya bila hubungan baru muncul dari koreksi
+  nol:<cr>_<ec>         {"v", "score", "direction"}                    nilai untuk HoQ pada sel yang tidak dibahas dokumen (usulan 0 atau N/A)
   arah:<cr>_<ec>        {"v", "direction"}
   atap:<ec>_<ec>        {"v", "correlation"}
 v = ok (setuju), no (tidak setuju), hm (tinjau ulang). Tanda "no" memuat reason, why, dan by = {"role", "info"} (keputusan 55)."""
@@ -23,10 +24,11 @@ REASONS = {
     "ec": {"kutipan": "Kutipan tidak mendukung", "rumusan": "Nama, definisi, atau satuannya kurang tepat", "bukan_terukur": "Bukan besaran yang dapat diukur pada produk", "respons": "Respons pengguna, bukan karakteristik produk",
            "tidak_berlaku": "Tidak berlaku untuk produk ini", "ganda": "Sama dengan EC lain"},
     "grup": {"beda_besaran": "Besarannya berbeda", "beda_objek": "Objek ukurnya berbeda", "beda_kondisi": "Kondisi ukurnya berbeda"},
-    "skor": {"kutipan": "Kutipan tidak mendukung", "rubrik": "Rubrik 9/3/1/0 diterapkan keliru", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "tanpa_dokumen": "Dokumen tidak membahasnya"},
+    "skor": {"kutipan": "Kutipan tidak mendukung", "rubrik": "Rubrik 9/3/1/0 diterapkan keliru", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "terlewat": "Dokumen membahasnya, tetapi AI melewatkannya"},
+    "nol": {"tidak_ada_mekanisme": "Tidak ada mekanisme yang menghubungkan", "ada_mekanisme": "Ada mekanisme yang menghubungkan", "pengalaman": "Pengalaman atau pengetahuan penilai"},
     "arah": {"kutipan": "Kutipan tidak mendukung", "terbalik": "Arahnya terbalik", "optimum": "Ada nilai optimum", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "tanpa_dokumen": "Dokumen tidak membahasnya"},
     "atap": {"kutipan": "Kutipan tidak mendukung", "terbalik": "Tandanya terbalik", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "tanpa_dokumen": "Dokumen tidak membahasnya"}}
-SECTIONS = {"ec": "Engineering characteristics", "grup": "Penggabungan EC", "skor": "Skor hubungan", "arah": "Arah perbaikan", "atap": "Korelasi atap"}
+SECTIONS = {"ec": "Engineering characteristics", "grup": "Penggabungan EC", "skor": "Skor menurut dokumen", "nol": "Sel tanpa bukti dokumen", "arah": "Arah perbaikan", "atap": "Korelasi atap"}
 
 
 # ---------- menyimpan ----------
@@ -96,7 +98,7 @@ def content(analysis_id, run_id):
 def keys(data):
     """Semua kunci yang dapat ditandai."""
     if "cells" in data:
-        return [k for c in data["cells"] for k in (f"skor:{c['cr_id']}_{c['ec_id']}", *((f"arah:{c['cr_id']}_{c['ec_id']}",) if c["direction"] is not None else ()))]
+        return [k for c in data["cells"] for k in (f"skor:{c['cr_id']}_{c['ec_id']}", *((f"nol:{c['cr_id']}_{c['ec_id']}",) if mapping.document_score(c) == "N/A" else ()), *((f"arah:{c['cr_id']}_{c['ec_id']}",) if c["direction"] is not None else ()))]
     if "pairs" in data:
         return [f"atap:{p['ec_a']}_{p['ec_b']}" for p in data["pairs"]]
     return [k for e in data["ec"] for k in (f"ec:{e['ec_id']}", *((f"grup:{e['ec_id']}",) if len(e["member_ids"]) > 1 else ()))]
@@ -152,14 +154,15 @@ def _correction(kind, item, mark, data):
         if mark.get("direction") not in DIRECTIONS or mark["direction"] == cell["direction"]:
             raise UserError("Pilih arah yang berbeda dari jawaban AI.")
         return {"direction": mark["direction"], "needs_why": cell["direction"] == "?"}
-    if mark.get("score") not in SCORES or mark["score"] == cell["score"]:
+    before = cell["score"] if kind == "nol" else mapping.document_score(cell)
+    if mark.get("score") not in SCORES or mark["score"] == before:
         raise UserError("Pilih skor yang berbeda dari jawaban AI.")
     extra = {}
     if mark["score"] in mapping.RELATED and cell["direction"] is None:
         if mark.get("direction") not in DIRECTIONS:
             raise UserError("Pilih juga arah perbaikannya, atau ? bila belum diketahui.")
         extra = {"direction": mark["direction"]}
-    return {"score": mark["score"], **extra, "needs_why": cell["score"] == "N/A"}
+    return {"score": mark["score"], **extra, "needs_why": kind == "nol" or before == "N/A"}
 
 
 def set_mark(analysis_id, run_id, key, mark, by=None):
@@ -180,7 +183,7 @@ def set_mark(analysis_id, run_id, key, mark, by=None):
         if mark.get("reason") not in REASONS[kind]:
             raise UserError("Pilih alasannya.")
         if fix.pop("needs_why", False) and not why:
-            raise UserError("Nilai ini tidak didukung dokumen, jadi tuliskan dasar penilaian Anda.")
+            raise UserError("Tuliskan kutipan dan halamannya." if kind == "skor" else "Nilai ini tidak didukung dokumen, jadi tuliskan dasar penilaian Anda.")
         value |= fix | {"reason": mark["reason"], "why": why}
     marks[key] = value
     return store(analysis_id, origin, saved | {"marks": marks})
@@ -221,18 +224,21 @@ def carry(analysis_id, run_id):
     """Pindahkan tanda dari run sebelumnya ke item yang jawabannya sama persis, sehingga tidak perlu diperiksa dua kali setelah EC dikoreksi."""
     if (engine.run_folder(analysis_id, run_id) / "pemeriksaan.json").is_file():
         return
+    proposal = []      # usulan 0 run lama, lalu run baru
+
     def index(r):
         data = content(analysis_id, r)
         ec = {e["ec_id"]: [e[k] for k in FIELDS] for e in data["ec"]}
+        proposal.append({f"{x['cr_id']}_{x['ec_id']}": x.get("proposal") for x in data.get("cells", [])})
         rows = data.get("cells") or data.get("pairs") or []
         return {(f"{x['cr_id']}_{x['ec_id']}" if "cr_id" in x else f"{x['ec_a']}_{x['ec_b']}"):
-                runs.sha([{k: v for k, v in x.items() if k not in ("design_interaction", "interaction_basis")}, [ec[x[k]] for k in ("ec_id", "ec_a", "ec_b") if k in x]]) for x in rows}
+                runs.sha([{k: v for k, v in x.items() if k not in ("design_interaction", "interaction_basis", "proposal", "source", "flags")} | ({"score": mapping.document_score(x)} if "cr_id" in x else {}), [ec[x[k]] for k in ("ec_id", "ec_a", "ec_b") if k in x]]) for x in rows}
     module = _manifest(analysis_id, run_id)["module"]
     for old in reversed(pipeline.module_runs(analysis_id)):
         marks = {} if old["module"] != module or old["module_run_id"] == run_id or old["status"] != "done" else load(analysis_id, old["module_run_id"])["marks"]
         if marks:
             a, b = index(old["module_run_id"]), index(run_id)
-            same = {k: m | {"carried": True} for k, m in marks.items() if b.get(k.split(":", 1)[1]) and a.get(k.split(":", 1)[1]) == b[k.split(":", 1)[1]]}
+            same = {k: m | {"carried": True} for k, m in marks.items() if (not k.startswith("nol:") or proposal[0].get(k[4:]) == proposal[1].get(k[4:])) and b.get(k.split(":", 1)[1]) and a.get(k.split(":", 1)[1]) == b[k.split(":", 1)[1]]}
             if same:
                 store(analysis_id, run_id, EMPTY | {"marks": same})
             return
@@ -323,19 +329,20 @@ def corrected_cells(cells, marks):
     out = []
     for c in cells:
         name = f"{c['cr_id']}_{c['ec_id']}"
-        s, d = (m if (m := marks.get(f"{k}:{name}")) and m["v"] == "no" else None for k in ("skor", "arah"))
+        s, z, d = (m if (m := marks.get(f"{k}:{name}")) and m["v"] == "no" else None for k in ("skor", "nol", "arah"))
+        own = not s and z      # nilai dari penilaian manusia, bukan dari dokumen
+        s = s or z
         if not s and not d:
             out.append(c)
             continue
         n = dict(c, human={})
         if s:
-            n |= {"score": s["score"], "human": {"score": _human(s, c["score"])}}
+            n |= {"score": s["score"], "human": {"score": _human(s, c["score"] + (" (usulan AI)" if c["source"] == "reasoning" else ""))}}
             n["direction"] = None if s["score"] not in mapping.RELATED else c["direction"] if c["direction"] is not None else s["direction"]
         if d and n["direction"] is not None:
             n |= {"direction": d["direction"], "human": n["human"] | {"direction": _human(d, c["direction"])}}
-        without = s and not c["relationship_evidence"] and n["score"] != "N/A"
-        n["source"] = "unknown" if n["score"] == "N/A" else "human" if without else c["source"]
-        n["flags"] = mapping.flags(n) + ([f"skor dari penilaian {s['by']['role']}, tanpa bukti dokumen"] if without else [f"skor dikoreksi {s['by']['role']} dari {c['score']}"] if s else []) \
+        n["source"] = "unknown" if n["score"] == "N/A" else "human" if s and not c["relationship_evidence"] else c["source"]
+        n["flags"] = mapping.flags(n) + ([f"skor dari penilaian {s['by']['role']}, tanpa bukti dokumen"] if own and n["score"] != "N/A" else [f"skor dikoreksi {s['by']['role']} dari {c['score']}"] if s else []) \
             + ([f"arah dikoreksi {d['by']['role']} dari {c['direction']}"] if "direction" in n["human"] else [])
         out.append(n)
     return out
@@ -409,8 +416,10 @@ def compute(analysis_id, run_ids):
             elif kind == "atap":
                 label, ai, human, quote = f"{ec[x['ec_a']]['ec_name']} ↔ {ec[x['ec_b']]['ec_name']}", x["technical_correlation"], m.get("correlation", ""), [x["evidence"]]
             else:
-                field = "score" if kind == "skor" else "direction"
-                label, ai, human, quote = f"{cr[x['cr_id']]} × {ec[x['ec_id']]['ec_name']}", x[field], m.get(field, ""), [x["relationship_evidence" if kind == "skor" else "direction_evidence"]]
+                field = "direction" if kind == "arah" else "score"
+                label, ai, human, quote = f"{cr[x['cr_id']]} × {ec[x['ec_id']]['ec_name']}", mapping.document_score(x) if kind == "skor" else x[field], m.get(field, ""), [x["direction_evidence" if kind == "arah" else "relationship_evidence"]]
+                if kind == "nol" and x["source"] == "reasoning":
+                    ai = "0 (usulan AI)"
                 if kind == "skor" and m.get("v") in ("ok", "no"):
                     matrix[SCORES.index(ai)][SCORES.index(human if m["v"] == "no" else ai)] += 1
             if m:
@@ -445,7 +454,7 @@ def excel(analysis_id, run_ids):
                  "Rentang 95% memakai metode Wilson dan menganggap setiap item saling independen. Sel dengan CR atau EC yang sama tidak sepenuhnya independen."):
         ws.append([text])
         ws.cell(ws.max_row, 1).data_type = "s"
-    for s, name in (("ec", "EC"), ("grup", "Penggabungan EC"), ("skor", "Skor hubungan"), ("arah", "Arah"), ("atap", "Atap")):
+    for s, name in (("ec", "EC"), ("grup", "Penggabungan EC"), ("skor", "Skor menurut dokumen"), ("nol", "Sel tanpa bukti"), ("arah", "Arah"), ("atap", "Atap")):
         if d["rows"][s]:
             evaluation._sheet(book, name, [("id", 18, get("id")), ("item", 46, get("label")), ("jawaban_ai", 34, get("ai")), ("kutipan", 60, get("quote")), ("penilaian", 16, lambda r: "Terbawa dari run sebelumnya" if r["carried"] else evaluation.VERDICT[r["v"]]),
                                            ("nilai_manusia", 34, get("human")), ("jenis_alasan", 32, get("reason")), ("alasan", 44, get("why")), ("penilai", 12, get("role")), ("keterangan_penilai", 26, get("info"))], d["rows"][s])
@@ -454,3 +463,12 @@ def excel(analysis_id, run_ids):
     out = evaluation.io.BytesIO()
     book.save(out)
     return out.getvalue()
+
+
+def zero_status(analysis_id, run_id, cells):
+    """Tandai setiap usulan 0: "confirmed" bila sudah disetujui manusia, selain itu "proposed". Mengembalikan jumlah yang belum diperiksa."""
+    marks = load(analysis_id, root(analysis_id, run_id))["marks"]
+    for c in cells:
+        if c["source"] == "reasoning":
+            c["zero"] = "confirmed" if marks.get(f"nol:{c['cr_id']}_{c['ec_id']}", {}).get("v") == "ok" else "proposed"
+    return sum(c.get("zero") == "proposed" for c in cells)

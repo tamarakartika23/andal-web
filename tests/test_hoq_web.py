@@ -159,7 +159,7 @@ class WebTest(unittest.TestCase):
         self.get(f"{base}?mapping=mapping-20260101-000000-abcd", 400)
         for k in ("mapping_run", "roof_run", "priority_run"):
             self.assertTrue(self.get(f"{a}/run/{x[k]}/log")["rows"])
-        self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint"])
+        self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint", "usulan_nol"])
         shutil.rmtree(cfg.DATA / "produk")      # komputer lain: rumahnya terbaca, tetapi tidak dapat dijalankan lagi
         self.assertEqual(len(self.get(base)["cells"]), 6)
         self.post(f"{a}/start/roof", {"approved_calls": 3, "refs": x["steps"]["roof"]["refs"]}, 400)
@@ -181,14 +181,14 @@ class WebTest(unittest.TestCase):
         air, power, tank = (ids[n] for n in ("laju aliran udara", "daya motor", "volume tangki"))
         by, m, calls = {"role": "pakar", "info": "uji"}, x["mapping_run"], sum(self.model.calls.values())
         mark = lambda run, key, value, code=200, by=by: self.post(f"{a}/review/{run}/mark", {"key": key, "mark": value, "by": by}, code)
-        empty, wrong = f"skor:{COOL}_{power}", f"skor:{COOL}_{air}"
+        empty, wrong = f"nol:{COOL}_{power}", f"skor:{COOL}_{air}"
         self.post(f"{a}/review/{m}/corrected", code=400)      # belum ada koreksi
         mark(m, wrong, {"v": "ok"}, 400, by=None)      # penilai wajib dikenal
         mark(m, "skor:X_Y", {"v": "ok"}, 400)
-        mark(m, empty, {"v": "no", "score": "N/A", "reason": "kutipan"}, 400)      # sama dengan jawaban AI
-        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "direction": "↓"}, 400)      # tanpa bukti dokumen: alasan wajib
-        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "why": "pengalaman"}, 400)      # hubungan baru memerlukan arah
-        mark(m, empty, {"v": "no", "score": "9", "reason": "tanpa_dokumen", "why": "pengalaman", "direction": "↓"})
+        mark(m, empty, {"v": "no", "score": "N/A", "reason": "pengalaman"}, 400)      # sama dengan jawaban AI
+        mark(m, empty, {"v": "no", "score": "9", "reason": "pengalaman", "direction": "↓"}, 400)      # tanpa bukti dokumen: alasan wajib
+        mark(m, empty, {"v": "no", "score": "9", "reason": "pengalaman", "why": "pengalaman"}, 400)      # hubungan baru memerlukan arah
+        mark(m, empty, {"v": "no", "score": "9", "reason": "pengalaman", "why": "pengalaman", "direction": "↓"})
         mark(m, wrong, {"v": "no", "score": "3", "reason": "rubrik"})
         mark(m, f"arah:{COOL}_{air}", {"v": "ok"})
         mark(m, f"skor:{COOL}_{tank}", {"v": "hm"})
@@ -215,10 +215,10 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.web.get(f"/api/hoq{a}/hoq/{e}/figure.png").status_code, 200)
 
         v = self.get(f"{a}/evaluation/{e}")
-        self.assertEqual({s: (d["ok"], d["no"], d["hm"], d["total"]) for s, d in v["sections"].items()}, {"ec": (0, 0, 0, 3), "grup": (0, 0, 0, 1), "skor": (0, 2, 1, 6), "arah": (1, 0, 0, 3), "atap": (0, 1, 0, 3)})
-        self.assertEqual((v["matrix"][4][0], v["matrix"][0][1], v["roles"]), (1, 1, {"Pakar": 5}))
+        self.assertEqual({s: (d["ok"], d["no"], d["hm"], d["total"]) for s, d in v["sections"].items()}, {"ec": (0, 0, 0, 3), "grup": (0, 0, 0, 1), "skor": (0, 1, 1, 6), "nol": (0, 1, 0, 1), "arah": (1, 0, 0, 3), "atap": (0, 1, 0, 3)})
+        self.assertEqual((v["matrix"][4][0], v["matrix"][0][1], v["roles"]), (0, 1, {"Pakar": 5}))
         book = load_workbook(io.BytesIO(self.web.get(f"/api/hoq{a}/evaluation/{e}/excel").content))
-        self.assertEqual(book.sheetnames, ["Ringkasan", "EC", "Penggabungan EC", "Skor hubungan", "Arah", "Atap"])
+        self.assertEqual(book.sheetnames, ["Ringkasan", "EC", "Penggabungan EC", "Skor menurut dokumen", "Sel tanpa bukti", "Arah", "Atap"])
 
         shutil.rmtree(cfg.DATA)      # komputer lain: pemeriksaan dan versi terkoreksi ikut lewat riwayat/
         history.sync()
@@ -226,6 +226,29 @@ class WebTest(unittest.TestCase):
         w = self.get(f"{a}/hoq/{e}")
         self.assertEqual((w["mapping_run"], w["pairs"]), (new, z["pairs"]))
         self.assertEqual(self.get(f"{a}/evaluation/{e}"), v)
+
+    def test_zero_proposed_by_reasoning(self):
+        self.model.no_mechanism = True
+        a, e, x = self.built()
+        power = next(v["ec_id"] for v in x["ec"] if v["ec_name"] == "daya motor")
+        find = lambda h: next(c for c in h["cells"] if (c["cr_id"], c["ec_id"]) == (COOL, power))
+        c, row = find(x), next(r for r in x["priority"]["rows"] if r["ec_id"] == power)
+        self.assertEqual((c["score_llm"], c["score"], c["direction"], c["source"], c["zero"], c["relationship_evidence"]), ("N/A", "0", None, "reasoning", "proposed", None))
+        self.assertEqual((row["rankable"], x["unreviewed_zero"], x["priority"]["incomplete"], self.model.calls["usulan_nol"]), (True, 1, 0, 1))      # langsung dihitung, tetapi ditandai
+        self.assertEqual(self.web.get(f"/api/hoq{a}/hoq/{e}/figure.svg").status_code, 200)
+        mark = lambda key, value: self.post(f"{a}/review/{x['mapping_run']}/mark", {"key": key, "mark": value, "by": {"role": "peneliti"}})
+        mark(f"skor:{COOL}_{power}", {"v": "ok"})      # AI benar menurut dokumen: tidak mengesahkan nilai 0
+        self.assertEqual(self.get(f"{a}/hoq/{e}")["unreviewed_zero"], 1)
+        mark(f"nol:{COOL}_{power}", {"v": "ok"})
+        y = self.get(f"{a}/hoq/{e}")
+        self.assertEqual((y["unreviewed_zero"], find(y)["zero"]), (0, "confirmed"))
+        s = self.get(f"{a}/evaluation/{e}")["sections"]
+        self.assertEqual((s["skor"]["ok"], s["nol"]["ok"]), (1, 1))
+        mark(f"nol:{COOL}_{power}", {"v": "no", "score": "N/A", "reason": "ada_mekanisme", "why": "motor lebih kuat menggerakkan lebih banyak udara"})
+        self.post(f"{a}/review/{x['mapping_run']}/corrected")
+        z = self.get(f"{a}/hoq/{e}")
+        self.assertEqual((find(z)["score"], find(z)["source"], find(z)["human"]["score"]["before"], z["unreviewed_zero"]), ("N/A", "unknown", "0 (usulan AI)", 0))
+        self.assertEqual(self.get(f"{a}/evaluation/{e}")["sections"]["skor"]["no"], 0)      # menolak usulan 0 tidak menurunkan persetujuan atas pembacaan dokumen
 
     def test_human_review_of_ec(self):
         a, e, x = self.built()

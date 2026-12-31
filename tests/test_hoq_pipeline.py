@@ -71,7 +71,7 @@ class Model:
     """Model tiruan. Skor dan arah ditentukan nama EC, jadi hasil akhirnya dapat dihitung dengan tangan."""
 
     def __init__(self):
-        self.calls, self.texts, self.break_item, self.lock = Counter(), Counter(), None, threading.Lock()
+        self.calls, self.texts, self.break_item, self.lock, self.no_mechanism = Counter(), Counter(), None, threading.Lock(), False
 
     def embed(self, texts):
         out = []
@@ -110,6 +110,8 @@ class Model:
             answer = {"mechanism": "", "relationship": {"score": score, "evidence_type": "tidak_ada" if gone else "membantah" if score == "0" else "mendukung", "outcome_type": "tidak_ada" if gone else "proksi",
                                                         "evidence_path": "tidak_ada" if gone else "langsung", "chunk_id": at(quote) if quote else "", "quotes": [quote] if quote else [], "rationale": "uji"},
                       "direction": {"value": direction, "range_condition": "", "chunk_id": at(quote) if direction != "?" else "", "quotes": [quote] if direction != "?" else [], "rationale": "uji"}}
+        elif stage == "usulan_nol":
+            answer = {"direct_path": "dicari", "indirect_path": "dicari", "status": "tidak_ada_mekanisme" if self.no_mechanism else "mungkin_ada", "reason": "uji"}
         else:
             a, b = (prompt.split(f"EC {x}:\n")[1].split(" [")[0].lower() for x in "AB")
             hit = {a, b} == {"laju aliran udara", "daya motor"}
@@ -210,7 +212,7 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual((m["status"], self.model.calls["joint"] - before), ("done", 1))
         self.assertEqual(len([x for x in pipeline.module_runs(self.id) if x["module"] == "mapping"]), 1)
         log = engine.read_log(engine.run_folder(self.id, m["module_run_id"]))
-        self.assertEqual(Counter((x["trigger"], x["cache"]) for x in log if x["kind"] == "llm" and x["status"] == "ok"), {("first_run", "miss"): 5, ("resume", "hit"): 5, ("resume", "miss"): 1})
+        self.assertEqual(Counter((x["trigger"], x["cache"]) for x in log if x["substage"] == "joint" and x["status"] == "ok"), {("first_run", "miss"): 5, ("resume", "hit"): 5, ("resume", "miss"): 1})
 
     def test_stop_and_continue(self):
         stop = threading.Event()

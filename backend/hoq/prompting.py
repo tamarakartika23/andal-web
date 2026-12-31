@@ -6,9 +6,10 @@ from pathlib import Path
 from ..llm import TEXT, _array, _object
 
 FOLDER = Path(__file__).resolve().parent / "prompts"
-VERSIONS = {"ekstraksi_ec": "v0.2", "relasi_ec": "v0.1", "wakil_ec": "v0.1", "joint": "v0.2", "atap": "v0.2"}      # v0.2 memindahkan semua input ke bagian INPUT di akhir (keputusan 53); v0.1 disimpan untuk membaca hasil lama
+VERSIONS = {"ekstraksi_ec": "v0.2", "relasi_ec": "v0.1", "wakil_ec": "v0.1", "joint": "v0.2", "usulan_nol": "v0.1", "atap": "v0.2"}      # v0.2 memindahkan semua input ke bagian INPUT di akhir (keputusan 53); v0.1 disimpan untuk membaca hasil lama
 # Isi prompt yang disetujui peneliti, dikunci dengan sha256: mengubah satu huruf saja membatalkan persetujuannya.
 APPROVED = {
+    "usulan_nol": "3de32f3bcdbc6ba4dfcb68d9aeaa22bc854aee417abb3ed68931f4ee9153c08d",      # 31 Desember 2026, keputusan 60
     "ekstraksi_ec": "1f70cc6be94757e6383b753d71b2068173595e0a329297f56541b5698e3102e0",      # v0.2: 31 Desember 2026, keputusan 54
     "relasi_ec": "2e2cc21a88f8101f9ef331895e6e28c0f48a8ccebba6689828e673bcefd41265",      # 31 Desember 2026, keputusan 43
     "wakil_ec": "8cfa81fa077bf986cb588a216c7f57d14d8c3a1e40e2c249b518790784e66587",      # 31 Desember 2026, keputusan 44
@@ -35,6 +36,7 @@ SCHEMAS = {
         relationship=_object(score=_enum("9", "3", "1", "0", "N/A"), evidence_type=_enum(*SUPPORT, "tidak_ada"), outcome_type=_enum("CR", "proksi", "tidak_ada"),
                              evidence_path=_enum("langsung", "lewat_respons_pengguna", "lewat_EC_lain", "tidak_ada"), chunk_id=TEXT, quotes=QUOTES, rationale=TEXT),
         direction=_object(value=_enum("↑", "↓", "◇", "?"), range_condition=TEXT, chunk_id=TEXT, quotes=QUOTES, rationale=TEXT)),
+    "usulan_nol": _object(direct_path=TEXT, indirect_path=TEXT, status=_enum("tidak_ada_mekanisme", "mungkin_ada"), reason=TEXT),
     "atap": _object(technical_correlation=_enum("+", "-", "0", "?"), condition=TEXT, chunk_id=TEXT, quotes=QUOTES, rationale=TEXT)}
 
 

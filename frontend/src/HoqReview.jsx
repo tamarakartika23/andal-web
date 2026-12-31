@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
 import { number } from "./format.js";
 import { Quote } from "./Hoq.jsx";
+import { Proposal } from "./House.jsx";
 import { Vote } from "./Review.jsx";
 import { Alert, useData } from "./ui.jsx";
 
@@ -13,9 +14,11 @@ const FIELDS = [["ec_name", "Nama EC"], ["ec_definition", "Definisi"], ["measure
 const RELATED = ["9", "3", "1"];
 const INTRO = {
   ec: "Periksa apakah setiap EC adalah besaran yang dapat diukur pada produk, dan apakah kutipannya mengaitkannya dengan kebutuhan pelanggan. EC gabungan punya penilaian kedua: apakah anggotanya memang mengukur hal yang sama.",
-  mapping: "Skor dan arah dinilai terpisah: hubungan bisa benar kuat, tetapi arahnya keliru. Baca kutipannya dulu sebelum menandai.",
+  mapping: "Skor dan arah dinilai terpisah. Untuk sel yang tidak dibahas dokumen ada dua pertanyaan: apakah AI benar bahwa dokumennya tidak membahas, dan berapa nilai yang dipakai di HoQ. Isi 0 hanya bila tidak ada mekanisme yang masuk akal, langsung maupun lewat karakteristik lain; kalau ragu, biarkan N/A.",
   roof: "Nilai hanya korelasi teknisnya: bila nilai EC pertama naik, apakah yang kedua ikut naik (+), turun (−), atau tidak berubah (0)? Sinergi dan trade-off dihitung kode.",
 };
+/** Skor menurut dokumen saja. Sel dengan usulan 0 tetap N/A menurut dokumen. */
+const byDocument = (c) => (c.proposal ? "N/A" : c.score);
 const sign = (v) => (v === "-" ? "−" : v);
 
 const KEY = "andal-penilai";
@@ -96,14 +99,21 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
       </section>
     ));
   } else if (module === "mapping") {
-    items = data.cells.map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`skor:${id}`, `arah:${id}`])).map(([id, c]) => (
+    items = data.cells.map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`skor:${id}`, `nol:${id}`, `arah:${id}`])).map(([id, c]) => (
       <section className="card" key={id}>
         <p className="eyebrow">{c.cr_id} × {c.ec_id}</p>
         <h2>{cr[c.cr_id]} × {ec[c.ec_id].ec_name}</h2>
         {c.mechanism && <p className="muted">Mekanisme: {c.mechanism}</p>}
         {c.flags.map((f) => <p key={f} className="fix-note">{f[0].toUpperCase() + f.slice(1)}.</p>)}
-        <Answer label="Skor AI" value={c.score} text={c.relationship_rationale} evidence={c.relationship_evidence && { ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} />
-        {vote(`skor:${id}`, "Skor", { kind: "skor", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+        <Answer label="Skor AI menurut dokumen" value={byDocument(c)} text={c.relationship_rationale} evidence={c.relationship_evidence && { ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} />
+        {vote(`skor:${id}`, byDocument(c) === "N/A" ? "Dokumen tidak membahasnya" : "Skor", { kind: "skor", item: c }, (m) => `${byDocument(c)} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+        {byDocument(c) === "N/A" && (
+          <div className="answer">
+            <p><span className="muted">Nilai untuk HoQ</span> <b className="value">{c.score}</b> {c.source === "reasoning" ? "Usulan AI dari penalaran, bukan dari dokumen." : c.proposal ? "AI menemukan mekanisme yang mungkin, jadi sel ini tetap N/A." : "Run ini dibuat sebelum ada usulan 0. Jalankan mapping lagi untuk mendapatkannya."}</p>
+            {c.proposal && <Proposal value={c.proposal} />}
+            {vote(`nol:${id}`, `Pakai ${c.score}`, { kind: "nol", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
+          </div>
+        )}
         {c.direction !== null && (
           <>
             <Answer label="Arah AI" value={c.direction} text={c.direction_rationale} evidence={c.direction_evidence} data={data} same={JSON.stringify(c.direction_evidence?.quotes) === JSON.stringify(c.relationship_evidence?.quotes)} />
@@ -200,7 +210,7 @@ const Choices = ({ legend, name, options, value, set, skip }) => (
   </fieldset>
 );
 
-const TITLE = { ec: "Koreksi EC", grup: "Koreksi penggabungan", skor: "Koreksi skor hubungan", arah: "Koreksi arah", atap: "Koreksi korelasi atap", add: "Tambah EC yang terlewat" };
+const TITLE = { ec: "Koreksi EC", grup: "Koreksi penggabungan", skor: "Koreksi skor menurut dokumen", nol: "Nilai lain untuk HoQ", arah: "Koreksi arah", atap: "Koreksi korelasi atap", add: "Tambah EC yang terlewat" };
 
 function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
   const ref = useRef(null);
@@ -214,10 +224,12 @@ function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
   useEffect(() => { ref.current.showModal(); }, []);
   const set = (name) => (value) => setForm((f) => ({ ...f, [name]: value }));
   const toggle = (name, id) => set(name)(form[name].includes(id) ? form[name].filter((x) => x !== id) : [...form[name], id]);
-  const unsupported = kind === "add" || { skor: item?.score === "N/A", arah: item?.direction === "?", atap: item?.technical_correlation === "?" }[kind];
-  const newLink = kind === "skor" && item.direction === null && RELATED.includes(form.score);
+  const before = kind === "skor" ? byDocument(item) : item?.score;
+  const cited = kind === "skor" && before === "N/A"; // AI melewatkan isi dokumen: minta letaknya
+  const unsupported = kind === "add" || kind === "nol" || { arah: item?.direction === "?", atap: item?.technical_correlation === "?" }[kind];
+  const newLink = (kind === "skor" || kind === "nol") && item.direction === null && RELATED.includes(form.score);
   const heading = { ec: () => item.ec_name, grup: () => item.ec_name, skor: () => `${cr[item.cr_id]} × ${data.ec.find((e) => e.ec_id === item.ec_id).ec_name}`, atap: () => [item.ec_a, item.ec_b].map((id) => data.ec.find((e) => e.ec_id === id).ec_name).join(" ↔ "), add: () => "" };
-  heading.arah = heading.skor;
+  heading.arah = heading.nol = heading.skor;
 
   async function submit(event) {
     event.preventDefault();
@@ -225,9 +237,10 @@ function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
     const value = {
       ec: () => ({ action: form.action, ...(form.action === "ubah" ? fields : form.action === "gabung" ? { into: form.into } : {}) }), grup: () => ({ out: form.out }),
       skor: () => ({ score: form.score, ...(newLink ? { direction: form.direction } : {}) }), arah: () => ({ direction: form.direction }), atap: () => ({ correlation: form.correlation }), add: () => ({ ...fields, origin_cr_ids: form.origin_cr_ids }),
-    }[kind]();
+    };
+    value.nol = value.skor;
     setBusy(true);
-    const problem = await save({ ...value, why: form.why, ...(kind === "add" ? {} : { reason: form.reason }) });
+    const problem = await save({ ...value[kind](), why: form.why, ...(kind === "add" ? {} : { reason: form.reason }) });
     setBusy(false);
     if (problem) setError(problem);
     else close();
@@ -249,11 +262,11 @@ function Dialog({ kind, item, unique, data, cr, mark, close, save }) {
         {kind === "ec" && form.action === "gabung" && <label>Digabung ke<select value={form.into} onChange={(e) => set("into")(e.target.value)}><option value="" disabled>Pilih EC</option>{data.ec.filter((e) => e.ec_id !== item.ec_id).map((e) => <option key={e.ec_id} value={e.ec_id}>{e.ec_name}</option>)}</select></label>}
         {kind === "add" && <fieldset><legend>Untuk kebutuhan</legend><div className="options">{data.cr.map((c) => <label key={c.cr_id}><input type="checkbox" checked={form.origin_cr_ids.includes(c.cr_id)} onChange={() => toggle("origin_cr_ids", c.cr_id)} />{c.cr_label}</label>)}</div></fieldset>}
         {kind === "grup" && <fieldset><legend>Yang harus dipisah menjadi EC sendiri</legend><div className="options">{item.member_ids.map((u) => <label key={u}><input type="checkbox" checked={form.out.includes(u)} onChange={() => toggle("out", u)} />{unique[u].ec_name}</label>)}</div></fieldset>}
-        {kind === "skor" && <Choices legend={`Skor yang tepat (AI: ${item.score})`} name="score" options={SCORES} value={form.score} set={set("score")} skip={item.score} />}
+        {(kind === "skor" || kind === "nol") && <Choices legend={kind === "nol" ? `Nilai yang dipakai (sekarang: ${before})` : `Skor yang tepat (AI: ${before})`} name="score" options={SCORES} value={form.score} set={set("score")} skip={before} />}
         {(kind === "arah" || newLink) && <Choices legend={kind === "arah" ? `Arah yang tepat (AI: ${item.direction})` : "Arah perbaikannya"} name="direction" options={DIRECTIONS} value={form.direction} set={set("direction")} skip={kind === "arah" ? item.direction : undefined} />}
         {kind === "atap" && <Choices legend={`Bila EC pertama naik, EC kedua (AI: ${sign(item.technical_correlation)})`} name="correlation" options={CORRELATIONS} value={form.correlation} set={set("correlation")} skip={item.technical_correlation} />}
-        {kind !== "add" && <label>Mengapa jawaban AI tidak tepat?<select value={form.reason} onChange={(e) => set("reason")(e.target.value)}><option value="" disabled>Pilih alasan</option>{Object.entries(data.reasons[kind]).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
-        <label>{unsupported ? "Dasar penilaian Anda (wajib, karena tidak ada dokumennya)" : "Penjelasan (opsional)"}<textarea name="why" rows={2} value={form.why} onChange={(e) => set("why")(e.target.value)} /></label>
+        {kind !== "add" && <label>{kind === "nol" ? "Atas dasar apa?" : "Mengapa jawaban AI tidak tepat?"}<select value={form.reason} onChange={(e) => set("reason")(e.target.value)}><option value="" disabled>Pilih alasan</option>{Object.entries(data.reasons[kind]).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>}
+        <label>{cited ? "Kutipan dan halamannya (wajib)" : unsupported ? "Dasar penilaian Anda (wajib, karena tidak ada dokumennya)" : "Penjelasan (opsional)"}<textarea name="why" rows={2} value={form.why} onChange={(e) => set("why")(e.target.value)} /></label>
         <Alert>{error}</Alert>
         <div className="row"><button className="primary" disabled={busy}>Simpan</button><button type="button" onClick={close}>Batal</button></div>
       </form>

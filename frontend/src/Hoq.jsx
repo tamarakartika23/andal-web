@@ -15,7 +15,7 @@ const MODELS = [["ekstraksi_ec", "Ekstraksi EC"], ["relasi_ec", "Relasi antar-EC
 const SUBSTAGE = {
   indeks: "Membaca dokumen (embedding)", retrieval: "Mencari potongan yang relevan", ekstraksi_ec: "Mencari EC", verifikasi_kutipan: "Memeriksa kutipan", exact_deduplication: "Menggabungkan yang identik",
   relasi_ec: "Membandingkan pasangan EC", pengelompokan: "Mengelompokkan", wakil_ec: "Memilih rumusan wakil", master_ec: "Menyusun Master EC",
-  joint: "Menilai hubungan dan arah", agregasi_arah: "Merangkum arah per EC", atap: "Menilai korelasi antar-EC", interaksi_desain: "Menghitung sinergi dan trade-off", technical_prioritization: "Menghitung prioritas teknis", koreksi_manusia: "Menerapkan koreksi manusia",
+  joint: "Menilai hubungan dan arah", usulan_nol: "Memeriksa sel tanpa bukti dokumen", terapkan_usulan_nol: "Menerapkan usulan 0", agregasi_arah: "Merangkum arah per EC", atap: "Menilai korelasi antar-EC", interaksi_desain: "Menghitung sinergi dan trade-off", technical_prioritization: "Menghitung prioritas teknis", koreksi_manusia: "Menerapkan koreksi manusia",
 };
 const KIND = { llm: "Panggilan AI", embedding: "Embedding", retrieval: "Pencarian", deterministic: "Dihitung kode", human: "Penilaian manusia" };
 export const MODULE = { ec: "EC Discovery", mapping: "Mapping CR–EC", roof: "Atap", priority: "Prioritas teknis" };
@@ -485,7 +485,7 @@ function Marked({ text, quotes }) {
   return <>{out}{text.slice(end)}</>;
 }
 
-const PROMPT_NAMES = { ekstraksi_ec: "Ekstraksi EC", relasi_ec: "Relasi antar-EC", wakil_ec: "Rumusan wakil", joint: "Hubungan dan arah", atap: "Atap" };
+const PROMPT_NAMES = { ekstraksi_ec: "Ekstraksi EC", relasi_ec: "Relasi antar-EC", wakil_ec: "Rumusan wakil", joint: "Hubungan dan arah", usulan_nol: "Usulan 0", atap: "Atap" };
 
 export function EcPrompts({ run }) {
   const { log, chooser, error, none } = useEc(run);

@@ -1,4 +1,7 @@
-"""Modul 3: relasi dan arah CR–EC dalam satu panggilan per pasangan, lalu agregasi arah per EC oleh kode."""
+"""Modul 3: relasi dan arah CR–EC dalam satu panggilan per pasangan, lalu agregasi arah per EC oleh kode.
+
+Skor 9/3/1 hanya dari dokumen. Sel yang tidak dibahas dokumen (N/A) ditanyakan sekali lagi dengan prompt terpisah: bila AI tidak menemukan mekanisme
+langsung maupun tidak langsung, selnya menjadi usulan 0 (source "reasoning") dan langsung dihitung sampai diperiksa manusia (keputusan 57-59)."""
 from . import evidence, prompting, retrieval
 from .ec import text
 
@@ -62,10 +65,32 @@ def run(engine, product, crs, ecs, index):
             out.append(cell)
         return out
     result = engine.step("verifikasi_kutipan", cells, len(answers))
+    empty = {f"{c['cr_id']}_{c['ec_id']}": c for c in result if c["score"] == "N/A"}
+    proposals = engine.map("usulan_nol", {k: (prompting.fill("usulan_nol", nama_produk=product, cr=pairs[k][0]["cr_label"], ec=text(pairs[k][1])), check_proposal) for k in empty}, prompting.SCHEMAS["usulan_nol"], prompting.VERSIONS["usulan_nol"])
+    engine.step("terapkan_usulan_nol", lambda: [propose(empty[k], p) for k, p in proposals.items()], len(proposals))
     engine.save("cells", result)
     directions = engine.step("agregasi_arah", lambda: aggregate(result, [e["ec_id"] for e in ecs]), len(result))
     engine.save("ec_directions", directions)
     return counts(result, directions, len(crs))
+
+
+def check_proposal(answer):
+    if not answer["reason"].strip() or not (answer["direct_path"].strip() and answer["indirect_path"].strip()):
+        raise ValueError("Mekanisme langsung dan tidak langsung harus dipertimbangkan")
+    return answer
+
+
+def propose(cell, proposal):
+    """Tempelkan usulan pada sel tanpa bukti dokumen. "mungkin_ada" tetap N/A."""
+    cell["proposal"] = proposal
+    if proposal["status"] == "tidak_ada_mekanisme":
+        cell |= {"score": "0", "source": "reasoning", "flags": ["usulan 0 dari penalaran AI, bukan dari dokumen"]}
+    return cell
+
+
+def document_score(cell):
+    """Skor menurut dokumen saja, tanpa usulan 0."""
+    return "N/A" if "proposal" in cell else cell["score"]
 
 
 def flags(cell):
@@ -78,4 +103,4 @@ def flags(cell):
 def counts(result, directions, crs):
     count = lambda v: sum(c["score"] == v for c in result)
     return {"cr": crs, "ec": len(directions), "cells": len(result), **{f"score_{v}": count(v) for v in KNOWN}, "not_available": count("N/A"), "proxy": sum(c["score"] in RELATED and c["outcome_type"] == "proksi" for c in result),
-            "direction_unknown": sum(d["direction"] == "?" for d in directions), "direction_conflict": sum(d["direction"] == "conflict" for d in directions), "human": sum("human" in c for c in result)}
+            "direction_unknown": sum(d["direction"] == "?" for d in directions), "direction_conflict": sum(d["direction"] == "conflict" for d in directions), "human": sum("human" in c for c in result), "proposed_zero": sum(c["source"] == "reasoning" for c in result)}

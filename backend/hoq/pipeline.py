@@ -100,7 +100,7 @@ def estimate(analysis_id, module, refs):
         limit = ec.ALL_PAIRS_LIMIT * (ec.ALL_PAIRS_LIMIT - 1) // 2
         return {"calls": n_cr, "extra": f"ditambah paling banyak {-(-limit // ec.PAIRS_PER_CALL)} panggilan relasi EC dan beberapa panggilan rumusan wakil", "cr": n_cr}
     if module == "mapping":
-        return {"calls": n_cr * n_ec, "cr": n_cr, "ec": n_ec, "cr_ec_pairs": n_cr * n_ec, "ec_ec_pairs": n_ec * (n_ec - 1) // 2}
+        return {"calls": n_cr * n_ec, "extra": "ditambah satu panggilan usulan 0 untuk setiap sel yang tidak dibahas dokumen", "cr": n_cr, "ec": n_ec, "cr_ec_pairs": n_cr * n_ec, "ec_ec_pairs": n_ec * (n_ec - 1) // 2}
     if module == "roof":
         return {"calls": n_ec * (n_ec - 1) // 2, "ec": n_ec, "ec_ec_pairs": n_ec * (n_ec - 1) // 2}
     return {"calls": 0}

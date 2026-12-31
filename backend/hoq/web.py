@@ -289,7 +289,7 @@ def _from(analysis_id, module, **refs):
 
 def _step(analysis_id, module, refs, found):
     stage = engine.STAGE_MODELS[module][0]
-    return {"refs": refs, "stage": stage, "calls": pipeline.estimate(analysis_id, module, refs)["calls"], "average_usd": {k: pipeline.average_cost(stage, m["model"]) for k, m in cfg.CATALOG.items()},
+    return {"refs": refs, "stages": engine.STAGE_MODELS[module], "calls": pipeline.estimate(analysis_id, module, refs)["calls"], "average_usd": {k: pipeline.average_cost(stage, m["model"]) for k, m in cfg.CATALOG.items()},
             "runs": [_summary(m) for m in found]}
 
 
@@ -299,7 +299,7 @@ def house(analysis_id: str, ec_run: str, mapping: str = ""):
     info, ecs = pipeline.get(analysis_id), engine.output(analysis_id, ec_run, "master_ec")
     out = {"analysis": info, "ec_run": ec_run, "cr": runs.read_json(engine.analysis_folder(analysis_id) / "cr.json")["items"], "ec": ecs, "documents": {d["doc_id"]: d for d in history.documents(analysis_id)},
            "documents_here": any(p["product_id"] == info["product_id"] for p in products.list_products()), "default_model": pipeline.DEFAULT_MODEL,
-           "steps": {}, "mapping_run": None, "roof_run": None, "priority_run": None, "cells": [], "directions": [], "pairs": None, "priority": None}
+           "steps": {}, "mapping_run": None, "roof_run": None, "priority_run": None, "cells": [], "directions": [], "pairs": None, "priority": None, "unreviewed_zero": 0}
     if not ecs:
         return out
     maps = _from(analysis_id, "mapping", ec=ec_run)
@@ -311,6 +311,7 @@ def house(analysis_id: str, ec_run: str, mapping: str = ""):
         return out
     chosen = mapping or done[0]
     out |= {"mapping_run": chosen, "cells": engine.output(analysis_id, chosen, "cells"), "directions": engine.output(analysis_id, chosen, "ec_directions")}
+    out["unreviewed_zero"] = review.zero_status(analysis_id, chosen, out["cells"])
     roofs = _from(analysis_id, "roof", ec=ec_run, mapping=chosen)
     out["steps"]["roof"] = _step(analysis_id, "roof", {"ec": ec_run, "mapping": chosen}, roofs)
     finished = lambda found: next((m["module_run_id"] for m in found if m["status"] == "done"), None)
@@ -348,7 +349,7 @@ def house_csv(analysis_id: str, ec_run: str, table: str, mapping: str = ""):
     cr, ec, docs = {c["cr_id"]: c["cr_label"] for c in x["cr"]}, {e["ec_id"]: e["ec_name"] for e in x["ec"]}, x["documents"]
     bukti = lambda e, awal="": {awal + k: v for k, v in _flat(e, docs).items()} if e else {}
     if table == "hubungan_cr_ec":
-        rows = [{"cr_id": c["cr_id"], "cr": cr[c["cr_id"]], "ec_id": c["ec_id"], "ec": ec[c["ec_id"]], **{k: c[k] for k in ("score", "score_llm", "direction", "direction_llm", "outcome_type", "evidence_type", "relationship_rationale", "direction_rationale", "relationship_issues", "direction_issues", "flags", "source")}, "manusia": c.get("human", ""),
+        rows = [{"cr_id": c["cr_id"], "cr": cr[c["cr_id"]], "ec_id": c["ec_id"], "ec": ec[c["ec_id"]], **{k: c[k] for k in ("score", "score_llm", "direction", "direction_llm", "outcome_type", "evidence_type", "relationship_rationale", "direction_rationale", "relationship_issues", "direction_issues", "flags", "source")}, "usulan_nol": c.get("proposal", ""), "status_usulan_nol": c.get("zero", ""), "manusia": c.get("human", ""),
                  **bukti(c["relationship_evidence"]), **bukti(c["direction_evidence"], "arah_")} for c in x["cells"]]
     elif table == "atap":
         rows = [{"ec_a": p["ec_a"], "nama_a": ec[p["ec_a"]], "ec_b": p["ec_b"], "nama_b": ec[p["ec_b"]], **{k: p[k] for k in ("technical_correlation", "technical_correlation_llm", "design_interaction", "interaction_basis", "condition", "rationale", "issues", "source")}, "manusia": p.get("human", ""), **bukti(p["evidence"])} for p in x["pairs"] or []]

@@ -105,7 +105,7 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
 
 export const Mapping = (props) => (
   <ModulePage {...props} module="mapping" title="Mapping CR–EC" intro="Kekuatan hubungan setiap kebutuhan pelanggan dengan setiap EC, dan arah perbaikannya." stepTitle="Jalankan mapping"
-    text={(d) => `${number(d.cr.length)} CR × ${number(d.ec.length)} EC. Satu panggilan menilai skor (9/3/1/0/N/A) dan arah. Prioritas teknis dihitung otomatis setelahnya, tanpa AI.`} />
+    text={(d) => `${number(d.cr.length)} CR × ${number(d.ec.length)} EC. Satu panggilan menilai skor (9/3/1/0/N/A) dan arah dari dokumen. Untuk sel yang tidak dibahas dokumen, AI lalu mencari mekanismenya; bila tidak ada, ia mengusulkan 0. Prioritas teknis dihitung otomatis setelahnya, tanpa AI.`} />
 );
 
 export const Roof = (props) => (
@@ -131,12 +131,12 @@ function Step({ module, step, done, title, text, status, data, disabled, correct
                 {Object.entries(status?.models ?? {}).map(([key, m]) => <option key={key} value={key}>{m.name}</option>)}
               </select>
             </label>
-            <button className={done ? "" : "primary"} disabled={disabled || !status?.key_set} onClick={() => run({ approved_calls: step.calls, refs: step.refs, models: { [step.stage]: model } })}>
+            <button className={done ? "" : "primary"} disabled={disabled || !status?.key_set} onClick={() => run({ approved_calls: step.calls, refs: step.refs, models: Object.fromEntries(step.stages.map((s) => [s, model])) })}>
               {done ? "Jalankan dengan model ini" : `Setujui ${number(step.calls)} panggilan dan jalankan`}
             </button>
           </div>
           <p className="muted small">
-            {number(step.calls)} panggilan. {average != null ? `Perkiraan ${usd(average * step.calls)}, dari rata-rata log di komputer ini.` : "Biaya dengan model ini belum pernah tercatat di komputer ini."}
+            {number(step.calls)} panggilan{module === "mapping" && ", ditambah satu untuk setiap sel yang tidak dibahas dokumen"}. {average != null ? `Perkiraan ${usd(average * step.calls)}, dari rata-rata log di komputer ini.` : "Biaya dengan model ini belum pernah tercatat di komputer ini."}
             {done && " Bila model dan inputnya sama, hasil yang ada dipakai lagi tanpa biaya."}
             {!done && corrected && " Pasangan yang EC-nya tidak berubah memakai jawaban lama, jadi biayanya lebih kecil dari perkiraan."}
           </p>
@@ -179,11 +179,12 @@ export function House({ run }) {
                 {data.pairs && <a download href={file("atap.csv")}>CSV atap</a>}<a download href={file("prioritas_teknis.csv")}>CSV prioritas</a>
               </p>
             </div>
+            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/mapping`}>Periksa</a></p>}
             {human > 0 && <p className="notice warn">{number(human)} sel dikoreksi manusia, ditandai M. Klik selnya untuk melihat jawaban AI semula dan alasannya.</p>}
             {!data.pairs && <p className="notice warn">Atap belum dinilai. <a href={`#/run/${run.id}/atap`}>Jalankan atap</a></p>}
             <div className="scroll"><Matrix data={data} open={open} pick={(x) => setOpen(open?.key === x.key ? null : x)} /></div>
             <dl className="hoq-key">
-              <div><dt>Hubungan</dt><dd>9 kuat · 3 sedang · 1 lemah · 0 tidak ada · N/A belum ada bukti · <b>P</b> bukti proksi · <b>M</b> penilaian manusia</dd></div>
+              <div><dt>Hubungan</dt><dd>9 kuat · 3 sedang · 1 lemah · 0 tidak ada · N/A belum ada bukti · <b>0*</b> usulan AI, belum diperiksa · <b>P</b> bukti proksi · <b>M</b> penilaian manusia</dd></div>
               <div><dt>Arah</dt><dd>↑ naikkan · ↓ turunkan · ◇ optimum · ? belum diketahui · ⇅ berlawanan antar-CR</dd></div>
               <div><dt>Atap</dt><dd>+ ikut naik · − turun · 0 tidak terkait · ? belum diketahui · <b>S</b> sinergi · <b>T</b> trade-off</dd></div>
             </dl>
@@ -270,8 +271,8 @@ function Matrix({ data, open, pick }) {
               return (
                 <g key={e.ec_id} {...button(c.cr_id + e.ec_id, `${c.cr_label} dan ${e.ec_name}: ${v.score}`, { cell: v })}>
                   <rect className={"cell s" + v.score.replace("/", "")} x={left(j) + 4} y={y + 5} width={W - 8} height={H - 10} rx={5} />
-                  <text className="score" x={left(j) + W / 2} y={y + H / 2 + 6}>{v.score}</text>
-                  {v.human && <text className="by-human" x={left(j) + 15} y={y + 20}>M</text>}
+                  <text className="score" x={left(j) + W / 2} y={y + H / 2 + 6}>{v.zero === "proposed" ? "0*" : v.score}</text>
+                  {(v.human || v.zero === "confirmed") && <text className="by-human" x={left(j) + 15} y={y + 20}>M</text>}
                   {isProxy(v) && <text className="proxy" x={left(j) + W - 15} y={y + 20}>P</text>}
                 </g>
               );
@@ -293,6 +294,15 @@ function Matrix({ data, open, pick }) {
   );
 }
 
+/** Mekanisme yang dipertimbangkan AI pada sel tanpa bukti dokumen. */
+export const Proposal = ({ value }) => (
+  <dl className="proposal">
+    <div><dt>Mekanisme langsung</dt><dd>{value.direct_path}</dd></div>
+    <div><dt>Tidak langsung</dt><dd>{value.indirect_path}</dd></div>
+    <div><dt>Kesimpulan</dt><dd>{value.reason}</dd></div>
+  </dl>
+);
+
 function Detail({ open, data, close }) {
   const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
   const ec = Object.fromEntries(data.ec.map((e) => [e.ec_id, e]));
@@ -302,10 +312,12 @@ function Detail({ open, data, close }) {
     return (
       <div className="hoq-detail">
         {head(`${cr[c.cr_id]} × ${ec[c.ec_id].ec_name}`)}
-        <p><b>{c.score}</b> · {STRENGTH[c.score]}{c.direction && <> · Arah <b>{c.direction}</b> {DIRECTION[c.direction].toLowerCase()}</>}</p>
+        <p><b>{c.score}</b> · {c.source === "reasoning" ? "Tidak ada mekanisme, menurut penalaran AI" : c.source === "human" && c.score === "0" ? "Tidak ada hubungan, menurut penilaian manusia" : STRENGTH[c.score]}{c.direction && <> · Arah <b>{c.direction}</b> {DIRECTION[c.direction].toLowerCase()}</>}</p>
         {Object.entries(c.human ?? {}).map(([k, h]) => <p key={k} className="fix-note"><strong>{k === "score" ? "Skor" : "Arah"} dari {h.by.role}{h.by.info && ` (${h.by.info})`}</strong>, semula {h.before}. {h.why}</p>)}
+        {c.zero && <p className="fix-note">{c.zero === "confirmed" ? "Usulan 0 ini sudah disahkan manusia." : "Usulan 0 ini belum diperiksa manusia."}</p>}
         {c.flags.map((f) => <p key={f} className="notice warn">{f[0].toUpperCase() + f.slice(1)}.</p>)}
         {c.mechanism && <p>Mekanisme: {c.mechanism}</p>}
+        {c.proposal && <Proposal value={c.proposal} />}
         <p>Alasan skor dari AI: {c.relationship_rationale}</p>
         {c.score_llm !== c.score && c.relationship_issues.length > 0 && <p className="notice warn">AI memberi {c.score_llm}, tetapi kode menolaknya: {c.relationship_issues.join(", ")}.</p>}
         {c.relationship_evidence && <ul className="evidence"><Quote e={{ ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} note="bukti skor" /></ul>}
@@ -347,7 +359,7 @@ function Ranking({ data }) {
   const peak = Math.max(...ranked.map((r) => r.relative), 0.0001);
   return (
     <section className="card">
-      <h2>Peringkat prioritas teknis</h2>
+      <h2>Peringkat prioritas teknis{data.unreviewed_zero > 0 && " (sementara)"}</h2>
       <p className="muted">Jumlah Opportunity × skor hubungan. Hanya EC yang semua selnya diketahui yang diperingkat.</p>
       {data.priority.note && <p className="notice warn">{data.priority.note}</p>}
       {ranked.length > 0 && <ol className="ranking">{ranked.map((r) => <li key={r.ec_id}><span>{r.rank}. {names[r.ec_id]}</span><i><b style={{ width: `${(100 * r.relative) / peak}%` }} /></i><strong>{percent(r.relative, 1)}</strong></li>)}</ol>}
@@ -370,7 +382,7 @@ export function HouseEvaluation({ run }) {
   const path = base?.replace("/hoq/ec-", "/evaluation/ec-");
   const { data, error: failed } = useData(house?.ec.length ? path + query : null);
   const sections = data ? Object.entries(data.sections).filter(([, s]) => s.total) : [];
-  const page = { ec: "master", grup: "master", skor: "mapping", arah: "mapping", atap: "atap" };
+  const page = { ec: "master", grup: "master", skor: "mapping", nol: "mapping", arah: "mapping", atap: "atap" };
   return (
     <>
       <PageHead label="HOUSE OF QUALITY" title="Evaluasi HoQ" intro="Ringkasan penilaian manusia atas EC, mapping, dan atap.">
@@ -395,7 +407,7 @@ export function HouseEvaluation({ run }) {
           </section>
           <div className="split">
             <section className="card">
-              <h2>Skor hubungan AI dan manusia</h2>
+              <h2>Skor menurut dokumen: AI dan manusia</h2>
               <p className="muted small">Baris = skor AI, kolom = skor manusia. Hijau berarti sama.</p>
               <div className="scroll">
                 <table className="matrix dense">
