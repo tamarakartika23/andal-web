@@ -238,7 +238,15 @@ class WebTest(unittest.TestCase):
         mark(e, f"grup:{air}", {"v": "no", "out": members, "reason": "beda_besaran"}, 400)      # tidak boleh memisah semuanya
         mark(e, f"grup:{air}", {"v": "no", "out": members[1:], "reason": "beda_besaran"})
         mark(e, f"ec:{tank}", {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"})
+        tick = lambda ec, value=True, code=200: self.post(f"{a}/review/{e}/finished", {"ec_id": ec, "value": value}, code)
+        tick(power, code=400)      # belum ditandai
+        tick(air, code=400)      # penggabungannya sudah ditandai, EC-nya belum
         mark(e, f"ec:{power}", {"v": "ok"})
+        self.assertEqual((tick(power)["finished"], tick(tank)["finished"], tick(tank, False)["finished"]), ([power], sorted([power, tank]), [power]))
+        self.assertEqual(mark(e, f"ec:{power}", None)["finished"], [])
+        mark(e, f"ec:{power}", {"v": "ok"})
+        tick(power)
+        self.assertEqual(self.get(f"{a}/evaluation/{e}")["finished"], 1)
         extra = {"ec_name": "tingkat kebisingan", "ec_definition": "tekanan suara", "measurement_object": "kipas", "unit": "dB", "origin_cr_ids": [COOL]}
         self.post(f"{a}/review/{e}/added", {"items": [extra], "by": by}, 400)      # dasar wajib
         self.post(f"{a}/review/{e}/added", {"items": [extra | {"why": "keluhan umum"}], "by": by})

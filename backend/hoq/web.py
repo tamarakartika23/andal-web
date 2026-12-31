@@ -390,6 +390,17 @@ def add_ec(analysis_id: str, run_id: str, body: Added):
         return review.set_added(analysis_id, run_id, body.items, body.by)
 
 
+class Finished(BaseModel):
+    ec_id: str
+    value: bool
+
+
+@router.post("/analysis/{analysis_id}/review/{run_id}/finished")
+def finish_ec(analysis_id: str, run_id: str, body: Finished):
+    with _lock:
+        return review.set_finished(analysis_id, run_id, body.ec_id, body.value)
+
+
 @router.post("/analysis/{analysis_id}/review/{run_id}/corrected")
 def create_corrected(analysis_id: str, run_id: str):
     with runs._lock:

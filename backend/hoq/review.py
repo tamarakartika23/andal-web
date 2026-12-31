@@ -1,6 +1,6 @@
 """Pemeriksaan hasil HoQ oleh manusia, dan versi terkoreksinya. Keluaran otomatis tidak pernah diubah.
 
-pemeriksaan.json di folder run modul = {"updated", "marks": {kunci: tanda}, "added": [EC tambahan]}. Tanda selalu melekat pada run otomatis,
+pemeriksaan.json di folder run modul = {"updated", "marks": {kunci: tanda}, "added": [EC tambahan], "finished": [ec_id yang selesai diperiksa]}. Tanda selalu melekat pada run otomatis,
 juga ketika versi terkoreksinya yang sedang dibuka. Kunci tanda:
   ec:<ec_id>            {"v", "action": ubah|keluarkan|gabung, ...}   ubah = field EC baru, gabung = {"into": ec_id}
   grup:<ec_id>          {"v", "out": [unique_id yang dipisah]}         hanya EC gabungan
@@ -15,7 +15,7 @@ from .. import evaluation, runs
 from ..runs import UserError
 from . import engine, history, mapping, pipeline, products, roof
 
-EMPTY = {"updated": "", "marks": {}, "added": []}
+EMPTY = {"updated": "", "marks": {}, "added": [], "finished": []}
 ROLES = {"peneliti": "Peneliti", "pakar": "Pakar"}
 SCORES, DIRECTIONS, CORRELATIONS = ("9", "3", "1", "0", "N/A"), ("↑", "↓", "◇", "?"), ("+", "-", "0", "?")
 FIELDS = ("ec_name", "ec_definition", "measurement_object", "unit")
@@ -170,7 +170,7 @@ def set_mark(analysis_id, run_id, key, mark, by=None):
     marks = dict(saved["marks"])
     if mark is None:
         marks.pop(key, None)
-        return store(analysis_id, origin, saved | {"marks": marks})
+        return store(analysis_id, origin, saved | {"marks": marks, "finished": [e for e in saved["finished"] if e != key.split(":", 1)[1]]})      # EC yang tandanya dihapus belum selesai lagi
     if mark.get("v") not in ("ok", "no", "hm"):
         raise UserError("Penilaian tidak dikenal.")
     kind, item = key.split(":", 1)
@@ -184,6 +184,19 @@ def set_mark(analysis_id, run_id, key, mark, by=None):
         value |= fix | {"reason": mark["reason"], "why": why}
     marks[key] = value
     return store(analysis_id, origin, saved | {"marks": marks})
+
+
+def set_finished(analysis_id, run_id, ec_id, value):
+    """Centang satu EC sebagai selesai diperiksa. Semua penilaiannya, termasuk penggabungan, harus sudah ditandai."""
+    origin = root(analysis_id, run_id)
+    data, saved = content(analysis_id, origin), load(analysis_id, origin)
+    mine = [k for k in keys(data) if k in (f"ec:{ec_id}", f"grup:{ec_id}")]
+    if not mine:
+        raise UserError("EC tidak dikenal.")
+    if value and any(k not in saved["marks"] for k in mine):
+        raise UserError("Tandai dulu EC ini" + (" dan penggabungannya." if len(mine) > 1 else "."))
+    done = [e for e in saved["finished"] if e != ec_id] + ([ec_id] if value else [])
+    return store(analysis_id, origin, saved | {"finished": sorted(done)})
 
 
 def set_added(analysis_id, run_id, items, by=None):
@@ -374,13 +387,14 @@ def create_corrected(analysis_id, run_id):
 
 def compute(analysis_id, run_ids):
     """Persetujuan per bagian atas keluaran otomatis. Tanda yang terbawa dari run sebelumnya tidak dihitung dua kali."""
-    rows, matrix, roles, added = {s: [] for s in SECTIONS}, [[0] * 5 for _ in SCORES], {}, []
+    rows, matrix, roles, added, finished = {s: [] for s in SECTIONS}, [[0] * 5 for _ in SCORES], {}, [], 0
     cr = {c["cr_id"]: c["cr_label"] for c in runs.read_json(engine.analysis_folder(analysis_id) / "cr.json")["items"]}
     for run_id in filter(None, run_ids):
         origin = root(analysis_id, run_id)
         data, saved = content(analysis_id, origin), load(analysis_id, origin)
         ec, unique = {e["ec_id"]: e for e in data["ec"]}, {u["unique_id"]: u["ec_name"] for u in data.get("unique", [])}
         added += saved["added"]
+        finished += len(saved["finished"])
         items = {f"{x['cr_id']}_{x['ec_id']}" if "cr_id" in x else f"{x['ec_a']}_{x['ec_b']}": x for x in data.get("cells") or data.get("pairs") or []}
         for key in keys(data):
             kind, item = key.split(":", 1)
@@ -413,7 +427,7 @@ def compute(analysis_id, run_ids):
             if x["reason"]:
                 count[s, x["reason"]] = count.get((s, x["reason"]), 0) + 1
     return {"sections": sections, "matrix": matrix, "scores": SCORES, "roles": {ROLES[k]: n for k, n in roles.items()}, "reasons": [{"section": SECTIONS[s], "label": r, "n": n} for (s, r), n in sorted(count.items(), key=lambda x: -x[1])],
-            "added": [{**{k: x[k] for k in (*FIELDS, "why")}, "cr": "; ".join(cr[c] for c in x["origin_cr_ids"]), "role": ROLES[x["by"]["role"]]} for x in added], "rows": rows, "any": bool(roles or added)}
+            "added": [{**{k: x[k] for k in (*FIELDS, "why")}, "cr": "; ".join(cr[c] for c in x["origin_cr_ids"]), "role": ROLES[x["by"]["role"]]} for x in added], "rows": rows, "finished": finished, "any": bool(roles or added)}
 
 
 def excel(analysis_id, run_ids):

@@ -390,7 +390,7 @@ export function HouseEvaluation({ run }) {
           <section className="card">
             <h2>Persetujuan di setiap bagian</h2>
             <p className="muted small">Persen di sini termasuk Tinjau ulang, jadi bisa lebih kecil daripada kotak di atas.</p>
-            {sections.map(([key, s]) => <div key={key}><StageBar label={s.label} stage={s} />{s.ok + s.no + s.hm === 0 && <p className="muted small">Belum ditandai. <a href={`#/run/${run.id}/${page[key]}`}>Periksa</a></p>}{s.carried > 0 && <p className="muted small">{number(s.carried)} tanda terbawa dari pemeriksaan sebelumnya dan tidak dihitung lagi.</p>}</div>)}
+            {sections.map(([key, s]) => <div key={key}><StageBar label={s.label} stage={s} />{key === "ec" && <p className="muted small">{number(data.finished)} dari {number(s.total)} EC selesai diperiksa.</p>}{s.ok + s.no + s.hm === 0 && <p className="muted small">Belum ditandai. <a href={`#/run/${run.id}/${page[key]}`}>Periksa</a></p>}{s.carried > 0 && <p className="muted small">{number(s.carried)} tanda terbawa dari pemeriksaan sebelumnya dan tidak dihitung lagi.</p>}</div>)}
             <p className="key">{VERDICTS.map(([v, label]) => <span key={v}><i className={v} />{label}</span>)}</p>
           </section>
           <div className="split">

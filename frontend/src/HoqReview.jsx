@@ -33,7 +33,8 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
   const [busy, setBusy] = useState(false);
   if (!loaded) return loadError ? <Alert>{loadError}</Alert> : <p className="muted">Memuat...</p>;
   const data = { ...loaded, ...saved };
-  const { marks, added, keys, module } = data;
+  const { marks, added, finished, keys, module } = data;
+  const allDone = module === "ec" && finished.length === data.ec.length;
   const count = (v) => keys.filter((k) => marks[k]?.v === v).length;
   const [ok, no, hm] = ["ok", "no", "hm"].map(count);
   const changes = no + added.length;
@@ -43,8 +44,8 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
 
   const send = async (path, body) => {
     try {
-      const { marks, added } = await post(`${base}/${path}`, { ...body, by });
-      setSaved({ marks, added });
+      const { marks, added, finished } = await post(`${base}/${path}`, { ...body, by });
+      setSaved({ marks, added, finished });
       setError("");
       return "";
     } catch (e) {
@@ -87,6 +88,11 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
             {vote(`grup:${e.ec_id}`, "Penggabungannya", { kind: "grup", item: e, unique }, (m) => `Dipisah: ${m.out.map((u) => `“${unique[u].ec_name}”`).join(", ")}.`)}
           </>
         )}
+        <label className="check finish">
+          <input type="checkbox" checked={finished.includes(e.ec_id)} disabled={[`ec:${e.ec_id}`, `grup:${e.ec_id}`].some((k) => keys.includes(k) && !marks[k])}
+            onChange={async (x) => setError(await send("finished", { ec_id: e.ec_id, value: x.target.checked }))} />
+          EC ini selesai diperiksa
+        </label>
       </section>
     ));
   } else if (module === "mapping") {
@@ -127,7 +133,8 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
           <label className="row">Tampilkan<select style={{ width: "auto" }} value={filter} onChange={(e) => setFilter(e.target.value)}>{FILTERS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>
         </div>
         <div className="meter" aria-hidden="true"><i className="ok" style={width(ok)} /><i className="no" style={width(no)} /><i className="hm" style={width(hm)} /></div>
-        <p className="muted small">{number(ok)} setuju · {number(no)} tidak setuju · {number(hm)} tinjau ulang{added.length > 0 && ` · ${number(added.length)} EC ditambahkan`} · <a href={evaluation}>Lihat Evaluasi HoQ</a></p>
+        <p className="muted small">{number(ok)} setuju · {number(no)} tidak setuju · {number(hm)} tinjau ulang{added.length > 0 && ` · ${number(added.length)} EC ditambahkan`}{module === "ec" && ` · ${number(finished.length)} dari ${number(data.ec.length)} EC selesai diperiksa`} · <a href={evaluation}>Lihat Evaluasi HoQ</a></p>
+        {allDone && <p className="notice good" role="status">✓ Semua EC selesai diperiksa.</p>}
         <div className="row bottom">
           <label>Penilai<select className="role" value={by.role} onChange={(e) => reviewer({ ...by, role: e.target.value })}>{Object.entries(data.roles).map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>
           <label className="grow">{by.role === "pakar" ? "Bidang dan pengalaman" : "Keterangan (opsional)"}<input value={by.info} maxLength={200} onChange={(e) => reviewer({ ...by, info: e.target.value })} placeholder={by.role === "pakar" ? "misalnya produksi alas kaki, 10 tahun" : ""} /></label>
