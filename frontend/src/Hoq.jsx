@@ -136,7 +136,7 @@ export function Documents({ run }) {
   const failed = queue.filter((q) => q.error);
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Dokumen teknis" intro="Sumber engineering characteristics. Unggah dokumen yang membahas kebutuhan pelanggan di bawah.">
+      <PageHead label="EC" title="Dokumen teknis" intro="Sumber engineering characteristics. Unggah dokumen yang membahas kebutuhan pelanggan di bawah.">
         {used.length > 0 && state.source.items.length > 0 && <a className="button primary" href={`#/run/${run.id}/ec`}>Lanjut ke EC Discovery</a>}
       </PageHead>
       <Alert>{error}</Alert>
@@ -291,7 +291,7 @@ export function EcRun({ run, status, setStatus }) {
   const docs = state?.product?.documents.filter((d) => d.active ?? true).length ?? 0;
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Jalankan EC Discovery" intro="Mencari engineering characteristics (EC) di dokumen teknis untuk setiap kandidat HoQ." />
+      <PageHead label="EC" title="Jalankan EC Discovery" intro="Mencari engineering characteristics (EC) di dokumen teknis untuk setiap kandidat HoQ." />
       <Alert>{error}</Alert>
       {run.status !== "done" && <NotYet />}
       {state && (
@@ -300,7 +300,7 @@ export function EcRun({ run, status, setStatus }) {
           <Job job={job} except="ec" disabled={sending} cancel={() => act("cancel")} />
           <RunStatus module="ec" job={job} last={past[0]} disabled={sending} cancel={() => act("cancel")}>
             {need && past[0]?.analysis.analysis_id !== state.current_analysis && <p className="notice warn">Dokumen atau CR-nya sudah berubah sejak run ini. Jalankan lagi supaya hasilnya memakai yang terbaru.</p>}
-            <a className="button primary" href={`#/run/${run.id}/master`}>Lihat Master EC</a>
+            <p className="row"><a className="button primary" href={`#/run/${run.id}/ekstraksi_ec`}>Baca dan periksa hasil</a><a className="button" href={`#/run/${run.id}/master`}>Lihat Master EC</a></p>
           </RunStatus>
           {!running && (
             <section className="card">
@@ -332,7 +332,7 @@ export function EcRun({ run, status, setStatus }) {
                   </p>
                   {ran && <label className="check"><input type="checkbox" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />Tanya AI dari awal, tanpa memakai jawaban lama (biaya penuh; berguna untuk melihat apakah jawabannya konsisten)</label>}
                   {ran && !fresh && <p className="muted">Bila dokumen, CR, dan modelnya sama, hasil yang ada dipakai lagi tanpa biaya.</p>}
-                  <button className="primary" disabled={sending || !status?.key_set} onClick={() => act("ec", { approved_calls: need.calls, fresh, models: Object.fromEntries(MODELS.map(([s]) => [s, model(s)])) })}>{ran ? "Jalankan ulang" : "Setujui dan jalankan"}</button>
+                  <button className="primary" disabled={sending || !status?.key_set} onClick={() => { remember(run.id, undefined); act("ec", { approved_calls: need.calls, fresh, models: Object.fromEntries(MODELS.map(([s]) => [s, model(s)])) }); }}>{ran ? "Jalankan ulang" : "Setujui dan jalankan"}</button>
                 </>
               )}
             </section>
@@ -393,10 +393,10 @@ export function MasterEc({ run }) {
   const show = { data, crs };
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Engineering characteristics" intro="Master EC, bukti, dan asalnya. Klik nama EC untuk membaca kutipannya.">
+      <PageHead label="EC" title="Engineering characteristics" intro="Master EC, bukti, dan asalnya. Klik nama EC untuk membaca kutipannya.">
         {chooser}
         {data?.master_ec.length > 0 && <a className="button" download href={fileUrl(base + "/master_ec.csv")}>↓ CSV Master EC</a>}
-        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/evaluasi_ec`}>Periksa EC</a>}
+        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/mapping`}>Lanjut ke HoQ</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {none}
@@ -472,7 +472,7 @@ function EcDetail({ ec, data, crs }) {
         <div><dt>Kondisi ukur</dt><dd>{ec.measurement_condition || "Tidak disebutkan"}</dd></div>
         <div><dt>Nilai lebih besar berarti</dt><dd>{ec.scale_orientation === "searah" ? "Karakteristik lebih kuat" : "Karakteristik lebih lemah"}</dd></div>
       </dl>
-      {ec.human && <p className="fix-note"><strong>Koreksi {ec.human.by.role}</strong> (semula: {ec.human.before}). {ec.human.why}</p>}
+      {[].concat(ec.human ?? []).map((h, i) => <p key={i} className="fix-note"><strong>Koreksi {h.by.role}</strong> (semula: {h.before}). {h.why}</p>)}
       {ec.flags.map((f) => <p key={f} className="notice warn">Perlu diperiksa: {f}.</p>)}
       {ec.member_ids.length > 1 && (
         <>
@@ -522,7 +522,7 @@ export function EcPrompts({ run }) {
   const { hoq, log, chooser, error } = useEc(run);
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Prompt EC" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
+      <PageHead label="EC" title="Prompt EC" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
       <Alert>{error}</Alert>
       {run.status !== "done" ? <Templates module="ec" /> : hoq.state && (log ? <ModulePrompts key={log} path={log} /> : <Templates module="ec" />)}
     </>
@@ -554,7 +554,7 @@ export function EcLog({ run }) {
   const { log, chooser, error, none } = useEc(run);
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Execution log EC" intro="Setiap proses, panggilan AI, token, dan biaya di EC Discovery.">
+      <PageHead label="EC" title="Execution log EC" intro="Setiap proses, panggilan AI, token, dan biaya di EC Discovery.">
         {chooser}
         {log && <a className="button" download href={fileUrl(log + "/log.csv")}>↓ CSV log</a>}
       </PageHead>

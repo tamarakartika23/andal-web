@@ -324,7 +324,9 @@ summary { color: var(--accent); }
 .ranking strong { text-align: right; }
 .apart { margin-top: 22px; }
 .waiting-card { opacity: 0.7; }
-.fold { width: 100%; display: flex; justify-content: space-between; background: none; border: 0; color: var(--side-ink); font-size: 0.75rem; letter-spacing: 0.14em; padding: 12px 14px 8px; }
+.fold { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; border-top: 1px solid #355a4c; border-radius: 0; color: #fff; padding: 12px 14px 10px; text-align: left; }
+.fold b { display: block; font-size: 1.0625rem; }
+.fold small { color: var(--side-ink); font-weight: 400; }
 .short { max-width: 460px; }
 .bottom { align-items: flex-end; }
 .bottom .short { flex: 1; }

@@ -12,9 +12,9 @@ import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
 import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
-import { Consolidation, Correlation, Deduplication, Directions, EcRetrieval, EcReview, Extraction, Indexing, Interaction, Joint, MapLog, MapPrompt, MapRetrieval, MapReview, OutputLog, Priority, RelationshipMatrix, RoofLog, RoofPrompt, RoofRetrieval, RoofReview, Rules } from "./HoqStages.jsx";
-import { CorrectedCr, CorrectedEc, CorrectedMapping, CorrectedRoof } from "./Corrected.jsx";
-import { House, HouseEvaluation, Mapping, Roof } from "./House.jsx";
+import { Consolidation, Correlation, Directions, EcRetrieval, Extraction, HoqLog, HoqPrompt, HoqRetrieval, Indexing, Priority, RelationshipMatrix, Rules } from "./HoqStages.jsx";
+import { CorrectedCr, CorrectedEc, CorrectedHoq } from "./Corrected.jsx";
+import { EcEvaluation, House, HouseEvaluation, Mapping, Roof } from "./House.jsx";
 import "./style.css";
 
 const CR_PAGES = [
@@ -39,44 +39,30 @@ const EC_PAGES = [
   ["ec", "▶", "Run EC", EcRun],
   ["retrieval_ec", "⌕", "Evidence retrieval", EcRetrieval],
   ["ekstraksi_ec", "☰", "Ekstraksi EC", Extraction],
-  ["dedup_ec", "≡", "Exact deduplication", Deduplication],
-  ["konsolidasi_ec", "▤", "Semantic consolidation", Consolidation],
+  ["konsolidasi_ec", "▤", "Konsolidasi EC", Consolidation],
   ["master", "◈", "Master EC", MasterEc],
-  ["evaluasi_ec", "✓", "Evaluasi EC", EcReview],
+  ["evaluasi_ec", "✓", "Evaluasi EC", EcEvaluation],
   ["terkoreksi_ec", "↻", "Run versi terkoreksi", CorrectedEc],
   ["log_ec", "◷", "Execution log EC", EcLog],
 ];
-const MAP_PAGES = [
-  ["prompt_map", "❯", "Prompt mapping", MapPrompt],
+const HOQ_PAGES = [
+  ["prompt_hoq", "❯", "Prompt HoQ", HoqPrompt],
   ["mapping", "▶", "Run mapping", Mapping],
-  ["retrieval_map", "⌕", "Evidence retrieval", MapRetrieval],
-  ["joint", "☰", "Joint assessment", Joint],
   ["matriks", "▦", "Relationship matrix", RelationshipMatrix],
   ["arah", "↕", "Direction of improvement", Directions],
-  ["evaluasi_map", "✓", "Evaluasi mapping", MapReview],
-  ["terkoreksi_map", "↻", "Run versi terkoreksi", CorrectedMapping],
-  ["log_map", "◷", "Execution log mapping", MapLog],
-];
-const ROOF_PAGES = [
-  ["prompt_atap", "❯", "Prompt roof", RoofPrompt],
-  ["atap", "▶", "Run roof", Roof],
-  ["retrieval_atap", "⌕", "Evidence retrieval", RoofRetrieval],
+  ["atap", "▶", "Run atap", Roof],
   ["korelasi", "±", "Technical correlation", Correlation],
-  ["interaksi", "⇄", "Design interaction", Interaction],
-  ["evaluasi_atap", "✓", "Evaluasi roof", RoofReview],
-  ["terkoreksi_atap", "↻", "Run versi terkoreksi", CorrectedRoof],
-  ["log_atap", "◷", "Execution log roof", RoofLog],
-];
-const OUTPUT_PAGES = [
+  ["retrieval_hoq", "⌕", "Evidence retrieval", HoqRetrieval],
   ["aturan", "Σ", "Aturan perhitungan", Rules],
   ["prioritas_teknis", "◈", "Technical prioritization", Priority],
   ["hoq", "⌂", "House of Quality", House],
   ["evaluasi_hoq", "✓", "Evaluasi HoQ", HouseEvaluation],
-  ["log_hoq", "◷", "Execution log HoQ", OutputLog],
+  ["terkoreksi_hoq", "↻", "Run versi terkoreksi", CorrectedHoq],
+  ["log_hoq", "◷", "Execution log HoQ", HoqLog],
 ];
 // Halaman demo hanya memuat hasil CR
-const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run" && key !== "terkoreksi")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["CR–EC MAPPING", MAP_PAGES], ["HOQ ROOF", ROOF_PAGES], ["HOQ OUTPUT", OUTPUT_PAGES]];
-const PAGES = GROUPS.flatMap(([, pages]) => pages);
+const GROUPS = DEMO ? [["CR", "Customer requirements", CR_PAGES.filter(([key]) => key !== "run" && key !== "terkoreksi")]] : [["CR", "Customer requirements", CR_PAGES], ["EC", "Engineering characteristics", EC_PAGES], ["HoQ", "House of Quality", HOQ_PAGES]];
+const PAGES = GROUPS.flatMap(([, , pages]) => pages);
 
 // Alamat halaman: "#/" riwayat, "#/new" dataset baru, "#/run/<id>/<halaman>" isi satu run
 function parse(hash) {
@@ -163,12 +149,12 @@ function App() {
         <p className="group">WORKSPACE</p>
         {!DEMO && <a className="item" href="#/" aria-current={route.page === "home" ? "page" : undefined}><span aria-hidden="true">↺</span>Riwayat run</a>}
         <p className="active-run">{run ? <><small>{DEMO ? "Hasil yang ditampilkan" : "Run yang dibuka"}</small><b>{run.product}</b></> : "Belum ada run. Mulai dari + Dataset baru."}</p>
-        {GROUPS.map(([name, pages], n) => {
+        {GROUPS.map(([name, full, pages], n) => {
           const inside = pages.some(([key]) => key === route.page);
           const open = folded[name] ?? (inside || (n === 0 && !current));
           return (
             <div key={name} className="menu">
-              {GROUPS.length > 1 && <button className="fold" aria-expanded={open} onClick={() => setFolded({ ...folded, [name]: !open })}>{name}<span aria-hidden="true">{open ? "−" : "+"}</span></button>}
+              {GROUPS.length > 1 && <button className="fold" aria-expanded={open} onClick={() => setFolded({ ...folded, [name]: !open })}><span><b>{n + 1}. {name}</b><small>{full}</small></span><span aria-hidden="true">{open ? "−" : "+"}</span></button>}
               {open && pages.map(([key, icon, label]) => run ? (
                 <a key={key} className="item" href={`#/run/${run.id}/${key}`} aria-current={route.page === key ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}<RunMark status={mark(key)} /></a>
               ) : (

@@ -1,9 +1,9 @@
 """Pemeriksaan hasil HoQ oleh manusia, dan versi terkoreksinya. Keluaran otomatis tidak pernah diubah.
 
-pemeriksaan.json di folder run modul = {"updated", "marks": {kunci: tanda}, "added": [EC tambahan], "finished": [ec_id yang selesai diperiksa]}. Tanda selalu melekat pada run otomatis,
+pemeriksaan.json di folder run modul = {"updated", "marks": {kunci: tanda}, "added": [EC tambahan], "finished": [unique_id yang selesai diperiksa]}. Tanda selalu melekat pada run otomatis,
 juga ketika versi terkoreksinya yang sedang dibuka. Kunci tanda:
-  ec:<ec_id>            {"v", "action": ubah|keluarkan|gabung, ...}   ubah = field EC baru, gabung = {"into": ec_id}
-  grup:<ec_id>          {"v", "out": [unique_id yang dipisah]}         hanya EC gabungan
+  ec:<unique_id>        {"v", "action": ubah|keluarkan, ...}           tahap ekstraksi; ubah = field EC baru
+  grup:<ec_id>          {"v", "out": [unique_id], "into": ec_id|""}    tahap konsolidasi: anggota yang dipisah, atau EC lain yang seharusnya digabung
   skor:<cr>_<ec>        {"v", "score", "direction"}                    benar menurut dokumen? direction hanya bila hubungan baru muncul dari koreksi
   nol:<cr>_<ec>         {"v", "score", "direction"}                    nilai untuk HoQ pada sel yang tidak dibahas dokumen (usulan 0 atau N/A)
   arah:<cr>_<ec>        {"v", "direction"}
@@ -22,13 +22,13 @@ SCORES, DIRECTIONS, CORRELATIONS = ("9", "3", "1", "0", "N/A"), ("↑", "↓", "
 FIELDS = ("ec_name", "ec_definition", "measurement_object", "unit")
 REASONS = {
     "ec": {"kutipan": "Kutipan tidak mendukung", "rumusan": "Nama, definisi, atau satuannya kurang tepat", "bukan_terukur": "Bukan besaran yang dapat diukur pada produk", "respons": "Respons pengguna, bukan karakteristik produk",
-           "tidak_berlaku": "Tidak berlaku untuk produk ini", "ganda": "Sama dengan EC lain"},
-    "grup": {"beda_besaran": "Besarannya berbeda", "beda_objek": "Objek ukurnya berbeda", "beda_kondisi": "Kondisi ukurnya berbeda"},
+           "tidak_berlaku": "Tidak berlaku untuk produk ini"},
+    "grup": {"beda_besaran": "Besarannya berbeda", "beda_objek": "Objek ukurnya berbeda", "beda_kondisi": "Kondisi ukurnya berbeda", "sama": "Mengukur hal yang sama dengan EC lain"},
     "skor": {"kutipan": "Kutipan tidak mendukung", "rubrik": "Rubrik 9/3/1/0 diterapkan keliru", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "terlewat": "Dokumen membahasnya, tetapi AI melewatkannya"},
     "nol": {"tidak_ada_mekanisme": "Tidak ada mekanisme yang menghubungkan", "ada_mekanisme": "Ada mekanisme yang menghubungkan", "pengalaman": "Pengalaman atau pengetahuan penilai"},
     "arah": {"kutipan": "Kutipan tidak mendukung", "terbalik": "Arahnya terbalik", "optimum": "Ada nilai optimum", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "tanpa_dokumen": "Dokumen tidak membahasnya"},
     "atap": {"kutipan": "Kutipan tidak mendukung", "terbalik": "Tandanya terbalik", "tidak_berlaku": "Dokumen tidak berlaku untuk produk ini", "tanpa_dokumen": "Dokumen tidak membahasnya"}}
-SECTIONS = {"ec": "Engineering characteristics", "grup": "Penggabungan EC", "skor": "Skor menurut dokumen", "nol": "Sel tanpa bukti dokumen", "arah": "Arah perbaikan", "atap": "Korelasi atap"}
+SECTIONS = {"ec": "Ekstraksi EC", "grup": "Konsolidasi EC", "skor": "Skor menurut dokumen", "nol": "Sel tanpa bukti dokumen", "arah": "Arah perbaikan", "atap": "Korelasi atap"}
 
 
 # ---------- menyimpan ----------
@@ -49,7 +49,12 @@ def _backup(analysis_id, run_id):
 
 
 def load(analysis_id, run_id):
-    return EMPTY | runs._optional(engine.run_folder(analysis_id, run_id) / "pemeriksaan.json", {})
+    value = EMPTY | runs._optional(engine.run_folder(analysis_id, run_id) / "pemeriksaan.json", {})
+    if any(k.startswith("ec:EC") for k in value["marks"]) or any(e.startswith("EC") for e in value["finished"]):      # versi lama menandai Master EC, sekarang rumusan wakilnya
+        rep = {e["ec_id"]: e["representative_id"] for e in engine.output(analysis_id, run_id, "master_ec")}
+        value["marks"] = {f"ec:{rep[k[3:]]}" if k.startswith("ec:EC") else k: m for k, m in value["marks"].items() if m.get("action") != "gabung" and (not k.startswith("ec:EC") or k[3:] in rep)}
+        value["finished"] = sorted(rep.get(e, e) for e in value["finished"])
+    return value
 
 
 def store(analysis_id, run_id, value):
@@ -87,7 +92,7 @@ def content(analysis_id, run_id):
     """Keluaran otomatis yang diperiksa."""
     module, out = _manifest(analysis_id, run_id)["module"], lambda r, n: engine.output(analysis_id, r, n)
     if module == "ec":
-        return {"ec": out(run_id, "master_ec"), "unique": out(run_id, "unique")}
+        return {"ec": out(run_id, "master_ec"), "unique": out(run_id, "unique"), "candidates": out(run_id, "candidates")}
     if module == "mapping":
         return {"ec": out(_ec_of(analysis_id, run_id), "master_ec"), "cells": out(run_id, "cells")}
     if module == "roof":
@@ -101,7 +106,7 @@ def keys(data):
         return [k for c in data["cells"] for k in (f"skor:{c['cr_id']}_{c['ec_id']}", *((f"nol:{c['cr_id']}_{c['ec_id']}",) if mapping.document_score(c) == "N/A" else ()), *((f"arah:{c['cr_id']}_{c['ec_id']}",) if c["direction"] is not None else ()))]
     if "pairs" in data:
         return [f"atap:{p['ec_a']}_{p['ec_b']}" for p in data["pairs"]]
-    return [k for e in data["ec"] for k in (f"ec:{e['ec_id']}", *((f"grup:{e['ec_id']}",) if len(e["member_ids"]) > 1 else ()))]
+    return [f"ec:{u['unique_id']}" for u in data["unique"]] + ([f"grup:{e['ec_id']}" for e in data["ec"]] if len(data["unique"]) > 1 else [])
 
 
 def view(analysis_id, run_id):
@@ -128,22 +133,24 @@ def _fields(x):
 def _correction(kind, item, mark, data):
     """Isi koreksi yang sah untuk satu item, atau UserError."""
     if kind == "ec":
-        action, others = mark.get("action"), {e["ec_id"] for e in data["ec"]} - {item}
+        action = mark.get("action")
         if action == "keluarkan":
             return {"action": action}
-        if action == "gabung" and mark.get("into") in others:
-            return {"action": action, "into": mark["into"]}
         if action == "ubah":
-            new, old = _fields(mark), next(e for e in data["ec"] if e["ec_id"] == item)
+            new, old = _fields(mark), next(u for u in data["unique"] if u["unique_id"] == item)
             if all(new[k] == old[k] for k in FIELDS):
                 raise UserError("Belum ada yang diubah.")
             return {"action": action, **new}
         raise UserError("Pilih apa yang harus dilakukan dengan EC ini.")
     if kind == "grup":
-        members, out = next(e for e in data["ec"] if e["ec_id"] == item)["member_ids"], mark.get("out") or []
-        if not out or not set(out) < set(members):
-            raise UserError("Pilih anggota yang dipisah, dan sisakan paling sedikit satu.")
-        return {"out": [m for m in members if m in out]}
+        members, out, into = next(e for e in data["ec"] if e["ec_id"] == item)["member_ids"], mark.get("out") or [], mark.get("into") or ""
+        if into and into not in {e["ec_id"] for e in data["ec"]} - {item}:
+            raise UserError("EC tujuan penggabungan tidak dikenal.")
+        if not out and not into:
+            raise UserError("Pilih anggota yang dipisah, atau EC lain yang seharusnya digabung.")
+        if out and not set(out) < set(members):
+            raise UserError("Sisakan paling sedikit satu anggota.")
+        return {"out": [m for m in members if m in out], "into": into}
     if kind == "atap":
         old = next(p for p in data["pairs"] if f"{p['ec_a']}_{p['ec_b']}" == item)["technical_correlation"]
         if mark.get("correlation") not in CORRELATIONS or mark["correlation"] == old:
@@ -190,14 +197,14 @@ def set_mark(analysis_id, run_id, key, mark, by=None):
 
 
 def set_finished(analysis_id, run_id, ec_id, value):
-    """Centang satu EC sebagai selesai diperiksa. Semua penilaiannya, termasuk penggabungan, harus sudah ditandai."""
+    """Centang satu EC hasil ekstraksi sebagai selesai diperiksa. EC itu harus sudah ditandai."""
     origin = root(analysis_id, run_id)
     data, saved = content(analysis_id, origin), load(analysis_id, origin)
-    mine = [k for k in keys(data) if k in (f"ec:{ec_id}", f"grup:{ec_id}")]
+    mine = [k for k in keys(data) if k == f"ec:{ec_id}"]
     if not mine:
         raise UserError("EC tidak dikenal.")
     if value and any(k not in saved["marks"] for k in mine):
-        raise UserError("Tandai dulu EC ini" + (" dan penggabungannya." if len(mine) > 1 else "."))
+        raise UserError("Tandai dulu EC ini.")
     done = [e for e in saved["finished"] if e != ec_id] + ([ec_id] if value else [])
     return store(analysis_id, origin, saved | {"finished": sorted(done)})
 
@@ -279,31 +286,33 @@ def _human(mark, before):
 
 
 def corrected_ec(data, marks, added):
-    """Master EC setelah koreksi. EC yang tidak disentuh mempertahankan ID-nya, sehingga penilaian mapping-nya dapat dipakai lagi."""
+    """Master EC setelah koreksi. EC yang tidak disentuh mempertahankan ID dan isinya, sehingga penilaian mapping-nya dapat dipakai lagi."""
     fix = {k: m for k, m in marks.items() if m["v"] == "no"}
-    unique = {u["unique_id"]: u for u in data["unique"]}
-    out, last = {e["ec_id"]: dict(e) for e in data["ec"]}, max((int(e["ec_id"][2:]) for e in data["ec"]), default=0)
+    unique, proof = {u["unique_id"]: dict(u) for u in data["unique"]}, {x["ec_candidate_id"]: x for e in data["ec"] for x in e["evidence"]}
+    dropped, last = set(), max((int(e["ec_id"][2:]) for e in data["ec"]), default=0)
 
     def new_id():
         nonlocal last
         last += 1
         return f"EC{last:02d}"
-    for e in data["ec"]:      # 1. pisahkan anggota
-        if m := fix.get(f"grup:{e['ec_id']}"):
-            origin = {x["ec_candidate_id"]: x for x in e["evidence"]}
-            def part(members, base):
-                ids = [c for u in members for c in unique[u]["candidate_ids"]]
-                return base | {"member_ids": members, "candidate_ids": ids, "evidence": [origin[c] for c in ids], "origin_cr_ids": list(dict.fromkeys(origin[c]["origin_cr_id"] for c in ids))}
-            wording = lambda u: {k: unique[u][k] for k in (*FIELDS, "measurement_condition", "scale_orientation")} | {"representative_id": u}
-            stay = [u for u in e["member_ids"] if u not in m["out"]]
-            out[e["ec_id"]] = part(stay, out[e["ec_id"]] | ({} if e["representative_id"] in stay else wording(stay[0]))) | {"human": _human(m, "gabungan " + ", ".join(e["member_ids"]))}
-            for u in m["out"]:
-                i = new_id()
-                out[i] = part([u], {**e, **wording(u), "ec_id": i, "flags": []}) | {"human": _human(m, f"bagian dari {e['ec_id']}")}
-    for e in data["ec"]:      # 2. ubah rumusan
-        if (m := fix.get(f"ec:{e['ec_id']}")) and m["action"] == "ubah":
-            out[e["ec_id"]] |= {k: m[k] for k in FIELDS} | {"human": _human(m, f"{e['ec_name']} [{e['unit']}]")}
-    target = {k[3:]: m["into"] for k, m in fix.items() if k.startswith("ec:") and m["action"] == "gabung"}
+    for k, m in fix.items():      # 1. koreksi ekstraksi
+        if k.startswith("ec:"):
+            if m["action"] == "keluarkan":
+                dropped.add(k[3:])
+            else:
+                unique[k[3:]] |= {f: m[f] for f in FIELDS}
+    groups, split, note = {}, [], {}
+    for e in data["ec"]:      # 2. koreksi konsolidasi: pisahkan anggota
+        out = fix.get(f"grup:{e['ec_id']}", {}).get("out", [])
+        stay = [u for u in e["member_ids"] if u not in out and u not in dropped]
+        if stay:
+            groups[e["ec_id"]] = stay
+        split += [(e, u) for u in out if u not in dropped]
+        note[e["ec_id"]] = [_human(fix[k], f"{next(x['ec_name'] for x in data['unique'] if x['unique_id'] == u)}") for u in e["member_ids"] if (k := f"ec:{u}") in fix] + ([_human(fix[f"grup:{e['ec_id']}"], "penggabungan AI")] if out else [])
+    for e, u in split:
+        i = new_id()
+        groups[i], note[i] = [u], [_human(fix[f"grup:{e['ec_id']}"], f"bagian dari {e['ec_id']}")]
+    target = {k[5:]: m["into"] for k, m in fix.items() if k.startswith("grup:") and m.get("into") and k[5:] in groups}
     for source, into in target.items():      # 3. gabungkan; rantai diikuti sampai EC yang bertahan
         seen = {source}
         while into in target and into not in seen:
@@ -311,18 +320,25 @@ def corrected_ec(data, marks, added):
             into = target[into]
         if into in seen:
             raise UserError(f"{source} dan {into} saling digabungkan. Pilih satu yang dipertahankan.")
-        if (m := fix.get(f"ec:{into}")) and m["action"] == "keluarkan":
+        if into not in groups:
             raise UserError(f"{source} digabung ke {into}, padahal {into} dikeluarkan.")
-        a, b = out[into], out.pop(source)
-        out[into] = a | {k: a[k] + [x for x in b[k] if x not in a[k]] for k in ("member_ids", "candidate_ids", "evidence", "origin_cr_ids")} | {"human": _human(fix[f"ec:{source}"], f"{into} dan {source} terpisah")}
-    for k, m in fix.items():      # 4. keluarkan
-        if k.startswith("ec:") and m["action"] == "keluarkan":
-            out.pop(k[3:], None)
+        groups[into] = groups[into] + groups.pop(source)
+        note[into] = note[into] + [_human(fix[f"grup:{source}"], f"{into} dan {source} terpisah")]
+    old, result = {e["ec_id"]: e for e in data["ec"]}, []
+    for i, members in groups.items():
+        e = old.get(i)
+        if e and not note[i] and members == e["member_ids"]:
+            result.append(e)
+            continue
+        rep = e["representative_id"] if e and e["representative_id"] in members else members[0]
+        ids = [c for u in members for c in unique[u]["candidate_ids"]]
+        result.append({"ec_id": i, "representative_id": rep, "member_ids": members, "candidate_ids": ids, **{k: unique[rep][k] for k in (*FIELDS, "measurement_condition", "scale_orientation")},
+                       "origin_cr_ids": list(dict.fromkeys(proof[c]["origin_cr_id"] for c in ids)), "evidence": [proof[c] for c in ids], "flags": e["flags"] if e and rep == e["representative_id"] else [], "human": note[i]})
     for x in added:
         i = new_id()
-        out[i] = {"ec_id": i, "representative_id": "", "member_ids": [], "candidate_ids": [], **{k: x[k] for k in FIELDS}, "measurement_condition": "", "scale_orientation": "searah", "origin_cr_ids": x["origin_cr_ids"], "evidence": [],
-                  "flags": ["ditambahkan manusia, tanpa bukti dokumen"], "human": _human(x, "tidak ditemukan AI")}
-    return list(out.values())
+        result.append({"ec_id": i, "representative_id": "", "member_ids": [], "candidate_ids": [], **{k: x[k] for k in FIELDS}, "measurement_condition": "", "scale_orientation": "searah", "origin_cr_ids": x["origin_cr_ids"], "evidence": [],
+                       "flags": ["ditambahkan manusia, tanpa bukti dokumen"], "human": [_human(x, "tidak ditemukan AI")]})
+    return result, list(unique.values())
 
 
 def corrected_cells(cells, marks):
@@ -368,11 +384,11 @@ def create_corrected(analysis_id, run_id):
     marks = saved["marks"]
     note, out = _note(marks, saved["added"]), lambda n: engine.output(analysis_id, origin, n)
     if first["module"] == "ec":
-        master = corrected_ec(data, marks, saved["added"])
+        master, unique = corrected_ec(data, marks, saved["added"])
         if not master:
             raise UserError("Semua EC dikeluarkan, jadi tidak ada yang dapat dipetakan.")
         names = [n for n in ("retrieval", "candidates", "cr_status", "unique", "pair_labels", "conflicts", "representative_choices") if (engine.run_folder(analysis_id, origin) / "otomatis" / f"{n}.json").is_file()]
-        return _derive(analysis_id, origin, first["inputs"], {n: out(n) for n in names} | {"master_ec": master}, first["counts"] | {"master_ec": len(master)}, "terkoreksi", note)
+        return _derive(analysis_id, origin, first["inputs"], {n: out(n) for n in names} | {"unique": unique, "master_ec": master}, first["counts"] | {"master_ec": len(master)}, "terkoreksi", note)
     if first["module"] == "mapping":
         cells = corrected_cells(data["cells"], marks)
         directions = mapping.aggregate(cells, [e["ec_id"] for e in data["ec"]])
@@ -400,7 +416,8 @@ def compute(analysis_id, run_ids):
     for run_id in filter(None, run_ids):
         origin = root(analysis_id, run_id)
         data, saved = content(analysis_id, origin), load(analysis_id, origin)
-        ec, unique = {e["ec_id"]: e for e in data["ec"]}, {u["unique_id"]: u["ec_name"] for u in data.get("unique", [])}
+        ec, raw, unique = {e["ec_id"]: e for e in data["ec"]}, {u["unique_id"]: u for u in data.get("unique", [])}, {u["unique_id"]: u["ec_name"] for u in data.get("unique", [])}
+        proof = {c["ec_candidate_id"]: c["evidence"] for c in data.get("candidates", [])}
         added += saved["added"]
         finished += len(saved["finished"])
         items = {f"{x['cr_id']}_{x['ec_id']}" if "cr_id" in x else f"{x['ec_a']}_{x['ec_b']}": x for x in data.get("cells") or data.get("pairs") or []}
@@ -409,11 +426,13 @@ def compute(analysis_id, run_ids):
             m = saved["marks"].get(key, {})
             carried, x = m.get("carried", False), items.get(item)
             m = {} if carried else m
-            if kind in ("ec", "grup"):
-                e = ec[item]
-                label, ai = e["ec_name"], f"{e['ec_name']} [{e['unit']}]" if kind == "ec" else " | ".join(unique[u] for u in e["member_ids"])
-                human = {"keluarkan": "dikeluarkan", "gabung": f"digabung ke {ec[m['into']]['ec_name']}" if m.get("into") else "", "ubah": f"{m.get('ec_name')} [{m.get('unit')}]"}.get(m.get("action"), "") if kind == "ec" else "dipisah: " + " | ".join(unique[u] for u in m["out"]) if m.get("out") else ""
-                quote = e["evidence"] if kind == "ec" else []
+            if kind == "ec":
+                u = raw[item]
+                label, ai, quote = u["ec_name"], f"{u['ec_name']} [{u['unit']}]", [proof[c] for c in u["candidate_ids"]]
+                human = {"keluarkan": "dikeluarkan", "ubah": f"{m.get('ec_name')} [{m.get('unit')}]"}.get(m.get("action"), "")
+            elif kind == "grup":
+                label, ai, quote = ec[item]["ec_name"], " | ".join(unique[u] for u in ec[item]["member_ids"]), []
+                human = "; ".join(filter(None, ["dipisah: " + " | ".join(unique[u] for u in m["out"]) if m.get("out") else "", f"digabung ke {ec[m['into']]['ec_name']}" if m.get("into") else ""]))
             elif kind == "atap":
                 label, ai, human, quote = f"{ec[x['ec_a']]['ec_name']} ↔ {ec[x['ec_b']]['ec_name']}", x["technical_correlation"], m.get("correlation", ""), [x["evidence"]]
             else:
@@ -455,7 +474,7 @@ def excel(analysis_id, run_ids):
                  "Rentang 95% memakai metode Wilson dan menganggap setiap item saling independen. Sel dengan CR atau EC yang sama tidak sepenuhnya independen."):
         ws.append([text])
         ws.cell(ws.max_row, 1).data_type = "s"
-    for s, name in (("ec", "EC"), ("grup", "Penggabungan EC"), ("skor", "Skor menurut dokumen"), ("nol", "Sel tanpa bukti"), ("arah", "Arah"), ("atap", "Atap")):
+    for s, name in (("ec", "Ekstraksi EC"), ("grup", "Konsolidasi EC"), ("skor", "Skor menurut dokumen"), ("nol", "Sel tanpa bukti"), ("arah", "Arah"), ("atap", "Atap")):
         if d["rows"][s]:
             evaluation._sheet(book, name, [("id", 18, get("id")), ("item", 46, get("label")), ("jawaban_ai", 34, get("ai")), ("kutipan", 60, get("quote")), ("penilaian", 16, lambda r: "Terbawa dari run sebelumnya" if r["carried"] else evaluation.VERDICT[r["v"]]),
                                            ("nilai_manusia", 34, get("human")), ("jenis_alasan", 32, get("reason")), ("alasan", 44, get("why")), ("penilai", 12, get("role")), ("keterangan_penilai", 26, get("info"))], d["rows"][s])
