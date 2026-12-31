@@ -201,7 +201,7 @@ function Highlight({ text, quotes }) {
 }
 
 /** Membuat run baru dari koreksi; hasil asli AI tidak diubah. */
-function Corrected({ run, marks, added }) {
+export function Corrected({ run, marks, added }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const all = Object.values(marks);

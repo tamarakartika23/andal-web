@@ -37,7 +37,7 @@ export function useHouse(run) {
       )}
     </>
   );
-  return { ec, base, query, data, error: ec.error || error, chooser, job, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
+  return { ec, base, query, data, error: ec.error || error, chooser, job, choose: (m) => { picked[id] = m; }, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
 }
 
 export const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
@@ -113,10 +113,14 @@ export const Roof = (props) => (
 
 function Step({ module, step, done, title, text, status, data, disabled, corrected, run }) {
   const [model, setModel] = useState(data.default_model);
+  const [fresh, setFresh] = useState(false);
+  const old = step?.runs.find((m) => m.module_run_id === done);
+  const outdated = old && !old.current_prompts;
+  const unchecked = module === "mapping" && outdated ? data.cells.filter((c) => c.score === "N/A" && !c.proposal).length : 0;
   const average = step?.average_usd[model];
   return (
     <section className={"card" + (step ? "" : " waiting-card")}>
-      <div className="row spread"><h2>{done ? "Jalankan lagi" : title}</h2></div>
+      <div className="row spread"><h2>{done ? "Jalankan ulang" : title}</h2></div>
       <p className="muted">{text}</p>
       {step && step.calls === 0 && !done && <p className="muted">Hanya ada satu EC, jadi tidak ada pasangan yang perlu dinilai.</p>}
       {step && (
@@ -128,13 +132,14 @@ function Step({ module, step, done, title, text, status, data, disabled, correct
                 {Object.entries(status?.models ?? {}).map(([key, m]) => <option key={key} value={key}>{m.name}</option>)}
               </select>
             </label>
-            <button className={done ? "" : "primary"} disabled={disabled || !status?.key_set} onClick={() => run({ approved_calls: step.calls, refs: step.refs, models: Object.fromEntries(step.stages.map((s) => [s, model])) })}>
-              {done ? "Jalankan dengan model ini" : `Setujui ${number(step.calls)} panggilan dan jalankan`}
+            <button className={done && !outdated && !fresh ? "" : "primary"} disabled={disabled || !status?.key_set} onClick={() => run({ approved_calls: step.calls, refs: step.refs, fresh, models: Object.fromEntries(step.stages.map((s) => [s, model])) })}>
+              {done ? "Jalankan ulang" : `Setujui ${number(step.calls)} panggilan dan jalankan`}
             </button>
           </div>
+          {done && <label className="check"><input type="checkbox" checked={fresh} disabled={disabled} onChange={(e) => setFresh(e.target.checked)} />Tanya AI dari awal, tanpa memakai jawaban lama (biaya penuh; berguna untuk melihat apakah jawabannya konsisten)</label>}
           <p className="muted small">
             {number(step.calls)} panggilan{module === "mapping" && ", ditambah satu untuk setiap sel yang tidak dibahas dokumen"}. {average != null ? `Perkiraan ${usd(average * step.calls)}, dari rata-rata log di komputer ini.` : "Biaya dengan model ini belum pernah tercatat di komputer ini."}
-            {done && " Bila model dan inputnya sama, hasil yang ada dipakai lagi tanpa biaya."}
+            {done && !fresh && (unchecked > 0 ? ` Bila modelnya sama, jawaban lama dipakai lagi; yang ditanyakan ke AI hanya ${number(unchecked)} sel N/A, untuk usulan 0.` : outdated ? " Bila modelnya sama, jawaban yang promptnya tidak berubah dipakai lagi tanpa biaya." : " Bila model dan inputnya sama, hasil yang ada dipakai lagi tanpa biaya.")}
             {!done && corrected && " Pasangan yang EC-nya tidak berubah memakai jawaban lama, jadi biayanya lebih kecil dari perkiraan."}
           </p>
         </>

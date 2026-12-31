@@ -166,13 +166,14 @@ class Start(BaseModel):
     approved_calls: int
     models: dict[str, str] = {}
     refs: dict[str, str] = {}
+    fresh: bool = False      # tanya AI dari awal, tanpa memakai jawaban atau hasil lama
 
 
 def _work(analysis_id, module, body, stop):
     def report(substage, done, total):
         _job.update(substage=substage, done=done, total=total)
     try:
-        m = pipeline.start(analysis_id, module, body.refs, body.models, body.approved_calls, stop=stop, report=report, reuse=True)
+        m = pipeline.start(analysis_id, module, body.refs, body.models, body.approved_calls, use_cache=not body.fresh, stop=stop, report=report, reuse=not body.fresh)
         if module != "ec" and m["status"] == "done":
             review.carry(analysis_id, m["module_run_id"])
         if module == "mapping" and m["status"] == "done":      # prioritas dihitung kode tanpa biaya, jadi langsung menyusul

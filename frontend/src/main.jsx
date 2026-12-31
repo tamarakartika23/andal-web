@@ -13,6 +13,7 @@ import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
 import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
 import { Consolidation, Correlation, Deduplication, Directions, EcRetrieval, EcReview, Extraction, Indexing, Interaction, Joint, MapLog, MapPrompt, MapRetrieval, MapReview, OutputLog, Priority, RelationshipMatrix, RoofLog, RoofPrompt, RoofRetrieval, RoofReview, Rules } from "./HoqStages.jsx";
+import { CorrectedCr, CorrectedEc, CorrectedMapping, CorrectedRoof } from "./Corrected.jsx";
 import { House, HouseEvaluation, Mapping, Roof } from "./House.jsx";
 import "./style.css";
 
@@ -28,6 +29,7 @@ const CR_PAGES = [
   ["prioritas", "◈", "Prioritas", Priorities],
   ["kandidat", "▥", "Kandidat HoQ", Candidates],
   ["evaluasi", "✓", "Evaluasi", Evaluation],
+  ["terkoreksi", "↻", "Run versi terkoreksi", CorrectedCr],
   ["log", "◷", "Execution log", Stage],
 ];
 const EC_PAGES = [
@@ -41,6 +43,7 @@ const EC_PAGES = [
   ["konsolidasi_ec", "▤", "Semantic consolidation", Consolidation],
   ["master", "◈", "Master EC", MasterEc],
   ["evaluasi_ec", "✓", "Evaluasi EC", EcReview],
+  ["terkoreksi_ec", "↻", "Run versi terkoreksi", CorrectedEc],
   ["log_ec", "◷", "Execution log EC", EcLog],
 ];
 const MAP_PAGES = [
@@ -51,6 +54,7 @@ const MAP_PAGES = [
   ["matriks", "▦", "Relationship matrix", RelationshipMatrix],
   ["arah", "↕", "Direction of improvement", Directions],
   ["evaluasi_map", "✓", "Evaluasi mapping", MapReview],
+  ["terkoreksi_map", "↻", "Run versi terkoreksi", CorrectedMapping],
   ["log_map", "◷", "Execution log mapping", MapLog],
 ];
 const ROOF_PAGES = [
@@ -60,6 +64,7 @@ const ROOF_PAGES = [
   ["korelasi", "±", "Technical correlation", Correlation],
   ["interaksi", "⇄", "Design interaction", Interaction],
   ["evaluasi_atap", "✓", "Evaluasi roof", RoofReview],
+  ["terkoreksi_atap", "↻", "Run versi terkoreksi", CorrectedRoof],
   ["log_atap", "◷", "Execution log roof", RoofLog],
 ];
 const OUTPUT_PAGES = [
@@ -70,7 +75,7 @@ const OUTPUT_PAGES = [
   ["log_hoq", "◷", "Execution log HoQ", OutputLog],
 ];
 // Halaman demo hanya memuat hasil CR
-const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["CR–EC MAPPING", MAP_PAGES], ["HOQ ROOF", ROOF_PAGES], ["HOQ OUTPUT", OUTPUT_PAGES]];
+const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run" && key !== "terkoreksi")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["CR–EC MAPPING", MAP_PAGES], ["HOQ ROOF", ROOF_PAGES], ["HOQ OUTPUT", OUTPUT_PAGES]];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
 
 // Alamat halaman: "#/" riwayat, "#/new" dataset baru, "#/run/<id>/<halaman>" isi satu run

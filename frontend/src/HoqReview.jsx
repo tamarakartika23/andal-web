@@ -150,6 +150,7 @@ export default function Check({ analysis, runId, evaluation, onCorrected }) {
           <label className="grow">{by.role === "pakar" ? "Bidang dan pengalaman" : "Keterangan (opsional)"}<input value={by.info} maxLength={200} onChange={(e) => reviewer({ ...by, info: e.target.value })} placeholder={by.role === "pakar" ? "misalnya produksi alas kaki, 10 tahun" : ""} /></label>
         </div>
         <p className="muted small">Pilih Pakar hanya bila yang menilai memang ahli di bidangnya. Peran ini tercatat di setiap tanda dan di Excel evaluasi.</p>
+        {changes === 0 && <p className="muted small">Versi terkoreksi dapat dibuat setelah ada yang ditandai Tidak setuju.</p>}
         {changes > 0 && (
           <>
             <p className="note">
