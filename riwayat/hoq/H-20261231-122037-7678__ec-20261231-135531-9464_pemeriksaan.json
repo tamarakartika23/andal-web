@@ -1,0 +1,83 @@
+{
+ "updated": "2026-12-31T14:19:21.122197+07:00",
+ "marks": {
+  "ec:U001": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "ec:U002": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "ec:U003": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "ec:U004": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "ec:U005": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "grup:EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "grup:EC02": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "grup:EC03": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "grup:EC04": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "grup:EC05": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  }
+ },
+ "added": [],
+ "finished": [
+  "U001",
+  "U002",
+  "U003",
+  "U004",
+  "U005"
+ ]
+}
