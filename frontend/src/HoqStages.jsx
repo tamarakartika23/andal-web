@@ -226,6 +226,34 @@ function StageCheck({ run, stage, module, kinds, next }) {
 
 const labels = (d) => [Object.fromEntries(d.cr.map((c) => [c.cr_id, c.cr_label])), Object.fromEntries(d.ec.map((e) => [e.ec_id, e.ec_name]))];
 
+/** Bobot CR × skor hubungan untuk setiap sel, dan jumlahnya per EC. Angkanya dari perhitungan prioritas, tidak dihitung ulang di sini. */
+function Weighted({ data }) {
+  const row = Object.fromEntries(data.priority.rows.map((r) => [r.ec_id, r]));
+  const cell = Object.fromEntries(data.cells.map((c) => [c.cr_id + c.ec_id, c]));
+  const shown = (r) => (r.absolute == null ? "–" : r.rankable ? number(r.absolute, 2) : `(${number(r.absolute, 2)})`);
+  return (
+    <section className="card">
+      <h2>Bobot CR × skor hubungan</h2>
+      <p className="muted">Bobot setiap CR adalah Opportunity score-nya, bukan importance saja. Jumlah ke bawah menjadi prioritas teknis EC.</p>
+      <div className="scroll">
+        <table className="matrix relation weighted">
+          <thead><tr><th>Customer requirement</th><th>Bobot (Opp.)</th>{data.ec.map((e) => <th key={e.ec_id}>{e.ec_id}<small>{e.ec_name}</small></th>)}</tr></thead>
+          <tbody>
+            {data.cr.map((c) => (
+              <tr key={c.cr_id}><th>{c.cr_label}</th><td>{number(c.opportunity_score, 2)}</td>
+                {data.ec.map((e) => { const v = row[e.ec_id].contributions[c.cr_id], x = cell[c.cr_id + e.ec_id]; return <td key={e.ec_id} className={"r" + x.score.replace("/", "")}>{v == null ? "N/A" : <>{number(v, 2)}<small>{number(c.opportunity_score, 2)} × {x.score}</small></>}</td>; })}
+              </tr>
+            ))}
+            <tr className="sum"><th>Jumlah (prioritas teknis)</th><td />{data.ec.map((e) => <td key={e.ec_id}>{shown(row[e.ec_id])}</td>)}</tr>
+            <tr className="sum"><th>Peringkat</th><td />{data.ec.map((e) => <td key={e.ec_id}>{row[e.ec_id].rank ?? "–"}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      {data.priority.incomplete > 0 && <p className="muted">Angka dalam kurung masih sementara, karena EC itu punya sel N/A. EC seperti itu belum diperingkat.</p>}
+    </section>
+  );
+}
+
 export function RelationshipMatrix({ run }) {
   const stage = useStage(run, "mapping");
   const d = stage.data;
@@ -244,6 +272,7 @@ export function RelationshipMatrix({ run }) {
           <p className="muted">{["9", "3", "1", "0", "N/A"].map((v) => `${v}: ${number(count(v))} sel`).join(" · ")}.{d.unreviewed_zero > 0 && ` 0* = usulan AI yang belum diperiksa (${number(d.unreviewed_zero)}).`}</p>
         </section>
       )}
+      {d?.priority && <Weighted data={d} />}
       {stage.ready && <StageCheck run={run} stage={stage} module="mapping" kinds={["skor", "nol"]} next={<a href={`#/run/${run.id}/arah`}>Lanjut ke Direction of improvement</a>} />}
     </Page>
   );
@@ -282,6 +311,7 @@ export const Rules = () => (
     <PageHead label="HOQ" title="Aturan perhitungan" intro="Semua di halaman ini dihitung kode, tanpa AI." />
     <section className="card">
       <h2>Prioritas teknis</h2>
+      <p>Bobot CR yang dipakai adalah <b>Opportunity score</b>, yaitu importance ditambah selisihnya dengan satisfaction bila belum terpenuhi. Importance saja tidak dipakai sebagai bobot.</p>
       <p className="formula">P<sub>j</sub> = Σ (Opportunity CR<sub>i</sub> × skor hubungan<sub>ij</sub>)</p>
       <p>Setiap EC mendapat jumlah dari semua kebutuhan pelanggan yang dilayaninya. Makin penting kebutuhannya dan makin kuat hubungannya, makin tinggi prioritasnya.</p>
       <dl className="terms">
@@ -304,19 +334,12 @@ export const Rules = () => (
 export function Priority({ run }) {
   const stage = useStage(run, "priority");
   const d = stage.data;
-  const [, ec] = d ? labels(d) : [];
-  const cell = Object.fromEntries((d?.cells ?? []).map((c) => [c.cr_id + c.ec_id, c]));
   return (
     <Page stage={stage} title="Technical prioritization" intro="Urutan EC menurut jumlah Opportunity × skor hubungan." csv={`${stage.base}/prioritas_teknis.csv${stage.query}`}>
       {d?.priority && (
         <>
           <Ranking data={d} />
-          <section className="card">
-            <h2>Rincian perhitungan</h2>
-            <Table head={["EC", ...d.cr.map((c) => `${c.cr_label} (${number(c.opportunity_score, 2)})`), "Jumlah", "Coverage"]}>
-              {d.priority.rows.map((r) => <tr key={r.ec_id}><td>{ec[r.ec_id]}</td>{d.cr.map((c) => { const v = r.contributions[c.cr_id]; return <td key={c.cr_id}>{v == null ? "N/A" : `× ${cell[c.cr_id + r.ec_id].score} = ${number(v, 2)}`}</td>; })}<td><b>{r.absolute == null ? "–" : number(r.absolute, 2)}</b></td><td>{r.coverage == null ? "–" : `${number(100 * r.coverage, 0)}%`}</td></tr>)}
-            </Table>
-          </section>
+          <Weighted data={d} />
         </>
       )}
     </Page>

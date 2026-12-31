@@ -275,6 +275,8 @@ summary { color: var(--accent); }
 .formula { font-size: 1.25rem; font-weight: 700; }
 .relation th:first-child { text-align: left; white-space: normal; min-width: 180px; }
 .relation th small { display: block; white-space: normal; max-width: 130px; font-weight: 400; margin: 2px auto 0; }
+.weighted td small { display: block; font-weight: 400; color: var(--muted); }
+.weighted .sum td { background: var(--soft); color: var(--accent); }
 .relation td { font-weight: 700; color: var(--ink); }
 .relation .r9 { background: #9fd3b6; } .relation .r3 { background: #cfe8d8; } .relation .r1 { background: #eaf4ec; } .relation .rNA { background: var(--warn-bg); }
 .hoq-vote { display: grid; grid-template-columns: 170px auto; gap: 6px 14px; align-items: center; margin-top: 14px; justify-content: start; }
