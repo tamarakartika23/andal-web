@@ -14,13 +14,15 @@ const MODELS = [["ekstraksi_ec", "Ekstraksi EC"], ["relasi_ec", "Relasi antar-EC
 const SUBSTAGE = {
   indeks: "Membaca dokumen (embedding)", retrieval: "Mencari potongan yang relevan", ekstraksi_ec: "Mencari EC", verifikasi_kutipan: "Memeriksa kutipan", exact_deduplication: "Menggabungkan yang identik",
   relasi_ec: "Membandingkan pasangan EC", pengelompokan: "Mengelompokkan", wakil_ec: "Memilih rumusan wakil", master_ec: "Menyusun Master EC",
+  joint: "Menilai hubungan dan arah", agregasi_arah: "Merangkum arah per EC", atap: "Menilai korelasi antar-EC", interaksi_desain: "Menghitung sinergi dan trade-off", technical_prioritization: "Menghitung prioritas teknis",
 };
 const KIND = { llm: "Panggilan AI", embedding: "Embedding", retrieval: "Pencarian", deterministic: "Dihitung kode" };
+export const MODULE = { ec: "EC Discovery", mapping: "Mapping CR–EC", roof: "Atap", priority: "Prioritas teknis" };
 const EVIDENCE = { mendukung: "Mendukung", kondisional: "Bersyarat", membantah: "Membantah" };
 const RUN_STATUS = { done: "Selesai", running: "Berjalan", stopped: "Dihentikan", failed: "Gagal" };
 
 /** Keadaan HoQ untuk run ini; dimuat ulang selama analisis berjalan. */
-function useHoq(run) {
+export function useHoq(run) {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   const load = useCallback(() => get(`/hoq/run/${run.id}`).then((x) => { setState(x); setError(""); }, (e) => setError(e.message)), [run.id]);
@@ -34,7 +36,7 @@ function useHoq(run) {
   return { state, setState, error, setError, load };
 }
 
-const NotYet = () => <section className="card"><p className="muted">Selesaikan run CR ini dulu. EC Discovery memakai kandidat HoQ dari run yang selesai.</p></section>;
+export const NotYet = () => <section className="card"><p className="muted">Selesaikan run CR ini dulu. EC Discovery memakai kandidat HoQ dari run yang selesai.</p></section>;
 
 /** Tulisan tetap tentang CR mana yang dipakai, supaya sumbernya tidak pernah tersirat. */
 function Source({ source }) {
@@ -44,6 +46,19 @@ function Source({ source }) {
       CR {source.output_version} dari run {source.module_run_id}.{checked.total > 0 && ` ${number(checked.decided)} dari ${number(checked.total)} skor polaritas sudah diperiksa; pemeriksaan tidak wajib.`}
     </p>
   );
+}
+
+/** Kemajuan analisis yang sedang berjalan, atau alasan berhentinya. Satu pekerjaan berbayar pada satu waktu. */
+export function Job({ job, cancel, disabled }) {
+  if (!job) return null;
+  if (job.status === "running") return (
+    <section className="card">
+      <h2>{MODULE[job.module]} sedang berjalan</h2>
+      <p role="status">{SUBSTAGE[job.substage] ?? job.substage}{job.total > 0 && <> <progress value={job.done} max={job.total} aria-label="Kemajuan" /> {number(job.done)} dari {number(job.total)}</>}</p>
+      {job.message ? <p className="muted">{job.message}</p> : <button disabled={disabled} onClick={cancel}>Hentikan</button>}
+    </section>
+  );
+  return job.status === "done" ? null : <p className={"notice " + (job.status === "failed" ? "bad" : "warn")} role="alert">{MODULE[job.module]}: {job.message}</p>;
 }
 
 /* ---------- dokumen teknis ---------- */
@@ -233,15 +248,8 @@ export function EcRun({ run, status, setStatus }) {
       {state && (
         <>
           {!status?.key_set && status && <KeyForm status={status} setStatus={setStatus} />}
-          {running && (
-            <section className="card">
-              <h2>Sedang berjalan</h2>
-              <p role="status">{SUBSTAGE[job.substage] ?? job.substage}{job.total > 0 && <> <progress value={job.done} max={job.total} aria-label="Kemajuan" /> {number(job.done)} dari {number(job.total)}</>}</p>
-              {job.message ? <p className="muted">{job.message}</p> : <button disabled={sending} onClick={() => act("cancel")}>Hentikan</button>}
-            </section>
-          )}
-          {job && !running && job.status !== "done" && <p className={"notice " + (job.status === "failed" ? "bad" : "warn")} role="alert">{job.message}</p>}
-          {job?.status === "done" && <p className="notice good" role="status">EC Discovery selesai. <a href={`#/run/${run.id}/master`}>Lihat Master EC</a></p>}
+          <Job job={job} disabled={sending} cancel={() => act("cancel")} />
+          {job?.status === "done" && job.module === "ec" && <p className="notice good" role="status">EC Discovery selesai. <a href={`#/run/${run.id}/master`}>Lihat Master EC</a></p>}
           {!running && (
             <section className="card">
               <h2>Yang akan dijalankan</h2>
@@ -304,12 +312,13 @@ const picked = {}; // run ANDAL -> run EC yang dipilih untuk dilihat, selama hal
 const remember = (run, id) => { picked[run] = id; };
 
 /** Pilihan run EC yang selesai, dan alamat API-nya. */
-function useEc(run) {
+export function useEc(run) {
   const hoq = useHoq(run);
   const [, redraw] = useState(0);
   const done = hoq.state?.analyses.flatMap((a) => a.runs.filter((m) => m.module === "ec" && m.status === "done").map((m) => ({ ...m, analysis_id: a.analysis_id }))).sort((a, b) => b.created.localeCompare(a.created)) ?? [];
   const current = done.find((m) => m.module_run_id === picked[run.id]) ?? done[0];
   const base = current ? `/hoq/analysis/${current.analysis_id}/ec/${current.module_run_id}` : null;
+  const log = current ? `/hoq/analysis/${current.analysis_id}/run/${current.module_run_id}` : null;
   const chooser = done.length > 1 && (
     <label className="row">Hasil
       <select value={current.module_run_id} onChange={(e) => { remember(run.id, e.target.value); redraw((n) => n + 1); }}>
@@ -318,7 +327,7 @@ function useEc(run) {
     </label>
   );
   const none = hoq.state && !current && <section className="card"><p className="muted">Belum ada hasil EC. <a href={`#/run/${run.id}/ec`}>Jalankan EC Discovery</a></p></section>;
-  return { base, chooser, error: hoq.error, none: run.status !== "done" ? <NotYet /> : none };
+  return { hoq, current, base, log, chooser, error: hoq.error, none: run.status !== "done" ? <NotYet /> : none };
 }
 
 export function MasterEc({ run }) {
@@ -333,6 +342,7 @@ export function MasterEc({ run }) {
       <PageHead label="EC DISCOVERY" title="Engineering characteristics" intro="Master EC, bukti, dan asalnya. Klik nama EC untuk membaca kutipannya.">
         {chooser}
         {data?.master_ec.length > 0 && <a className="button" download href={fileUrl(base + "/master_ec.csv")}>↓ CSV Master EC</a>}
+        {data?.master_ec.length > 0 && <a className="button primary" href={`#/run/${run.id}/hoq_run`}>Lanjut ke mapping</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {none}
@@ -422,14 +432,14 @@ function EcDetail({ ec, data, crs }) {
           <ul>{labels.map((l) => <li key={l.pair_id}>{unique[l.ec_a].ec_name} = {unique[l.ec_b].ec_name}: {l.reason}</li>)}</ul>
         </>
       )}
-      <ul className="evidence">{ec.evidence.map((e) => <Quote key={e.ec_candidate_id} e={e} data={data} cr={crs[e.origin_cr_id]} />)}</ul>
+      <ul className="evidence">{ec.evidence.map((e) => <Quote key={e.ec_candidate_id} e={e} data={data} note={`${e.ec_candidate_id}, dicari untuk “${crs[e.origin_cr_id]}”`} />)}</ul>
     </>
   );
 }
 
 const place = (e) => (e.page ? `halaman ${e.page}` : [e.section, e.paragraphs && `paragraf ${e.paragraphs.join("–")}`].filter(Boolean).join(", "));
 
-function Quote({ e, data, cr }) {
+export function Quote({ e, data, note }) {
   const [text, setText] = useState(null);
   const [error, setError] = useState("");
   const doc = data.documents[e.doc_id];
@@ -437,8 +447,8 @@ function Quote({ e, data, cr }) {
   return (
     <li>
       {text ? <blockquote><Marked text={text} quotes={e.quotes} /></blockquote> : e.quotes.map((q) => <blockquote key={q}><mark>{q}</mark></blockquote>)}
-      <span className={"pill " + (e.evidence_type === "mendukung" ? "pos" : "limited")}>{EVIDENCE[e.evidence_type] ?? e.evidence_type}</span>{" "}
-      <span className="muted">{doc?.title ?? e.doc_id}, {place(e)} · {typeName(doc?.source_type)} · {e.ec_candidate_id}, dicari untuk “{cr}”</span>{" "}
+      {e.evidence_type && <span className={"pill " + (e.evidence_type === "mendukung" ? "pos" : "limited")}>{EVIDENCE[e.evidence_type] ?? e.evidence_type}</span>}{" "}
+      <span className="muted">{doc?.title ?? e.doc_id}, {place(e)} · {typeName(doc?.source_type)}{note && ` · ${note}`}</span>{" "}
       {data.documents_here && <button className="small-button" onClick={show}>{text ? "Tutup" : "Lihat sumber"}</button>}
       <Alert>{error}</Alert>
     </li>
@@ -458,17 +468,25 @@ function Marked({ text, quotes }) {
   return <>{out}{text.slice(end)}</>;
 }
 
+const PROMPT_NAMES = { ekstraksi_ec: "Ekstraksi EC", relasi_ec: "Relasi antar-EC", wakil_ec: "Rumusan wakil", joint: "Hubungan dan arah", atap: "Atap" };
+
 export function EcPrompts({ run }) {
-  const { base, chooser, error, none } = useEc(run);
-  const { data, error: failed } = useData(base && base + "/prompts");
+  const { log, chooser, error, none } = useEc(run);
+  const { data, error: failed } = useData(log && log + "/prompts");
   return (
     <>
       <PageHead label="EC DISCOVERY" title="Prompt EC" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
       <Alert>{error || failed}</Alert>
       {none}
-      {data && <Stages key={base} data={data} names={{ ekstraksi_ec: "Ekstraksi EC", relasi_ec: "Relasi antar-EC", wakil_ec: "Rumusan wakil" }} />}
+      {data && <Stages key={log} data={data} names={PROMPT_NAMES} />}
     </>
   );
+}
+
+/** Prompt satu run modul HoQ. */
+export function ModulePrompts({ path }) {
+  const { data, error } = useData(path + "/prompts");
+  return <><Alert>{error}</Alert>{data && <Stages key={path} data={data} names={PROMPT_NAMES} />}</>;
 }
 
 const amount = (value, show = number) => (value == null ? <span className="muted">tidak berlaku</span> : show(value));
@@ -481,17 +499,27 @@ const LOG = [
 const LOG_FILTER = { all: "Semua jenis proses", options: [...Object.entries(KIND), ["failed", "Hanya yang gagal"]], test: (r, v) => (v === "failed" ? r.status === "failed" : r.kind === v) };
 
 export function EcLog({ run }) {
-  const { base, chooser, error, none } = useEc(run);
-  const { data, error: failed } = useData(base && base + "/log");
-  const sum = (key) => (data?.summary ?? []).reduce((n, s) => n + (s[key] ?? 0), 0);
+  const { log, chooser, error, none } = useEc(run);
   return (
     <>
       <PageHead label="EC DISCOVERY" title="Execution log EC" intro="Setiap proses, panggilan AI, token, dan biaya di EC Discovery.">
         {chooser}
-        {base && <a className="button" download href={fileUrl(base + "/execution_log.csv")}>↓ CSV log</a>}
+        {log && <a className="button" download href={fileUrl(log + "/log.csv")}>↓ CSV log</a>}
       </PageHead>
-      <Alert>{error || failed}</Alert>
+      <Alert>{error}</Alert>
       {none}
+      {log && <ModuleLog key={log} path={log} />}
+    </>
+  );
+}
+
+/** Ringkasan dan catatan satu run modul. */
+export function ModuleLog({ path }) {
+  const { data, error } = useData(path + "/log");
+  const sum = (key) => (data?.summary ?? []).reduce((n, s) => n + (s[key] ?? 0), 0);
+  return (
+    <>
+      <Alert>{error}</Alert>
       {data && (
         <>
           <section className="card">

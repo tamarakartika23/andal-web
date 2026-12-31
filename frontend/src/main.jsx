@@ -12,6 +12,7 @@ import Run from "./Run.jsx";
 import Stage from "./Stage.jsx";
 import { Candidates, Priorities } from "./Results.jsx";
 import { Documents, EcLog, EcPrompts, EcRun, MasterEc } from "./Hoq.jsx";
+import { House, HouseLog, HousePrompts, HouseRun } from "./House.jsx";
 import "./style.css";
 
 const CR_PAGES = [
@@ -35,8 +36,14 @@ const EC_PAGES = [
   ["master", "▤", "Master EC", MasterEc],
   ["log_ec", "◷", "Execution log EC", EcLog],
 ];
+const HOQ_PAGES = [
+  ["hoq_run", "▷", "Mapping dan atap", HouseRun],
+  ["prompt_hoq", "❯", "Prompt HoQ", HousePrompts],
+  ["hoq", "⌂", "House of Quality", House],
+  ["log_hoq", "◷", "Execution log HoQ", HouseLog],
+];
 // Halaman demo hanya memuat hasil CR
-const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES]];
+const GROUPS = DEMO ? [["ANDAL · CR", CR_PAGES.filter(([key]) => key !== "run")]] : [["ANDAL · CR", CR_PAGES], ["EC DISCOVERY", EC_PAGES], ["HOUSE OF QUALITY", HOQ_PAGES]];
 const PAGES = GROUPS.flatMap(([, pages]) => pages);
 
 // Alamat halaman: "#/" riwayat, "#/new" dataset baru, "#/run/<id>/<halaman>" isi satu run

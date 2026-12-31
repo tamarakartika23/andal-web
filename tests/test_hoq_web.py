@@ -86,12 +86,13 @@ class WebTest(unittest.TestCase):
         self.assertEqual((len(x["master_ec"]), x["documents_here"], x["documents"]["D01"]["file_name"]), (3, True, "kipas.pdf"))
         e = next(v for m in x["master_ec"] for v in m["evidence"] if v["quotes"] == [AIRFLOW])
         self.assertIn(AIRFLOW, self.get(f"/products/{p}/passage/{e['chunk_id']}")["text"])
-        log = self.get(base + "/log")["summary"]
+        other = base.replace("/ec/", "/run/")
+        log = self.get(other + "/log")["summary"]
         by = {s["substage"]: s for s in log}
         self.assertEqual((by["ekstraksi_ec"]["calls"], by["master_ec"]["calls"], by["master_ec"]["cost_usd"]), (2, None, None))
-        self.assertEqual([s["stage"] for s in self.get(base + "/prompts")["stages"]], ["ekstraksi_ec", "relasi_ec", "wakil_ec"])
-        for table in ("master_ec", "kandidat_ec", "execution_log"):
-            r = self.web.get(f"/api/hoq{base}/{table}.csv")
+        self.assertEqual([s["stage"] for s in self.get(other + "/prompts")["stages"]], ["ekstraksi_ec", "relasi_ec", "wakil_ec"])
+        for path in (base + "/master_ec.csv", base + "/kandidat_ec.csv", other + "/log.csv"):
+            r = self.web.get("/api/hoq" + path)
             self.assertEqual((r.status_code, r.content[:3]), (200, b"\xef\xbb\xbf"))
         self.assertIn(AIRFLOW, self.web.get(f"/api/hoq{base}/master_ec.csv").text)
 
@@ -101,6 +102,37 @@ class WebTest(unittest.TestCase):
         shutil.rmtree(cfg.DATA / "produk")      # komputer lain: hasil tetap terbaca, dokumennya tidak ada
         self.assertFalse(self.get(base)["documents_here"])
         self.assertEqual(self.get(f"/run/{FIXED}")["product"], None)
+
+    def test_house(self):
+        self.ready()
+        self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
+        job = self.finish()
+        a = f"/analysis/{job['analysis_id']}"
+        base = f"{a}/hoq/{job['module_run_id']}"
+        x = self.get(base)
+        self.assertEqual((x["steps"]["mapping"]["calls"], x["cells"], x["priority"]), (6, [], None))
+        self.get(base + "/figure.png", 400)
+        self.post(f"{a}/start/ec", {"approved_calls": 2}, 400)
+        self.post(f"{a}/start/mapping", {"approved_calls": 5, "refs": x["steps"]["mapping"]["refs"]}, 400)
+        self.post(f"{a}/start/mapping", {"approved_calls": 6, "refs": x["steps"]["mapping"]["refs"]})
+        self.assertEqual(self.finish()["status"], "done")
+        x = self.get(base)
+        self.assertEqual((len(x["cells"]), len(x["priority"]["rows"]), x["pairs"], x["steps"]["roof"]["calls"]), (6, 3, None, 3))      # prioritas langsung menyusul
+        self.assertEqual(self.web.get(f"/api/hoq{base}/figure.png").content[:4], b"\x89PNG")      # tanpa atap pun dapat digambar
+        self.post(f"{a}/start/roof", {"approved_calls": 3, "refs": x["steps"]["roof"]["refs"]})
+        self.assertEqual(self.finish()["status"], "done")
+        x = self.get(f"{base}?mapping={x['mapping_run']}")
+        self.assertEqual(sorted(p["design_interaction"] for p in x["pairs"]), ["synergy", "unknown", "unknown"])
+        self.assertIn(b"<svg", self.web.get(f"/api/hoq{base}/figure.svg").content)
+        for table, text in (("hubungan_cr_ec", AIRFLOW), ("atap", POWER), ("prioritas_teknis", "laju aliran udara")):
+            self.assertIn(text, self.web.get(f"/api/hoq{base}/{table}.csv").text)
+        self.get(f"{base}?mapping=mapping-20260101-000000-abcd", 400)
+        for k in ("mapping_run", "roof_run", "priority_run"):
+            self.assertTrue(self.get(f"{a}/run/{x[k]}/log")["rows"])
+        self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint"])
+        shutil.rmtree(cfg.DATA / "produk")      # komputer lain: rumahnya terbaca, tetapi tidak dapat dijalankan lagi
+        self.assertEqual(len(self.get(base)["cells"]), 6)
+        self.post(f"{a}/start/roof", {"approved_calls": 3, "refs": x["steps"]["roof"]["refs"]}, 400)
 
     def test_one_job_at_a_time_and_stop(self):
         self.ready()
@@ -113,6 +145,8 @@ class WebTest(unittest.TestCase):
         llm.send = slow
         self.post(f"/run/{FIXED}/ec", {"approved_calls": 2})
         self.assertIn("berjalan", self.post(f"/run/{FIXED}/ec", {"approved_calls": 2}, 400)["detail"])
+        while self.get(f"/run/{FIXED}")["job"]["substage"] != "ekstraksi_ec":
+            time.sleep(0.01)
         self.assertIn("Menghentikan", self.post(f"/run/{FIXED}/cancel")["job"]["message"])
         hold.set()
         self.assertEqual(self.finish()["status"], "stopped")

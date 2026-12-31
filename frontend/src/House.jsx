@@ -1,0 +1,380 @@
+import { useState } from "react";
+import { fileUrl, post } from "./api.js";
+import { date, number, usd } from "./format.js";
+import { Job, MODULE, ModuleLog, ModulePrompts, Quote, useEc } from "./Hoq.jsx";
+import KeyForm from "./KeyForm.jsx";
+import { Alert, PageHead, useData } from "./ui.jsx";
+
+const percent = (value, digits = 0) => (value == null ? "–" : number(value * 100, digits) + "%");
+const RELATED = ["9", "3", "1"];
+const STRENGTH = { 9: "Hubungan kuat", 3: "Hubungan sedang", 1: "Hubungan lemah", 0: "Tidak ada hubungan, menurut dokumen", "N/A": "Belum diketahui: tidak ada bukti" };
+const DIRECTION = { "↑": "Dinaikkan", "↓": "Diturunkan", "◇": "Ada nilai optimum", "?": "Belum diketahui", conflict: "Berlawanan antar-CR" };
+const INTERACTION = { synergy: "Sinergi", trade_off: "Trade-off", no_interaction: "Tidak saling memengaruhi", unknown: "Belum diketahui" };
+const isProxy = (cell) => RELATED.includes(cell.score) && cell.outcome_type === "proksi";
+
+const picked = {}; // hasil EC -> mapping yang dipilih untuk dilihat
+
+/** Isi rumah untuk hasil EC yang dipilih. */
+function useHouse(run) {
+  const ec = useEc(run);
+  const [tick, setTick] = useState(0);
+  const id = ec.current?.module_run_id;
+  const base = ec.current ? `/hoq/analysis/${ec.current.analysis_id}/hoq/${id}` : null;
+  const query = picked[id] ? `?mapping=${picked[id]}` : "";
+  const job = ec.hoq.state?.job;
+  const { data, error } = useData(base && base + query, `${tick} ${job?.status} ${job?.module}`);
+  const maps = data?.steps.mapping?.runs.filter((m) => m.status === "done") ?? [];
+  const chooser = (
+    <>
+      {ec.chooser}
+      {maps.length > 1 && (
+        <label className="row">Mapping
+          <select value={data.mapping_run} onChange={(e) => { picked[id] = e.target.value; setTick(tick + 1); }}>
+            {maps.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {Object.values(m.models).join(", ")}</option>)}
+          </select>
+        </label>
+      )}
+    </>
+  );
+  return { ec, base, query, data, error: ec.error || error, chooser, job, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
+}
+
+const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
+
+/* ---------- menjalankan ---------- */
+
+export function HouseRun({ run, status, setStatus }) {
+  const { ec, data, error, chooser, job, showNewest, reload } = useHouse(run);
+  const [failed, setFailed] = useState("");
+  const [busy, setBusy] = useState(false);
+  const send = async (path, body, after) => {
+    setBusy(true);
+    setFailed("");
+    try {
+      await post(path, body);
+      after?.();
+      await ec.hoq.load();
+    } catch (e) {
+      setFailed(e.message);
+    }
+    setBusy(false);
+  };
+  const running = job?.status === "running";
+  const step = data?.steps ?? {};
+  const base = data && `/hoq/analysis/${data.analysis.analysis_id}`;
+  const props = { data, status, disabled: busy || running || !data?.documents_here };
+  return (
+    <>
+      <PageHead label="HOUSE OF QUALITY" title="Mapping dan atap" intro="Menilai hubungan setiap CR dengan setiap EC, lalu korelasi antar-EC.">
+        {chooser}
+        {data?.priority && <a className="button primary" href={`#/run/${run.id}/hoq`}>Lihat House of Quality</a>}
+      </PageHead>
+      <Alert>{failed || error}</Alert>
+      {ec.none}
+      {data && !data.ec.length && <NoEc run={run} />}
+      {data?.ec.length > 0 && (
+        <>
+          {!status?.key_set && status && <KeyForm status={status} setStatus={setStatus} />}
+          {!data.documents_here && <p className="notice warn">Hasil ini dari komputer lain. Untuk menjalankan modul di sini, unggah dokumennya dan jalankan EC Discovery lagi.</p>}
+          <Job job={job} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})} />
+          <Step {...props} n={1} module="mapping" step={step.mapping} done={data.mapping_run} title="Mapping CR–EC"
+            text={`${number(data.cr.length)} CR × ${number(data.ec.length)} EC. Satu panggilan menilai kekuatan hubungan (9/3/1/0/N/A) dan arah perbaikannya. Prioritas teknis dihitung otomatis setelahnya, tanpa AI.`}
+            run={(body) => send(`${base}/start/mapping`, body, showNewest)} />
+          <Step {...props} n={2} module="roof" step={step.roof} done={data.roof_run} title="Atap: korelasi antar-EC"
+            text={step.roof ? "Setiap pasangan EC dinilai sekali. Sinergi dan trade-off dihitung kode dari korelasi dan arah." : "Selesaikan mapping dulu, karena sinergi dan trade-off memerlukan arah setiap EC."}
+            run={(body) => send(`${base}/start/roof`, body)} />
+          {data.mapping_run && !data.priority && !running && (
+            <section className="card">
+              <h2>Prioritas teknis belum dihitung</h2>
+              <p className="muted">Dihitung kode dari mapping ini, tanpa panggilan AI.</p>
+              <button className="primary" disabled={busy} onClick={() => send(`${base}/priority/${data.mapping_run}`, {}, reload)}>Hitung prioritas</button>
+            </section>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+function Step({ n, module, step, done, title, text, status, data, disabled, run }) {
+  const [model, setModel] = useState(data.default_model);
+  const average = step?.average_usd[model];
+  const last = step?.runs[0];
+  return (
+    <section className={"card" + (step ? "" : " waiting-card")}>
+      <div className="row spread"><h2>{n}. {title}</h2>{done && <span className="tag done">Selesai</span>}</div>
+      <p className="muted">{text}</p>
+      {step && step.calls === 0 && !done && <p className="muted">Hanya ada satu EC, jadi tidak ada pasangan yang perlu dinilai.</p>}
+      {step && (
+        <>
+          <div className="row bottom">
+            <label className="short">
+              Model
+              <select value={model} disabled={disabled} onChange={(e) => setModel(e.target.value)}>
+                {Object.entries(status?.models ?? {}).map(([key, m]) => <option key={key} value={key}>{m.name}</option>)}
+              </select>
+            </label>
+            <button className={done ? "" : "primary"} disabled={disabled || !status?.key_set} onClick={() => run({ approved_calls: step.calls, refs: step.refs, models: { [step.stage]: model } })}>
+              {done ? "Jalankan dengan model ini" : `Setujui ${number(step.calls)} panggilan dan jalankan`}
+            </button>
+          </div>
+          <p className="muted small">
+            {number(step.calls)} panggilan. {average != null ? `Perkiraan ${usd(average * step.calls)}, dari rata-rata log di komputer ini.` : "Biaya dengan model ini belum pernah tercatat di komputer ini."}
+            {done && " Bila model dan inputnya sama, hasil yang ada dipakai lagi tanpa biaya."}
+          </p>
+          {last && last.status !== "done" && last.status !== "running" && <p className="notice warn">{MODULE[module]} terakhir belum selesai: {last.message} Yang berhasil tidak diulang.</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------- rumah ---------- */
+
+export function House({ run }) {
+  const { ec, base, query, data, error, chooser } = useHouse(run);
+  const [open, setOpen] = useState(null);
+  const ready = data?.priority;
+  const known = data?.cells.filter((c) => c.score !== "N/A").length;
+  const file = (name) => fileUrl(`${base}/${name}${query}`);
+  return (
+    <>
+      <PageHead label="HOUSE OF QUALITY" title="House of Quality" intro={data ? `${data.analysis.product_name}. Klik sel, atap, atau nama EC untuk membaca buktinya.` : "Matriks hubungan, atap, dan prioritas teknis."}>{chooser}</PageHead>
+      <Alert>{error}</Alert>
+      {ec.none}
+      {data && !data.ec.length && <NoEc run={run} />}
+      {data?.ec.length > 0 && !ready && <section className="card"><p className="muted">Matriksnya belum ada. <a href={`#/run/${run.id}/hoq_run`}>Jalankan mapping</a></p></section>}
+      {ready && (
+        <>
+          <dl className="tiles three">
+            <div><dt>Kandidat CR</dt><dd>{number(data.cr.length)}</dd><small>CR {data.analysis.source.output_version}, berbobot Opportunity</small></div>
+            <div><dt>Master EC</dt><dd>{number(data.ec.length)}</dd><small>{number(data.priority.complete)} lengkap, {number(data.priority.incomplete)} belum</small></div>
+            <div className="accent"><dt>Sel yang diketahui</dt><dd>{percent(known / data.cells.length)}</dd><small>{number(known)} dari {number(data.cells.length)} pasangan CR–EC</small></div>
+          </dl>
+          <section className="card">
+            <div className="row spread">
+              <h2>Matriks HoQ</h2>
+              <p className="row small get"><span className="muted">Unduh:</span>
+                <a download href={file("figure.png")}>PNG</a><a download href={file("figure.svg")}>SVG</a><a download href={file("hubungan_cr_ec.csv")}>CSV hubungan</a>
+                {data.pairs && <a download href={file("atap.csv")}>CSV atap</a>}<a download href={file("prioritas_teknis.csv")}>CSV prioritas</a>
+              </p>
+            </div>
+            {!data.pairs && <p className="notice warn">Atap belum dinilai. <a href={`#/run/${run.id}/hoq_run`}>Jalankan atap</a></p>}
+            <div className="scroll"><Matrix data={data} open={open} pick={(x) => setOpen(open?.key === x.key ? null : x)} /></div>
+            <dl className="hoq-key">
+              <div><dt>Hubungan</dt><dd>9 kuat · 3 sedang · 1 lemah · 0 tidak ada · N/A belum ada bukti · <b>P</b> bukti proksi</dd></div>
+              <div><dt>Arah</dt><dd>↑ naikkan · ↓ turunkan · ◇ optimum · ? belum diketahui · ⇅ berlawanan antar-CR</dd></div>
+              <div><dt>Atap</dt><dd>+ ikut naik · − turun · 0 tidak terkait · ? belum diketahui · <b>S</b> sinergi · <b>T</b> trade-off</dd></div>
+            </dl>
+            <div aria-live="polite">{open && <Detail key={open.key} open={open} data={data} close={() => setOpen(null)} />}</div>
+          </section>
+          <Ranking data={data} />
+          <p className="note">Hasil eksploratif dari AI dan belum divalidasi pakar. Kode memastikan kutipannya ada di dokumen, bukan bahwa penilaiannya tepat.</p>
+        </>
+      )}
+    </>
+  );
+}
+
+const LEFT = 250, OPP = 64, W = 132, H = 58, HEAD = 122, FOOT = 38, STEP = 40;
+
+/** Pecah teks menjadi beberapa baris untuk SVG. */
+function wrap(text, width, most) {
+  const lines = [];
+  for (const word of text.split(/\s+/)) {
+    if (lines.length && (lines.at(-1) + " " + word).length <= width) lines[lines.length - 1] += " " + word;
+    else lines.push(word);
+  }
+  return lines.length > most ? [...lines.slice(0, most - 1), lines[most - 1] + "…"] : lines;
+}
+const Lines = ({ lines, x, y, gap = 15, ...rest }) => <text x={x} y={y} {...rest}>{lines.map((l, i) => <tspan key={i} x={x} dy={i ? gap : 0}>{l}</tspan>)}</text>;
+
+function Matrix({ data, open, pick }) {
+  const { cr, ec, cells, directions, pairs, priority } = data;
+  const peak = pairs?.length ? STEP * ec.length + 6 : 0;
+  const width = LEFT + OPP + W * ec.length;
+  const top = peak + HEAD;
+  const height = top + H * cr.length + FOOT * 4;
+  const left = (j) => LEFT + OPP + W * j;
+  const at = Object.fromEntries(ec.map((e, j) => [e.ec_id, j]));
+  const arrow = Object.fromEntries(directions.map((d) => [d.ec_id, d.direction]));
+  const cell = Object.fromEntries(cells.map((c) => [c.cr_id + c.ec_id, c]));
+  const row = Object.fromEntries(priority.rows.map((r) => [r.ec_id, r]));
+  const button = (key, label, value) => ({
+    role: "button", tabIndex: 0, "aria-label": label, "aria-pressed": open?.key === key, className: open?.key === key ? "hot on" : "hot", onClick: () => pick({ key, ...value }),
+    onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick({ key, ...value }); } },
+  });
+  const foot = [
+    ["Prioritas teknis", (r) => (r.absolute == null ? "–" : r.rankable ? number(r.absolute, 2) : `(${number(r.absolute, 2)})`), "strong"],
+    ["Persentase", (r) => percent(r.relative, 1), "strong"],
+    ["Peringkat", (r) => r.rank ?? "–", "strong"],
+    ["Coverage berbobot Opportunity", (r) => percent(r.coverage), ""],
+  ];
+  return (
+    <svg className="house" viewBox={`0 0 ${width} ${height}`} style={{ width: Math.max(width, 560), maxWidth: width < 900 ? "none" : undefined }} role="group" aria-label="House of Quality">
+      {(pairs ?? []).map((p) => {
+        const [i, j] = [at[p.ec_a], at[p.ec_b]].sort((a, b) => a - b);
+        const x = (left(i) + left(j) + W) / 2, y = peak - STEP * (j - i);
+        const mark = { synergy: "S", trade_off: "T" }[p.design_interaction];
+        return (
+          <g key={p.ec_a + p.ec_b} {...button(p.ec_a + p.ec_b, `${p.ec_a} dan ${p.ec_b}: ${p.technical_correlation}, ${INTERACTION[p.design_interaction]}`, { pair: p })}>
+            <polygon className={"roof " + p.design_interaction} points={`${x - W / 2 + 2},${y} ${x},${y - STEP + 2} ${x + W / 2 - 2},${y} ${x},${y + STEP - 2}`} />
+            <text className={"sign " + p.design_interaction} x={x} y={y + (mark ? 1 : 6)}>{p.technical_correlation.replace("-", "−")}</text>
+            {mark && <text className={"mark " + p.design_interaction} x={x} y={y + 18}>{mark}</text>}
+          </g>
+        );
+      })}
+      <rect className="hoq-head" x={0} y={peak} width={width} height={HEAD} />
+      <text className="strong start" x={12} y={top - 16}>Customer requirement</text>
+      <text className="strong" x={LEFT + OPP / 2} y={top - 16}>Opp.</text>
+      {ec.map((e, j) => (
+        <g key={e.ec_id} {...button(e.ec_id, `${e.ec_name}, arah ${DIRECTION[arrow[e.ec_id]]}`, { ec: e })}>
+          <rect className="hit" x={left(j)} y={peak} width={W} height={HEAD} />
+          <text className="code" x={left(j) + W / 2} y={peak + 22}>{e.ec_id} {arrow[e.ec_id] === "conflict" ? "⇅" : arrow[e.ec_id]}</text>
+          <Lines className="ec-name" lines={wrap(e.ec_name, 17, 4)} x={left(j) + W / 2} y={peak + 43} />
+          <text className="unit" x={left(j) + W / 2} y={top - 10}>{wrap(e.unit, 20, 1)[0]}</text>
+        </g>
+      ))}
+      {cr.map((c, i) => {
+        const y = top + H * i;
+        const lines = wrap(c.cr_label, 30, 2);
+        return (
+          <g key={c.cr_id}>
+            <line className="rule" x1={0} x2={width} y1={y} y2={y} />
+            <text className="unit start" x={12} y={y + (lines.length > 1 ? 16 : 23)}>{c.cr_id}</text>
+            <Lines className="strong start" lines={lines} x={12} y={y + (lines.length > 1 ? 32 : 40)} />
+            <text x={LEFT + OPP / 2} y={y + H / 2 + 5}>{number(c.opportunity_score, 2)}</text>
+            {ec.map((e, j) => {
+              const v = cell[c.cr_id + e.ec_id];
+              return (
+                <g key={e.ec_id} {...button(c.cr_id + e.ec_id, `${c.cr_label} dan ${e.ec_name}: ${v.score}`, { cell: v })}>
+                  <rect className={"cell s" + v.score.replace("/", "")} x={left(j) + 4} y={y + 5} width={W - 8} height={H - 10} rx={5} />
+                  <text className="score" x={left(j) + W / 2} y={y + H / 2 + 6}>{v.score}</text>
+                  {isProxy(v) && <text className="proxy" x={left(j) + W - 15} y={y + 20}>P</text>}
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      {foot.map(([label, value, kind], k) => {
+        const y = top + H * cr.length + FOOT * k;
+        return (
+          <g key={label}>
+            <line className="rule" x1={0} x2={width} y1={y} y2={y} />
+            <text className="strong start" x={12} y={y + 24}>{label}</text>
+            {ec.map((e, j) => <text key={e.ec_id} className={kind && row[e.ec_id].rankable ? "strong green" : ""} x={left(j) + W / 2} y={y + 24}>{value(row[e.ec_id])}</text>)}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Detail({ open, data, close }) {
+  const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
+  const ec = Object.fromEntries(data.ec.map((e) => [e.ec_id, e]));
+  const head = (title) => <div className="row spread"><h3>{title}</h3><button className="small-button" onClick={close}>Tutup</button></div>;
+  if (open.cell) {
+    const c = open.cell;
+    return (
+      <div className="hoq-detail">
+        {head(`${cr[c.cr_id]} × ${ec[c.ec_id].ec_name}`)}
+        <p><b>{c.score}</b> · {STRENGTH[c.score]}{c.direction && <> · Arah <b>{c.direction}</b> {DIRECTION[c.direction].toLowerCase()}</>}</p>
+        {c.flags.map((f) => <p key={f} className="notice warn">{f[0].toUpperCase() + f.slice(1)}.</p>)}
+        {c.mechanism && <p>Mekanisme: {c.mechanism}</p>}
+        <p>Alasan skor: {c.relationship_rationale}</p>
+        {c.score_llm !== c.score && <p className="notice warn">AI memberi {c.score_llm}, tetapi kode mengubahnya menjadi {c.score}: {c.relationship_issues.join(", ")}.</p>}
+        {c.relationship_evidence && <ul className="evidence"><Quote e={{ ...c.relationship_evidence, evidence_type: c.evidence_type }} data={data} note="bukti skor" /></ul>}
+        {c.direction && <p>Alasan arah: {c.direction_rationale}{c.range_condition && ` Rentang atau kondisi: ${c.range_condition}`}</p>}
+        {c.direction === "?" && c.direction_llm !== "?" && <p className="notice warn">AI memberi arah {c.direction_llm}, tetapi kode mengubahnya menjadi ?: {c.direction_issues.join(", ")}.</p>}
+        {c.direction_evidence && <ul className="evidence"><Quote e={c.direction_evidence} data={data} note="bukti arah" /></ul>}
+      </div>
+    );
+  }
+  if (open.pair) {
+    const p = open.pair;
+    return (
+      <div className="hoq-detail">
+        {head(`${ec[p.ec_a].ec_name} ↔ ${ec[p.ec_b].ec_name}`)}
+        <p>Korelasi teknis <b>{p.technical_correlation.replace("-", "−")}</b> · {INTERACTION[p.design_interaction]} <span className="muted">(dihitung kode: {p.interaction_basis})</span></p>
+        <p>Alasan: {p.rationale}{p.condition && ` Kondisi: ${p.condition}`}</p>
+        {p.technical_correlation_llm !== p.technical_correlation && <p className="notice warn">AI memberi {p.technical_correlation_llm}, tetapi kode mengubahnya menjadi ?: {p.issues.join(", ")}.</p>}
+        {p.evidence && <ul className="evidence"><Quote e={p.evidence} data={data} /></ul>}
+      </div>
+    );
+  }
+  const e = open.ec;
+  const d = data.directions.find((x) => x.ec_id === e.ec_id);
+  return (
+    <div className="hoq-detail">
+      {head(`${e.ec_id} · ${e.ec_name}`)}
+      <p>{e.ec_definition} Satuan: {e.unit}.</p>
+      <p>Arah perbaikan: <b>{DIRECTION[d.direction]}</b>{Object.keys(d.by_cr).length > 0 && ` (${Object.entries(d.by_cr).map(([id, v]) => `${cr[id]}: ${v}`).join("; ")})`}</p>
+    </div>
+  );
+}
+
+function Ranking({ data }) {
+  const names = Object.fromEntries(data.ec.map((e) => [e.ec_id, e.ec_name]));
+  const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
+  const ranked = data.priority.rows.filter((r) => r.rank != null);
+  const open = data.priority.rows.filter((r) => !r.rankable);
+  const peak = Math.max(...ranked.map((r) => r.relative), 0.0001);
+  return (
+    <section className="card">
+      <h2>Peringkat prioritas teknis</h2>
+      <p className="muted">Jumlah Opportunity × skor hubungan. Hanya EC yang semua selnya diketahui yang diperingkat.</p>
+      {data.priority.note && <p className="notice warn">{data.priority.note}</p>}
+      {ranked.length > 0 && <ol className="ranking">{ranked.map((r) => <li key={r.ec_id}><span>{r.rank}. {names[r.ec_id]}</span><i><b style={{ width: `${(100 * r.relative) / peak}%` }} /></i><strong>{percent(r.relative, 1)}</strong></li>)}</ol>}
+      {open.length > 0 && (
+        <>
+          <h3 className="apart">Belum dapat diperingkat</h3>
+          <ul className="crs">
+            {open.map((r) => <li key={r.ec_id}><b>{names[r.ec_id]}</b><span className="muted">{r.absolute == null ? "Semua hubungannya N/A" : `Nilai sementara ${number(r.absolute, 2)} dari ${percent(r.coverage)} bobot`} · belum diketahui: {r.missing_cr_ids.map((id) => cr[id]).join("; ")}</span></li>)}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------- prompt dan log ---------- */
+
+function useModule(run, modules) {
+  const house = useHouse(run);
+  const [module, setModule] = useState(modules[0]);
+  const available = modules.filter((m) => house.data?.[m + "_run"]);
+  const shown = available.includes(module) ? module : available[0];
+  const path = shown && `/hoq/analysis/${house.data.analysis.analysis_id}/run/${house.data[shown + "_run"]}`;
+  const tabs = available.length > 0 && <div className="tabs stage-tabs" role="group" aria-label="Modul">{available.map((m) => <button key={m} aria-pressed={m === shown} onClick={() => setModule(m)}>{MODULE[m]}</button>)}</div>;
+  const none = house.ec.none || (house.data && !available.length && <section className="card"><p className="muted">Belum ada. <a href={`#/run/${run.id}/hoq_run`}>Jalankan mapping</a></p></section>);
+  return { ...house, path, tabs, none };
+}
+
+export function HousePrompts({ run }) {
+  const { error, chooser, path, tabs, none } = useModule(run, ["mapping", "roof"]);
+  return (
+    <>
+      <PageHead label="HOUSE OF QUALITY" title="Prompt HoQ" intro="Hanya untuk dibaca. Isinya dikunci setelah Anda setujui.">{chooser}</PageHead>
+      <Alert>{error}</Alert>
+      {none}{tabs}
+      {path && <ModulePrompts key={path} path={path} />}
+    </>
+  );
+}
+
+export function HouseLog({ run }) {
+  const { error, chooser, path, tabs, none } = useModule(run, ["mapping", "roof", "priority"]);
+  return (
+    <>
+      <PageHead label="HOUSE OF QUALITY" title="Execution log HoQ" intro="Setiap proses, panggilan AI, token, dan biaya, per modul.">
+        {chooser}
+        {path && <a className="button" download href={fileUrl(path + "/log.csv")}>↓ CSV log modul ini</a>}
+      </PageHead>
+      <Alert>{error}</Alert>
+      {none}{tabs}
+      {path && <ModuleLog key={path} path={path} />}
+    </>
+  );
+}

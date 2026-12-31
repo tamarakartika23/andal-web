@@ -25,10 +25,11 @@ function PriorityMap({ rows, report, view, wide }) {
   const shown = points.find((p) => p.key === active);
   const { batas_a_wilayah_jeong: a, batas_b_wilayah_jeong: b, garis_importance_ipa_kano: ib, garis_satisfaction_ipa_kano: sb } = report;
   const missing = rows.length - valid.length;
+  const both = view === "both";
 
   return (
     <>
-      <svg className="map" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={view === "kano" ? "Peta IPA-Kano" : "Peta opportunity"}>
+      <svg className="map" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={{ kano: "Peta IPA-Kano", opportunity: "Peta opportunity", both: "Peta gabungan opportunity dan IPA-Kano" }[view]}>
         {TICKS.map((t) => (
           <g key={t}>
             <line className="grid" x1={x(t)} x2={x(t)} y1={y(0)} y2={y(1)} />
@@ -39,24 +40,24 @@ function PriorityMap({ rows, report, view, wide }) {
         ))}
         <text x={x(0.5)} y={H - 4} textAnchor="middle">Importance (I)</text>
         <text transform={`translate(12 ${y(0.5)}) rotate(-90)`} textAnchor="middle">Satisfaction (S)</text>
-        {view === "opportunity" && a != null && b != null && (
+        {view !== "kano" && a != null && b != null && (
           <>
             <polygon className="under" points={path([[a, 0], [1, 0], [1, 1]])} />
             <line className="edge red" x1={x(a)} y1={y(0)} x2={x(1)} y2={y(1)} />
             <line className="edge" x1={x(0)} y1={y(b)} x2={x(1)} y2={y(1)} />
-            <text className="zone red" x={x(0.97)} y={y(0.05)} textAnchor="end">Underserved</text>
-            <text className="zone" x={x(0.04)} y={y(0.94)}>Overserved</text>
+            <text className="zone red" x={x(0.97)} y={y(both ? 0.13 : 0.05)} textAnchor="end">Underserved</text>
+            <text className="zone" x={x(0.04)} y={y(both ? 0.86 : 0.94)}>Overserved</text>
           </>
         )}
-        {view === "kano" && ib != null && sb != null && (
-          <>
+        {view !== "opportunity" && ib != null && sb != null && (
+          <g className={both ? "kano" : ""}>
             <line className="edge" x1={x(0)} x2={x(1)} y1={y(sb)} y2={y(sb)} />
             <line className="edge" x1={x(ib)} x2={x(ib)} y1={y(0)} y2={y(1)} />
             <text className="zone" x={x(0.97)} y={y(0.05)} textAnchor="end">One-dimensional</text>
             <text className="zone" x={x(0.97)} y={y(0.94)} textAnchor="end">Must-be</text>
             <text className="zone" x={x(0.04)} y={y(0.05)}>Indifferent</text>
             <text className="zone" x={x(0.04)} y={y(0.94)}>Attractive</text>
-          </>
+          </g>
         )}
         {points.map((p) => {
           const names = p.list.map((r) => `${r.id} ${r.cr}`).join("; ");
@@ -73,12 +74,12 @@ function PriorityMap({ rows, report, view, wide }) {
           );
         })}
       </svg>
-      <p className="legend"><span className="dot red" />Underserved / kandidat HoQ <span className="dot" />CR lainnya</p>
+      <p className="legend"><span className="dot red" />Underserved / kandidat HoQ <span className="dot" />CR lainnya{both && <><span className="blue-line" />Garis IPA-Kano</>}</p>
       <div className="picked" aria-live="polite">
         {shown ? (
           <>
             <p className="muted">I = {number(shown.i, 2)}, S = {number(shown.s, 2)}</p>
-            <ul>{shown.list.map((r) => <li key={r.id}><b>{r.id}</b> {r.cr} <span className="muted">({view === "kano" ? r.kano : REGION[r.region]})</span></li>)}</ul>
+            <ul>{shown.list.map((r) => <li key={r.id}><b>{r.id}</b> {r.cr} <span className="muted">({{ kano: r.kano, opportunity: REGION[r.region], both: `${REGION[r.region]}, ${r.kano}` }[view]})</span></li>)}</ul>
           </>
         ) : (
           <p className="muted">
@@ -101,7 +102,7 @@ export function MapCard({ results, wide, runId }) {
           <p className="muted">Satisfaction terhadap importance</p>
         </div>
         <div className="tabs" role="group" aria-label="Pilih peta">
-          {[["opportunity", "Opportunity"], ["kano", "IPA-Kano"]].map(([k, label]) => (
+          {[["opportunity", "Opportunity"], ["kano", "IPA-Kano"], ["both", "Gabungan"]].map(([k, label]) => (
             <button key={k} aria-pressed={view === k} onClick={() => setView(k)}>{label}</button>
           ))}
         </div>
@@ -109,7 +110,7 @@ export function MapCard({ results, wide, runId }) {
       {results && (
         <p className="row small get">
           <span className="muted">Unduh gambar ini:</span>
-          {["png", "svg"].map((kind) => <a key={kind} download href={fileUrl(`/runs/${runId}/figure/${view === "kano" ? "ipa_kano" : "opportunity"}.${kind}`)}>{kind.toUpperCase()}</a>)}
+          {["png", "svg"].map((kind) => <a key={kind} download href={fileUrl(`/runs/${runId}/figure/${{ kano: "ipa_kano", opportunity: "opportunity", both: "gabungan" }[view]}.${kind}`)}>{kind.toUpperCase()}</a>)}
         </p>
       )}
       {results ? <PriorityMap rows={results.rows} report={results.report} view={view} wide={wide} /> : <p className="muted">Peta muncul setelah run selesai.</p>}

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
-from . import adapter, engine, history, pipeline, products, prompting
+from . import adapter, engine, figure, history, pipeline, products, prompting
 
 router = APIRouter(prefix="/api/hoq")
 MAX_FILE = 60 * 10**6
@@ -127,13 +127,16 @@ def passage(product_id: str, chunk_id: str):
 class Start(BaseModel):
     approved_calls: int
     models: dict[str, str] = {}
+    refs: dict[str, str] = {}
 
 
-def _work(analysis_id, body, stop):
+def _work(analysis_id, module, body, stop):
     def report(substage, done, total):
         _job.update(substage=substage, done=done, total=total)
     try:
-        m = pipeline.start(analysis_id, "ec", {}, body.models, body.approved_calls, stop=stop, report=report, reuse=True)
+        m = pipeline.start(analysis_id, module, body.refs, body.models, body.approved_calls, stop=stop, report=report, reuse=True)
+        if module == "mapping" and m["status"] == "done":      # prioritas dihitung kode tanpa biaya, jadi langsung menyusul
+            pipeline.start(analysis_id, "priority", {"mapping": m["module_run_id"]}, approved_calls=0, reuse=True)
         _job.update(status=m["status"], message=m["message"], module_run_id=m["module_run_id"])
     except UserError as e:
         _job.update(status="failed", message=str(e))
@@ -145,13 +148,27 @@ def _work(analysis_id, body, stop):
             runs._active.pop(analysis_id, None)
 
 
+def _check(module, body):
+    if not cfg.api_key():
+        raise UserError("Isi API key OpenRouter dulu.")
+    if set(body.models) - set(engine.STAGE_MODELS[module]) or set(body.models.values()) - set(cfg.CATALOG):
+        raise UserError("Pilihan model tidak dikenal.")
+
+
+def _launch(run_id, analysis_id, module, body):
+    """Dipanggil sambil memegang runs._lock."""
+    if body.approved_calls != pipeline.estimate(analysis_id, module, body.refs)["calls"]:
+        raise UserError("Jumlah panggilan berubah. Muat ulang halaman, lalu setujui lagi.")
+    runs._active[analysis_id] = stop = threading.Event()
+    _job.clear()
+    _job.update(source_run_id=run_id, analysis_id=analysis_id, module=module, status="running", message="", substage="indeks", done=0, total=0, module_run_id=None)
+    threading.Thread(target=_work, args=(analysis_id, module, body, stop), daemon=True).start()
+
+
 @router.post("/run/{run_id}/ec")
 def start_ec(run_id: str, body: Start):
     """Kunci CR dan versi dokumen ke sebuah analisis, lalu jalankan EC Discovery di latar belakang."""
-    if not cfg.api_key():
-        raise UserError("Isi API key OpenRouter dulu.")
-    if set(body.models) - set(engine.STAGE_MODELS["ec"]) or set(body.models.values()) - set(cfg.CATALOG):
-        raise UserError("Pilihan model tidak dikenal.")
+    _check("ec", body)
     with runs._lock:      # satu pekerjaan berbayar pada satu waktu, termasuk run ANDAL
         if runs._active:
             raise UserError("Masih ada run yang berjalan. Tunggu atau hentikan dulu.")
@@ -160,21 +177,31 @@ def start_ec(run_id: str, body: Start):
             raise UserError("Pilih produk dan unggah dokumen teknisnya dulu.")
         version = products.snapshot(product_id)
         analysis_id = pipeline.find(product_id, run_id, version) or pipeline.create(product_id, run_id, version)
-        if body.approved_calls != pipeline.estimate(analysis_id, "ec", {})["calls"]:
-            raise UserError("Jumlah panggilan berubah. Muat ulang halaman, lalu setujui lagi.")
-        runs._active[analysis_id] = stop = threading.Event()
-        _job.clear()
-        _job.update(source_run_id=run_id, analysis_id=analysis_id, module="ec", status="running", message="", substage="indeks", done=0, total=0, module_run_id=None)
-        threading.Thread(target=_work, args=(analysis_id, body, stop), daemon=True).start()
+        _launch(run_id, analysis_id, "ec", body)
     return overview(run_id)
+
+
+@router.post("/analysis/{analysis_id}/start/{module}")
+def start_module(analysis_id: str, module: str, body: Start):
+    """Mapping (sekaligus prioritas) atau atap, dari hasil EC yang dipilih di layar."""
+    if module not in ("mapping", "roof"):
+        raise UserError("Modul tidak dikenal.")
+    _check(module, body)
+    info = pipeline.get(analysis_id)
+    products.collection(info["product_id"], info["collection_version"])      # dokumennya harus ada di komputer ini
+    with runs._lock:
+        if runs._active:
+            raise UserError("Masih ada run yang berjalan. Tunggu atau hentikan dulu.")
+        _launch(info["source"]["module_run_id"], analysis_id, module, body)
+    return dict(_job)
 
 
 @router.post("/run/{run_id}/cancel")
 def cancel(run_id: str):
     with runs._lock:
         if _job.get("source_run_id") == run_id and _job.get("analysis_id") in runs._active:
+            _job["message"] = "Menghentikan; menunggu panggilan yang sedang berjalan..."      # sebelum set(), supaya tidak menimpa pesan akhirnya
             runs._active[_job["analysis_id"]].set()
-            _job["message"] = "Menghentikan; menunggu panggilan yang sedang berjalan..."
     return overview(run_id)
 
 
@@ -193,17 +220,17 @@ def ec_result(analysis_id: str, run_id: str):
             **_outputs(analysis_id, run_id, "master_ec", "candidates", "unique", "pair_labels", "conflicts", "cr_status")}
 
 
-@router.get("/analysis/{analysis_id}/ec/{run_id}/log")
-def ec_log(analysis_id: str, run_id: str):
+@router.get("/analysis/{analysis_id}/run/{run_id}/log")
+def module_log(analysis_id: str, run_id: str):
     rows = engine.read_log(engine.run_folder(analysis_id, run_id))
     return {"rows": rows, "summary": engine.summarize(rows)}
 
 
-@router.get("/analysis/{analysis_id}/ec/{run_id}/prompts")
-def ec_prompts(analysis_id: str, run_id: str):
+@router.get("/analysis/{analysis_id}/run/{run_id}/prompts")
+def module_prompts(analysis_id: str, run_id: str):
     path = engine.run_folder(analysis_id, run_id)
     manifest, out = runs.read_json(path / "manifest.json"), []
-    for s in engine.STAGE_MODELS["ec"]:
+    for s in engine.STAGE_MODELS[manifest["module"]]:
         sent, used = path / f"prompt_{s}.json", manifest["prompts"][s]
         saved = runs.read_json(sent) if sent.is_file() else {"calls": 0, "items": []}
         out.append({"stage": s, "model": manifest["models"][s]["name"], "params": manifest["models"][s]["params"], "version": used["version"], "same_version": used["sha256"] == runs.sha(prompting.template(s)),
@@ -232,8 +259,6 @@ def _flat(e, docs):
 @router.get("/analysis/{analysis_id}/ec/{run_id}/{table}.csv")
 def ec_csv(analysis_id: str, run_id: str, table: str):
     name = f"{table}_{run_id}.csv"
-    if table == "execution_log":
-        return _csv(engine.read_log(engine.run_folder(analysis_id, run_id)), name)
     docs = {d["doc_id"]: d for d in history.documents(analysis_id)}
     if table == "master_ec":      # satu baris per bukti, supaya setiap EC dapat dilacak sampai kutipannya
         return _csv([{k: m[k] for k in ("ec_id", "ec_name", "ec_definition", "measurement_object", "measurement_condition", "unit")} | {"cr_asal": e["origin_cr_id"], "kandidat": e["ec_candidate_id"], **_flat(e, docs)}
@@ -241,3 +266,87 @@ def ec_csv(analysis_id: str, run_id: str, table: str):
     if table == "kandidat_ec":
         return _csv([{k: v for k, v in c.items() if k != "evidence"} | (_flat(c["evidence"], docs) if c["evidence"] else {}) for c in engine.output(analysis_id, run_id, "candidates")], name)
     raise UserError("Tabel tidak dikenal.")
+
+
+@router.get("/analysis/{analysis_id}/run/{run_id}/log.csv")
+def log_csv(analysis_id: str, run_id: str):
+    return _csv(engine.read_log(engine.run_folder(analysis_id, run_id)), f"execution_log_{run_id}.csv")
+
+
+# ---------- rumah HoQ ----------
+
+def _from(analysis_id, module, **refs):
+    """Run modul yang memakai input tertentu, terbaru lebih dulu."""
+    return [m for m in reversed(pipeline.module_runs(analysis_id)) if m["module"] == module and all(any((i["module"], i["run_id"]) == x for i in m["inputs"]) for x in refs.items())]
+
+
+def _step(analysis_id, module, refs, found):
+    stage = engine.STAGE_MODELS[module][0]
+    return {"refs": refs, "stage": stage, "calls": pipeline.estimate(analysis_id, module, refs)["calls"], "average_usd": {k: pipeline.average_cost(stage, m["model"]) for k, m in cfg.CATALOG.items()},
+            "runs": [_summary(m) for m in found]}
+
+
+@router.get("/analysis/{analysis_id}/hoq/{ec_run}")
+def house(analysis_id: str, ec_run: str, mapping: str = ""):
+    """Semua isi rumah dari satu hasil EC. mapping kosong = mapping selesai yang terbaru; atap dan prioritas selalu dari mapping yang sama."""
+    info, ecs = pipeline.get(analysis_id), engine.output(analysis_id, ec_run, "master_ec")
+    out = {"analysis": info, "ec_run": ec_run, "cr": runs.read_json(engine.analysis_folder(analysis_id) / "cr.json")["items"], "ec": ecs, "documents": {d["doc_id"]: d for d in history.documents(analysis_id)},
+           "documents_here": any(p["product_id"] == info["product_id"] for p in products.list_products()), "default_model": pipeline.DEFAULT_MODEL,
+           "steps": {}, "mapping_run": None, "roof_run": None, "priority_run": None, "cells": [], "directions": [], "pairs": None, "priority": None}
+    if not ecs:
+        return out
+    maps = _from(analysis_id, "mapping", ec=ec_run)
+    out["steps"]["mapping"] = _step(analysis_id, "mapping", {"ec": ec_run}, maps)
+    done = [m["module_run_id"] for m in maps if m["status"] == "done"]
+    if mapping and mapping not in done:
+        raise UserError("Mapping ini tidak berasal dari hasil EC yang dipilih.")
+    if not done:
+        return out
+    chosen = mapping or done[0]
+    out |= {"mapping_run": chosen, "cells": engine.output(analysis_id, chosen, "cells"), "directions": engine.output(analysis_id, chosen, "ec_directions")}
+    roofs = _from(analysis_id, "roof", ec=ec_run, mapping=chosen)
+    out["steps"]["roof"] = _step(analysis_id, "roof", {"ec": ec_run, "mapping": chosen}, roofs)
+    finished = lambda found: next((m["module_run_id"] for m in found if m["status"] == "done"), None)
+    out["roof_run"], out["priority_run"] = finished(roofs), finished(_from(analysis_id, "priority", mapping=chosen))
+    if out["roof_run"]:
+        out["pairs"] = engine.output(analysis_id, out["roof_run"], "pairs")
+    if out["priority_run"]:
+        out["priority"] = engine.output(analysis_id, out["priority_run"], "priority")
+    return out
+
+
+@router.post("/analysis/{analysis_id}/priority/{mapping}")
+def calculate_priority(analysis_id: str, mapping: str):
+    """Hitung prioritas untuk mapping yang belum memilikinya, misalnya hasil dari terminal. Tidak memanggil AI."""
+    return _summary(pipeline.start(analysis_id, "priority", {"mapping": mapping}, approved_calls=0, reuse=True))
+
+
+def _complete(analysis_id, ec_run, mapping):
+    x = house(analysis_id, ec_run, mapping)
+    if not x["priority"]:
+        raise UserError("Jalankan mapping dulu; matriksnya belum ada.")
+    return x
+
+
+@router.get("/analysis/{analysis_id}/hoq/{ec_run}/figure.{kind}")
+def house_figure(analysis_id: str, ec_run: str, kind: str, mapping: str = ""):
+    if kind not in ("png", "svg"):
+        raise UserError("Gambar tidak dikenal.")
+    return _download(figure.render(_complete(analysis_id, ec_run, mapping), kind), f"house_of_quality_{analysis_id}.{kind}", "image/png" if kind == "png" else "image/svg+xml")
+
+
+@router.get("/analysis/{analysis_id}/hoq/{ec_run}/{table}.csv")
+def house_csv(analysis_id: str, ec_run: str, table: str, mapping: str = ""):
+    x = _complete(analysis_id, ec_run, mapping)
+    cr, ec, docs = {c["cr_id"]: c["cr_label"] for c in x["cr"]}, {e["ec_id"]: e["ec_name"] for e in x["ec"]}, x["documents"]
+    bukti = lambda e, awal="": {awal + k: v for k, v in _flat(e, docs).items()} if e else {}
+    if table == "hubungan_cr_ec":
+        rows = [{"cr_id": c["cr_id"], "cr": cr[c["cr_id"]], "ec_id": c["ec_id"], "ec": ec[c["ec_id"]], **{k: c[k] for k in ("score", "score_llm", "direction", "direction_llm", "outcome_type", "evidence_type", "relationship_rationale", "direction_rationale", "relationship_issues", "direction_issues", "flags")},
+                 **bukti(c["relationship_evidence"]), **bukti(c["direction_evidence"], "arah_")} for c in x["cells"]]
+    elif table == "atap":
+        rows = [{"ec_a": p["ec_a"], "nama_a": ec[p["ec_a"]], "ec_b": p["ec_b"], "nama_b": ec[p["ec_b"]], **{k: p[k] for k in ("technical_correlation", "technical_correlation_llm", "design_interaction", "interaction_basis", "condition", "rationale", "issues")}, **bukti(p["evidence"])} for p in x["pairs"] or []]
+    elif table == "prioritas_teknis":
+        rows = [{"ec_id": r["ec_id"], "ec": ec[r["ec_id"]], **{k: r[k] for k in ("rank", "absolute", "relative", "coverage", "rankable", "missing_cr_ids", "contributions")}} for r in x["priority"]["rows"]]
+    else:
+        raise UserError("Tabel tidak dikenal.")
+    return _csv(rows, f"{table}_{analysis_id}.csv")

@@ -272,7 +272,7 @@ class WebTest(unittest.TestCase):
         self.assertIn(f'window.ANDAL_DEMO = {{"run": "{run_id}"}}', d.read("index.html").decode())
         for path in (base, f"{base}/results", *(f"{base}/stage/{s}" for s in runs.STAGE_COLUMNS)):
             self.assertEqual(json.loads(d.read(f"data{path}.json")), self.web.get("/api" + path).json(), path)
-        self.assertTrue({f"data{base}/{x}" for x in ("excel.xlsx", "csv.zip", "all.zip", "figure/opportunity.png", "figure/ipa_kano.svg", "stage/log/csv.csv")} <= set(d.namelist()))
+        self.assertTrue({f"data{base}/{x}" for x in ("excel.xlsx", "csv.zip", "all.zip", "figure/opportunity.png", "figure/gabungan.svg", "figure/ipa_kano.svg", "stage/log/csv.csv")} <= set(d.namelist()))
 
         # pindah komputer: ekspor, lalu impor ke folder data yang kosong
         archive = self.web.get(f"/api/runs/{run_id}/export").content
