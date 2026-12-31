@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T14:23:51.325716+07:00",
+ "updated": "2026-12-31T14:39:00.075568+07:00",
  "marks": {
   "skor:MP0009_EC01": {
    "v": "ok",
@@ -21,6 +21,155 @@
     "role": "peneliti",
     "info": ""
    }
+  },
+  "nol:MP0009_EC02": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "0",
+   "reason": "pengalaman",
+   "why": "Jahitan produk dan selisih panjang sepatu memang tidak ada hubungannya"
+  },
+  "skor:MP0009_EC03": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "nol:MP0009_EC03": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "0",
+   "reason": "pengalaman",
+   "why": "selisih lebar mempengaruhi ukuran, bukan jahitan"
+  },
+  "skor:MP0009_EC04": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "nol:MP0009_EC04": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC05": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "nol:MP0009_EC05": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "0",
+   "reason": "pengalaman",
+   "why": "kalau pun ada hubungan hubungannya sangat jauh, kurang dari lemah"
+  },
+  "skor:MP0011_EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "nol:MP0011_EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0011_EC02": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "arah:MP0011_EC02": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "direction": "◇",
+   "reason": "optimum",
+   "why": "terlalu kecil juga membuat keluhan sesak"
+  },
+  "skor:MP0011_EC03": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "9",
+   "reason": "rubrik",
+   "why": ""
+  },
+  "arah:MP0011_EC03": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "direction": "◇",
+   "reason": "optimum",
+   "why": "terlalu kecil membuat sempit, terlalu besar membuat longgar"
+  },
+  "skor:MP0011_EC04": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "9",
+   "reason": "rubrik",
+   "why": ""
+  },
+  "arah:MP0011_EC04": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "direction": "◇",
+   "reason": "optimum",
+   "why": "terlalu kecil membuat sempit, terlalu besar membuat longgar"
+  },
+  "skor:MP0011_EC05": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "score": "9",
+   "reason": "rubrik",
+   "why": "terlalu kecil membuat sempit, terlalu besar membuat longgar"
+  },
+  "arah:MP0011_EC05": {
+   "v": "no",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   },
+   "direction": "◇",
+   "reason": "optimum",
+   "why": "terlalu kecil membuat sempit, terlalu besar membuat longgar"
   }
  },
  "added": [],
