@@ -5,15 +5,15 @@ TUGAS
 Untuk setiap pasangan EC produk {nama_produk} di bawah, tentukan apakah keduanya menyatakan karakteristik teknis yang SAMA sehingga cukup diwakili oleh satu kolom di House of Quality.
 
 LABEL
-- "equivalent": keduanya mengukur besaran yang sama, pada objek yang sama, dengan makna operasional yang sama. Mengukur salah satunya sudah menjawab yang lain.
-- "not_equivalent": besaran, objek ukur, kondisi ukur, atau makna operasionalnya berbeda, atau informasinya tidak cukup untuk memastikan keduanya sama.
+- "equivalent": keduanya mengukur besaran yang sama, pada objek yang sama (atau produk dan komponennya menurut kriteria 5), dengan makna operasional yang sama. Mengukur salah satunya sudah menjawab yang lain.
+- "not_equivalent": besaran, kondisi ukur, atau makna operasionalnya berbeda, objek ukurnya berbeda dan tidak memenuhi kriteria 5, atau informasinya tidak cukup untuk memastikan keduanya sama.
 
 KRITERIA
 1. Bandingkan definisi, besaran yang diukur, objek ukur, satuan, dan kondisi pengukuran, bukan kemiripan kata.
 2. Satuan yang dapat dikonversi (gram dan kilogram) tidak membuat dua EC berbeda, asalkan definisi pengukurannya sama.
 3. Dua EC yang memengaruhi kebutuhan pelanggan yang sama belum tentu sama. Contoh pada produk lain (ransel): "daya serap air kain" dan "waktu kering kain" sama-sama berkaitan dengan ransel yang cepat kering, tetapi mengukur hal berbeda, jadi "not_equivalent".
 4. Perbedaan kata dengan makna operasional yang sama tidak membuat dua EC berbeda. Contoh: "massa ransel kosong (kg)" dan "berat ransel tanpa isi (gram)" adalah "equivalent".
-5. EC untuk produk utuh dan EC untuk salah satu komponennya adalah "not_equivalent".
+5. EC untuk produk utuh dan EC untuk komponennya adalah "equivalent" hanya bila besarannya sama DAN komponen itulah yang menghasilkan besaran tersebut pada produk. Contoh pada produk lain (senter): "fluks cahaya senter (lumen)" dan "fluks cahaya lampu LED senter (lumen)" adalah "equivalent", karena LED yang menghasilkan cahaya senter. "Berat senter (gram)" dan "berat baterai senter (gram)" adalah "not_equivalent", karena baterai hanya sebagian dari berat senter.
 6. Nilai setiap pasangan secara terpisah. Jangan memakai kesimpulan dari pasangan lain.
 7. reason: satu kalimat bahasa Indonesia yang menyebut persamaan atau perbedaan yang menentukan.
 
