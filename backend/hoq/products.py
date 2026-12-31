@@ -1,0 +1,98 @@
+"""Produk dan koleksi dokumen teknisnya. Satu produk memiliki satu koleksi, dipakai bersama oleh semua CR.
+
+Semua isi berada di data/produk/, yang diabaikan Git, sehingga dokumen tidak pernah masuk repo publik secara otomatis."""
+import re
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+from .. import config as cfg
+from .. import runs
+from ..runs import UserError
+from . import documents
+
+PRODUCT_ID = re.compile(r"^P-[0-9a-f]{6}$")
+META = ("title", "source_type", "url", "transferability", "notes")
+
+
+def now():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def folder(product_id):
+    path = cfg.DATA / "produk" / product_id
+    if not PRODUCT_ID.match(product_id) or not (path / "produk.json").is_file():
+        raise UserError("Produk tidak ditemukan.")
+    return path
+
+
+def create(name):
+    if not name.strip():
+        raise UserError("Nama produk wajib diisi.")
+    product = {"product_id": f"P-{uuid.uuid4().hex[:6]}", "name": name.strip(), "created": now(), "documents": []}
+    runs.write_json(cfg.DATA / "produk" / product["product_id"] / "produk.json", product)
+    return product
+
+
+def get(product_id):
+    return runs.read_json(folder(product_id) / "produk.json")
+
+
+def list_products():
+    base = cfg.DATA / "produk"
+    return [get(p.name) for p in sorted(base.iterdir()) if PRODUCT_ID.match(p.name) and (p / "produk.json").is_file()] if base.is_dir() else []
+
+
+def add_document(product_id, file_name, data, doc_id=None, **meta):
+    """Dokumen baru, atau versi baru bila doc_id diisi. Versi lama tidak dihapus."""
+    path, product = folder(product_id), get(product_id)
+    digest = runs.hashlib.sha256(data).hexdigest()
+    for d in product["documents"]:
+        if any(v["sha256"] == digest for v in d["versions"]):
+            raise UserError(f"Isi file ini sudah ada sebagai {d['doc_id']}.")
+    parsed = documents.read(file_name, data)
+    if doc_id:
+        doc = next((d for d in product["documents"] if d["doc_id"] == doc_id), None)
+        if not doc:
+            raise UserError("Dokumen tidak ditemukan.")
+    else:
+        doc = {"doc_id": f"D{len(product['documents']) + 1:02d}", "versions": []}
+        product["documents"].append(doc)
+    n = len(doc["versions"]) + 1
+    version = {"version": n, "file_name": Path(file_name).name, "sha256": digest, "uploaded": now(), "chunks": len(parsed["chunks"]), "warnings": parsed["warnings"], "reader": parsed["reader"],
+               **{k: str(meta.get(k) or "").strip() for k in META}}
+    version["title"] = version["title"] or Path(file_name).stem
+    target = path / "dokumen" / doc["doc_id"] / f"v{n}"
+    chunks = [{"chunk_id": f"{doc['doc_id']}v{n}_{c.pop('suffix')}", "doc_id": doc["doc_id"], "doc_version": n, **c} for c in parsed["chunks"]]
+    runs.write_json(target / "chunks.json", chunks)
+    (target / ("asli" + Path(file_name).suffix.lower())).write_bytes(data)
+    doc["versions"].append(version)
+    runs.write_json(path / "produk.json", product)
+    return doc["doc_id"], version
+
+
+def snapshot(product_id):
+    """Kunci isi koleksi sekarang sebagai versi koleksi. Isi yang sama selalu menghasilkan versi yang sama."""
+    product = get(product_id)
+    members = [{"doc_id": d["doc_id"], "version": d["versions"][-1]["version"], "sha256": d["versions"][-1]["sha256"]} for d in product["documents"]]
+    if not members:
+        raise UserError("Belum ada dokumen teknis untuk produk ini.")
+    version = "K-" + runs.sha([members, documents.CONFIG])[:12]
+    file = folder(product_id) / "koleksi" / f"{version}.json"
+    if not file.is_file():
+        runs.write_json(file, {"collection_version": version, "created": now(), "chunking": documents.CONFIG, "documents": members})
+    return version
+
+
+def collection(product_id, version):
+    """(metadata dokumen menurut doc_id, semua chunk) untuk satu versi koleksi."""
+    path, product = folder(product_id), get(product_id)
+    file = path / "koleksi" / f"{version}.json"
+    if not re.match(r"^K-[0-9a-f]{12}$", version) or not file.is_file():
+        raise UserError("Versi koleksi dokumen tidak ditemukan.")
+    docs, chunks = {}, []
+    for m in runs.read_json(file)["documents"]:
+        d = next(d for d in product["documents"] if d["doc_id"] == m["doc_id"])
+        docs[m["doc_id"]] = {"doc_id": m["doc_id"], **d["versions"][m["version"] - 1]}
+        chunks += runs.read_json(path / "dokumen" / m["doc_id"] / f"v{m['version']}" / "chunks.json")
+    return docs, chunks

@@ -1,0 +1,33 @@
+Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+Tugas Anda menentukan KORELASI TEKNIS antara dua engineering characteristic (EC) untuk atap House of Quality, HANYA berdasarkan kutipan teknis di bawah.
+
+EC A:
+{ec_a}
+
+EC B:
+{ec_b}
+
+KUTIPAN TEKNIS:
+{chunks}
+
+PERTANYAAN
+Bila nilai EC A dinaikkan sementara faktor lain dibuat tetap, apa yang terjadi pada nilai EC B menurut kutipan? Yang dimaksud adalah nilai dalam satuannya, bukan nama EC.
+
+RUBRIK KORELASI TEKNIS
+- "+": nilai EC B ikut naik (atau EC A dan EC B berubah searah).
+- "-": nilai EC B turun (atau EC A dan EC B berubah berlawanan arah).
+- "0": kutipan menunjukkan nilai EC B tidak berubah atau perubahannya tidak bermakna. Nilai "0" WAJIB didukung kutipan yang menunjukkannya.
+- "?": tidak ada kutipan yang mengaitkan EC A dengan EC B. Ketiadaan bukti BUKAN "0".
+Nilai ini hanya menyatakan korelasi teknis, BUKAN apakah hubungan itu baik atau buruk bagi desain.
+
+Contoh rekaan pada produk lain (ransel):
+- EC A "kapasitas ransel (liter)", EC B "berat ransel kosong (kg)", kutipan "larger packs need more fabric and therefore weigh more" -> "+".
+- EC A "ketebalan busa punggung (mm)", EC B "laju aliran udara di punggung (L/min)", kutipan "thicker back foam reduced airflow across the back panel" -> "-".
+- Tidak ada kutipan yang membahas kedua EC bersama -> "?", walaupun Anda menduga hubungannya ada.
+
+ATURAN
+1. Gunakan hanya kutipan di atas. Jangan menentukan korelasi berdasarkan pengetahuan Anda sendiri.
+2. Jika korelasi bukan "?", rujuk satu chunk_id dan salin satu sampai tiga kutipan verbatim (masing-masing maksimal 40 kata) dari chunk itu dalam bahasa aslinya. Jangan menggabungkan dua kalimat yang terpisah menjadi satu kutipan. Jika "?", kosongkan chunk_id dan quotes.
+3. condition: asumsi atau kondisi yang disebut kutipan tempat korelasi itu berlaku; kosongkan bila tidak disebut.
+4. rationale: maksimal 2 kalimat, hanya bersandar pada kutipan yang dirujuk. Untuk "?", jelaskan mengapa kutipan tidak cukup.
+5. Tulis penjelasan dalam bahasa Indonesia; sertakan istilah teknis bahasa Inggris dalam kurung.

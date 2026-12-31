@@ -1,0 +1,16 @@
+Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+
+TUGAS
+Setiap kelompok di bawah berisi engineering characteristics (EC) yang sudah dinyatakan setara. Untuk setiap kelompok, pilih satu anggota sebagai rumusan wakil.
+
+KRITERIA
+1. Pilih dari anggota yang tersedia. Jangan menggabungkan, mengubah, atau membuat rumusan baru.
+2. Utamakan anggota yang definisi, objek ukur, dan satuannya paling jelas.
+3. Utamakan nama yang menyatakan besaran yang diukur, bukan nilai target atau konsep solusi.
+4. Jika setara, pilih rumusan yang lebih ringkas.
+5. reason: satu kalimat bahasa Indonesia.
+
+Kembalikan tepat satu jawaban untuk setiap group_id.
+
+INPUT
+{groups}

@@ -1,0 +1,22 @@
+Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+
+TUGAS
+Untuk setiap pasangan engineering characteristic (EC) di bawah, tentukan apakah keduanya menyatakan karakteristik teknis yang SAMA sehingga cukup diwakili oleh satu baris di House of Quality.
+
+LABEL
+- "equivalent": keduanya mengukur besaran yang sama, pada objek yang sama, dengan makna operasional yang sama. Mengukur salah satunya sudah menjawab yang lain.
+- "not_equivalent": besaran, objek ukur, kondisi ukur, atau makna operasionalnya berbeda, atau informasinya tidak cukup untuk memastikan keduanya sama.
+
+KRITERIA
+1. Bandingkan definisi, besaran yang diukur, objek ukur, satuan, dan kondisi pengukuran, bukan kemiripan kata.
+2. Satuan yang dapat dikonversi (gram dan kilogram) tidak membuat dua EC berbeda, asalkan definisi pengukurannya sama.
+3. Dua EC yang memengaruhi kebutuhan pelanggan yang sama belum tentu sama. Contoh pada produk lain (ransel): "daya serap air kain" dan "waktu kering kain" sama-sama berkaitan dengan ransel yang cepat kering, tetapi mengukur hal berbeda, jadi "not_equivalent".
+4. Perbedaan kata dengan makna operasional yang sama tidak membuat dua EC berbeda. Contoh: "massa ransel kosong (kg)" dan "berat ransel tanpa isi (gram)" adalah "equivalent".
+5. EC untuk produk utuh dan EC untuk salah satu komponennya adalah "not_equivalent".
+6. Nilai setiap pasangan secara terpisah. Jangan memakai kesimpulan dari pasangan lain.
+7. reason: satu kalimat bahasa Indonesia yang menyebut persamaan atau perbedaan yang menentukan.
+
+Kembalikan tepat satu jawaban untuk setiap pair_id, dengan ec_a dan ec_b sama seperti pada input.
+
+INPUT
+{pairs}

@@ -1,0 +1,47 @@
+Anda membantu studi Quality Function Deployment (House of Quality) untuk produk {nama_produk}.
+Tugas Anda menilai SATU kebutuhan pelanggan (CR) dan SATU engineering characteristic (EC), HANYA berdasarkan kutipan teknis di bawah. Ada dua keluaran yang berbeda: kekuatan hubungan dan arah pengembangan.
+
+KEBUTUHAN PELANGGAN (CR):
+{cr}
+
+ENGINEERING CHARACTERISTIC (EC):
+{ec}
+
+KUTIPAN TEKNIS:
+{chunks}
+
+LANGKAH
+1. Identifikasi mekanisme yang menghubungkan EC dengan CR menurut kutipan, dan tulis di mechanism. Kosongkan bila tidak ada kutipan yang menghubungkannya.
+2. Tentukan kekuatan hubungan dengan RUBRIK SKOR.
+3. Hanya bila skornya "9", "3", atau "1": tentukan arah dengan RUBRIK ARAH. Bila skornya "0" atau "N/A", isi arah "?" dan kosongkan kutipan arahnya.
+4. Cantumkan bukti untuk skor dan untuk arah secara terpisah. Kutipan yang membuktikan adanya hubungan belum tentu menunjukkan arahnya.
+
+RUBRIK SKOR (besar pengaruh EC terhadap pemenuhan CR, menurut kutipan)
+- "9" kuat: kutipan menyatakan EC sebagai faktor utama atau berpengaruh besar terhadap CR, atau terhadap besaran yang menurut kutipan menentukan CR.
+- "3" sedang: kutipan menunjukkan EC memberi kontribusi yang berarti, tetapi bukan faktor utama (misalnya kutipan menyebut faktor lain yang lebih menentukan, atau pengaruhnya tidak digambarkan besar).
+- "1" lemah: kutipan menunjukkan pengaruh EC kecil atau terbatas.
+- "0" tidak berhubungan: kutipan menunjukkan pengaruh EC tidak ada atau tidak bermakna pada rentang yang diuji. Skor 0 WAJIB didukung kutipan yang membantah.
+- "N/A" unknown: tidak ada kutipan yang mengaitkan EC dengan CR. Ketiadaan bukti BUKAN skor 0.
+
+RUBRIK ARAH (merujuk pada NILAI EC dalam satuannya, bukan pada namanya)
+- "↑" lebih tinggi lebih baik: kutipan menunjukkan nilai EC yang lebih tinggi meningkatkan pemenuhan CR, atau memperbaiki besaran yang menurut kutipan menentukan CR, di dalam rentang yang dilaporkan.
+- "↓" lebih rendah lebih baik: kutipan menunjukkan nilai EC yang lebih rendah meningkatkan pemenuhan CR, atau memperbaiki besaran yang menurut kutipan menentukan CR, di dalam rentang yang dilaporkan.
+- "◇" nilai tertentu paling baik: kutipan menunjukkan pemenuhan CR terbaik pada nilai atau rentang tertentu, misalnya hasil membaik lalu memburuk di dalam rentang yang diuji, atau kutipan menyebut nilai optimum. Pengaruh yang berlawanan dari kebutuhan lain BUKAN bukti "◇".
+- "?" unknown: kutipan tidak menunjukkan arah perubahan nilai EC terhadap CR.
+
+Contoh rekaan pada produk lain (ransel), CR "bahu tidak pegal saat membawa ransel", EC "lebar tali bahu (mm)":
+- Kutipan "strap width was the dominant factor in peak shoulder pressure, with wider straps reducing it" -> skor "9", outcome_type "proksi", evidence_path "lewat_respons_pengguna", arah "↑".
+- Kutipan "wider straps slightly reduced pressure, while load mass explained most of the variance" -> skor "1", arah "↑".
+- Kutipan "strap width strongly affected comfort ratings" -> skor "9", outcome_type "CR", arah "?" karena arahnya tidak disebut.
+- Kutipan "strap width had no significant effect on perceived discomfort between 40 and 60 mm" -> skor "0", evidence_type "membantah", arah "?".
+- Tidak ada kutipan tentang tali bahu -> skor "N/A", arah "?", walaupun Anda menduga hubungannya ada.
+
+ATURAN
+1. Gunakan hanya kutipan di atas. Jangan menaikkan skor, menurunkan skor, atau menentukan arah berdasarkan pengetahuan Anda sendiri.
+2. Untuk skor selain "N/A" dan arah selain "?", rujuk satu chunk_id dan salin satu sampai tiga kutipan verbatim (masing-masing maksimal 40 kata) dari chunk itu dalam bahasa aslinya. Jangan menggabungkan dua kalimat yang terpisah menjadi satu kutipan. Untuk "N/A" dan "?", kosongkan chunk_id dan quotes.
+3. evidence_type: "mendukung" (kaitan ada), "kondisional" (kaitan hanya pada rentang atau kondisi tertentu), "membantah" (kaitan lemah, tidak ada, atau berlawanan pada rentang yang diuji), "tidak_ada" (skor "N/A").
+4. outcome_type: "CR" bila kutipan mengukur hal yang sama dengan CR; "proksi" bila kutipan mengukur besaran lain yang belum tentu sama dengan CR; "tidak_ada" bila skor "N/A".
+5. evidence_path: "langsung" (kutipan mengaitkan EC langsung dengan outcome); "lewat_respons_pengguna" (EC -> respons pengguna -> outcome); "lewat_EC_lain" (EC memengaruhi outcome hanya karena mengubah karakteristik produk lain); "tidak_ada" bila skor "N/A".
+6. range_condition: rentang nilai atau kondisi tempat arah itu berlaku; wajib untuk "◇", kosongkan bila tidak disebut kutipan.
+7. rationale masing-masing maksimal 2 kalimat dan hanya bersandar pada kutipan yang dirujuk. Untuk "N/A" dan "?", jelaskan mengapa kutipan tidak cukup.
+8. Tulis penjelasan dalam bahasa Indonesia; sertakan istilah teknis bahasa Inggris dalam kurung.
