@@ -200,12 +200,18 @@ function Doc({ doc, product, change }) {
   const v = doc.versions.at(-1);
   const active = doc.active ?? true;
   const [title, setTitle] = useState(v.title);
+  const [removed, setRemoved] = useState(null);
+  const show = () => (removed ? setRemoved(null) : get(`/hoq/products/${product}/documents/${doc.doc_id}/${v.version}/references`).then((x) => setRemoved(x.text), (e) => setRemoved(e.message)));
   return (
     <li className={active ? "" : "off"}>
       <input type="checkbox" checked={active} aria-label={`Pakai ${v.title}`} onChange={(e) => change({ active: e.target.checked })} />
       <div>
         <input value={title} aria-label={`Judul ${doc.doc_id}`} onChange={(e) => setTitle(e.target.value)} onBlur={() => title.trim() && title !== v.title && change({ title })} />
         <p className="meta">{doc.doc_id} · {number(v.chunks)} potongan teks · <a download href={fileUrl(`/hoq/products/${product}/documents/${doc.doc_id}/${v.version}/file`)}>{v.file_name}</a></p>
+        <p className="meta">
+          {v.references ? <>Daftar pustaka tidak dipakai: {v.references.place}, {number(v.references.words)} kata. <button className="small-button" aria-expanded={Boolean(removed)} onClick={show}>{removed ? "Tutup" : "Periksa"}</button></> : "Daftar pustaka tidak ditemukan, jadi seluruh teks dipakai."}
+        </p>
+        {removed && <pre className="removed">{removed}</pre>}
         {v.warnings.map((w) => <p key={w} className="notice warn">{w}</p>)}
         {v.source_type === "promotional" && active && <p className="meta">Klaim promosi belum tentu hasil pengukuran. Periksa EC yang hanya bersandar pada dokumen ini.</p>}
       </div>

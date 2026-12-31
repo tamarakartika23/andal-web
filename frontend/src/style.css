@@ -291,6 +291,7 @@ label.row select { width: auto; max-width: 100%; }
 .docs li { display: grid; grid-template-columns: auto minmax(0, 1fr) 210px; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
 .docs li > input { margin-top: 14px; width: 18px; height: 18px; accent-color: var(--accent); }
 .docs .off { opacity: 0.6; }
+.removed { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; font: inherit; font-size: 0.8125rem; background: #f8faf7; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
 .docs .meta { margin-bottom: 0; }
 .crs li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
 .facts .textual { font-size: 1rem; }

@@ -12,6 +12,7 @@ from . import config as cfg
 from . import demo, evaluation, figures, llm, review, runs, sent
 from .hoq import history as hoq_history
 from .hoq import pipeline as hoq_pipeline
+from .hoq import products as hoq_products
 from .hoq import web as hoq_web
 
 
@@ -20,6 +21,7 @@ async def lifespan(_):
     runs.recover()
     runs.sync_history()
     hoq_history.sync()
+    hoq_products.upgrade()
     hoq_pipeline.recover()
     yield
 

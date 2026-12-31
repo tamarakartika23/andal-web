@@ -117,6 +117,11 @@ def original(product_id: str, doc_id: str, version: int):
     return _download(data, name, "application/octet-stream")
 
 
+@router.get("/products/{product_id}/documents/{doc_id}/{version}/references")
+def references(product_id: str, doc_id: str, version: int):
+    return {"text": products.removed(product_id, doc_id, version)}
+
+
 @router.get("/products/{product_id}/passage/{chunk_id}")
 def passage(product_id: str, chunk_id: str):
     return products.passage(product_id, chunk_id)

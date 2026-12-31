@@ -19,7 +19,7 @@ Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser ti
 
 **Riwayat run di repo.** Setiap run yang selesai otomatis dicadangkan ke `riwayat/<id run>.zip`. Commit dan push folder itu lewat GitHub Desktop; aplikasi tidak melakukannya sendiri. Saat aplikasi dibuka, run di `riwayat/` yang belum ada di komputer itu dipulihkan. Isinya sama dengan ekspor, tetapi tanpa vektor embedding dan pasangan yang tersaring. File di atas 95 MB tidak disimpan, karena GitHub menolak file di atas 100 MB. **Repo ini publik:** teks ulasan dan hasil run dapat dibaca siapa pun, dan sulit dihapus setelah masuk riwayat Git. API key tidak ikut.
 
-**EC Discovery.** Dari halaman Kandidat HoQ, klik **Lanjutkan ke EC Discovery**, pilih atau buat produk, lalu unggah dokumen teknis (PDF, Word, atau TXT berteks). Aplikasi menunjukkan jumlah panggilan sebelum berjalan. Hasilnya ada di Master EC, lengkap dengan kutipan dan letaknya di dokumen.
+**EC Discovery.** Dari halaman Kandidat HoQ, klik **Lanjutkan ke EC Discovery**, pilih atau buat produk, lalu unggah dokumen teknis (PDF, Word, atau TXT berteks). Daftar pustaka dikeluarkan otomatis saat dibaca, dan yang dikeluarkan dapat diperiksa di halaman itu. Aplikasi menunjukkan jumlah panggilan sebelum berjalan. Hasilnya ada di Master EC, lengkap dengan kutipan dan letaknya di dokumen.
 
 **House of Quality.** Dari Master EC, klik **Lanjut ke mapping**. Mapping menilai setiap pasangan CR–EC, prioritas teknis langsung dihitung kode, lalu atap menilai setiap pasangan EC. Rumahnya dapat diklik sampai kutipan dan diunduh sebagai PNG, SVG, dan CSV. EC yang masih memiliki N/A tidak diperingkat. Memeriksa dan mengoreksi hasil HoQ belum tersedia.
 

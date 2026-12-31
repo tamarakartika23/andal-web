@@ -58,17 +58,50 @@ def add_document(product_id, file_name, data, doc_id=None, **meta):
     else:
         doc = {"doc_id": f"D{len(product['documents']) + 1:02d}", "versions": []}
         product["documents"].append(doc)
-    n = len(doc["versions"]) + 1
+    version = _add_version(path, doc, file_name, data, digest, parsed, meta)
+    runs.write_json(path / "produk.json", product)
+    return doc["doc_id"], version
+
+
+def _add_version(path, doc, file_name, data, digest, parsed, meta):
+    n, found = len(doc["versions"]) + 1, parsed["references"]
     version = {"version": n, "file_name": Path(file_name).name, "sha256": digest, "uploaded": now(), "chunks": len(parsed["chunks"]), "warnings": parsed["warnings"], "reader": parsed["reader"],
-               **{k: str(meta.get(k) or "").strip() for k in META}}
+               "references": {"place": found["place"], "words": len(found["text"].split())} if found else None, **{k: str(meta.get(k) or "").strip() for k in META}}
     version["title"] = version["title"] or Path(file_name).stem
     target = path / "dokumen" / doc["doc_id"] / f"v{n}"
     chunks = [{"chunk_id": f"{doc['doc_id']}v{n}_{c.pop('suffix')}", "doc_id": doc["doc_id"], "doc_version": n, **c} for c in parsed["chunks"]]
     runs.write_json(target / "chunks.json", chunks)
+    if found:
+        (target / "daftar_pustaka.txt").write_text(found["text"], encoding="utf-8")      # yang dibuang tetap dapat diperiksa
     (target / ("asli" + Path(file_name).suffix.lower())).write_bytes(data)
     doc["versions"].append(version)
-    runs.write_json(path / "produk.json", product)
-    return doc["doc_id"], version
+    return version
+
+
+def upgrade():
+    """Baca ulang dokumen yang diunggah sebelum daftar pustaka dibuang, sebagai versi baru. Versi lama tetap ada untuk hasil lama."""
+    for product in list_products():
+        path, changed = folder(product["product_id"]), False
+        for doc in product["documents"]:
+            old = doc["versions"][-1]
+            if "references" in old:
+                continue
+            try:
+                name, data = original(product["product_id"], doc["doc_id"], old["version"])
+                _add_version(path, doc, name, data, old["sha256"], documents.read(name, data), old)
+                changed = True
+            except (UserError, OSError, StopIteration) as e:
+                print(f"{product['name']} {doc['doc_id']} tidak dapat dibaca ulang: {e}")
+        if changed:
+            runs.write_json(path / "produk.json", product)
+
+
+def removed(product_id, doc_id, version):
+    """Teks daftar pustaka yang tidak dipakai."""
+    file = _version_folder(product_id, doc_id, version) / "daftar_pustaka.txt"
+    if not file.is_file():
+        raise UserError("Tidak ada daftar pustaka yang dibuang dari dokumen ini.")
+    return file.read_text(encoding="utf-8")
 
 
 def change_document(product_id, doc_id, active=None, **meta):

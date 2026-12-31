@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from backend import app as web, config as cfg, llm, runs
-from backend.hoq import engine, pipeline, web as hoq_web
+from backend.hoq import documents, engine, pipeline, products, web as hoq_web
 from tests.test_hoq_pipeline import AIRFLOW, DATA, FILLER, FIXED, GOJEK, Model, NOISE, POWER, pdf, word
 
 KIPAS = pdf(f"{AIRFLOW} {FILLER}", f"{POWER} {FILLER} motor")
@@ -72,6 +72,34 @@ class WebTest(unittest.TestCase):
         self.assertEqual(self.web.get(f"/api/hoq/products/{p}/documents/D09/1/file").status_code, 400)
         self.get("/products/P-000000/passage/D01v1_p001_c01", 400)
         self.assertEqual(TestClient(web.app, base_url="http://127.0.0.1").post(f"/api/hoq/run/{FIXED}/ec", json={"approved_calls": 2}).status_code, 403)
+
+    def test_reference_list_is_left_out(self):
+        body, refs = " ".join(f"isi{n}" for n in range(120)), "\n".join(f"{n}. Penulis A. Seam strength of fabric. Jurnal {2000 + n};{n}:1-9." for n in range(1, 9))
+        read = lambda text, name="a.txt": documents.read(name, text.encode())
+        joined = lambda x: " ".join(c["text"] for c in x["chunks"])
+        x = read(f"{body}\nREFERENCES\n{refs}\nAppendix A\nlampiran{body}")
+        self.assertNotIn("Seam strength", joined(x))
+        self.assertIn("lampiranisi0", joined(x))      # lampiran sesudahnya tetap dipakai
+        self.assertIn("Seam strength", x["references"]["text"])
+        for text in (f"{body}\nReferences\nBab 1 pendahuluan\nBab 2 metode\n{body}",      # daftar isi: tanpa tahun terbitan
+                     f"The references 2001 and 2002 were used. {body}",      # kata di dalam kalimat
+                     f"isi pendek\nReferences\n{refs}\n{body}"):      # hampir seluruh dokumen: penandanya diragukan
+            self.assertIsNone(read(text)["references"], text[:60])
+        d = word("# Metode", body, "# Daftar Pustaka", *refs.split("\n"))
+        self.assertNotIn("Seam strength", joined(documents.read("a.docx", d)))
+
+        p = self.ready()
+        product = products.get(p)      # dokumen dari versi aplikasi lama: belum ada catatan daftar pustaka
+        for doc in product["documents"]:
+            del doc["versions"][0]["references"]
+        runs.write_json(products.folder(p) / "produk.json", product)
+        old = products.snapshot(p)
+        products.upgrade()
+        products.upgrade()      # aman diulang
+        self.assertEqual([len(d["versions"]) for d in products.get(p)["documents"]], [2, 2])
+        self.assertNotEqual(products.snapshot(p), old)
+        self.assertEqual(products.collection(p, old)[1][0]["doc_version"], 1)      # hasil lama tetap menunjuk versi lama
+        self.get(f"/products/{p}/documents/D01/2/references", 400)
 
     def test_run_and_results(self):
         p = self.ready()

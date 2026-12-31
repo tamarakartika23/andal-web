@@ -33,6 +33,7 @@ def prepare(name, folder, run_id, inventory=None, say=print):
     files, meta = [f for f in sorted(folder.iterdir()) if f.suffix.lower() in documents.TYPES], _inventory(inventory)
     if not files:
         raise UserError(f"Tidak ada PDF, TXT, atau Word di {folder}.")
+    products.upgrade()
     product = next((p for p in products.list_products() if p["name"] == name), None) or products.create(name)
     known = {v["sha256"] for d in product["documents"] for v in d["versions"]}
     for f in files:
