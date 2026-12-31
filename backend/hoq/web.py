@@ -340,12 +340,13 @@ def _step(analysis_id, module, refs, found):
 
 
 @router.get("/analysis/{analysis_id}/hoq/{ec_run}")
-def house(analysis_id: str, ec_run: str, mapping: str = ""):
-    """Semua isi rumah dari satu hasil EC. mapping kosong = mapping selesai yang terbaru; atap dan prioritas selalu dari mapping yang sama."""
+def house(analysis_id: str, ec_run: str, mapping: str = "", roof: str = ""):
+    """Semua isi rumah dari satu hasil EC. mapping kosong = mapping selesai yang terbaru; atap dan prioritas selalu dari mapping yang sama.
+    roof = "otomatis" memakai atap sebelum dikoreksi."""
     info, ecs = pipeline.get(analysis_id), engine.output(analysis_id, ec_run, "master_ec")
     out = {"analysis": info, "ec_run": ec_run, "cr": runs.read_json(engine.analysis_folder(analysis_id) / "cr.json")["items"], "ec": ecs, "documents": {d["doc_id"]: d for d in history.documents(analysis_id)},
            "documents_here": any(p["product_id"] == info["product_id"] for p in products.list_products()), "default_model": pipeline.DEFAULT_MODEL,
-           "steps": {}, "mapping_run": None, "roof_run": None, "priority_run": None, "cells": [], "directions": [], "pairs": None, "priority": None, "unreviewed_zero": 0}
+           "steps": {}, "mapping_run": None, "roof_run": None, "priority_run": None, "cells": [], "directions": [], "pairs": None, "priority": None, "unreviewed_zero": 0, "roof_corrected": False}
     if not ecs:
         return out
     maps = _from(analysis_id, "mapping", ec=ec_run)
@@ -361,7 +362,8 @@ def house(analysis_id: str, ec_run: str, mapping: str = ""):
     roofs = _from(analysis_id, "roof", ec=ec_run, mapping=chosen)
     out["steps"]["roof"] = _step(analysis_id, "roof", {"ec": ec_run, "mapping": chosen}, roofs)
     finished = lambda found: next((m["module_run_id"] for m in found if m["status"] == "done"), None)
-    out["roof_run"], out["priority_run"] = finished(roofs), finished(_from(analysis_id, "priority", mapping=chosen))
+    out["roof_corrected"] = any(m["status"] == "done" and m["output_version"] == "terkoreksi" for m in roofs)
+    out["roof_run"], out["priority_run"] = finished([m for m in roofs if roof != "otomatis" or m["output_version"] == "otomatis"]), finished(_from(analysis_id, "priority", mapping=chosen))
     if out["roof_run"]:
         out["pairs"] = engine.output(analysis_id, out["roof_run"], "pairs")
     if out["priority_run"]:
@@ -375,23 +377,23 @@ def calculate_priority(analysis_id: str, mapping: str):
     return _summary(pipeline.start(analysis_id, "priority", {"mapping": mapping}, approved_calls=0, reuse=True))
 
 
-def _complete(analysis_id, ec_run, mapping):
-    x = house(analysis_id, ec_run, mapping)
+def _complete(analysis_id, ec_run, mapping, roof):
+    x = house(analysis_id, ec_run, mapping, roof)
     if not x["priority"]:
         raise UserError("Jalankan mapping dulu; matriksnya belum ada.")
     return x
 
 
 @router.get("/analysis/{analysis_id}/hoq/{ec_run}/figure.{kind}")
-def house_figure(analysis_id: str, ec_run: str, kind: str, mapping: str = ""):
+def house_figure(analysis_id: str, ec_run: str, kind: str, mapping: str = "", roof: str = ""):
     if kind not in ("png", "svg"):
         raise UserError("Gambar tidak dikenal.")
-    return _download(figure.render(_complete(analysis_id, ec_run, mapping), kind), f"house_of_quality_{analysis_id}.{kind}", "image/png" if kind == "png" else "image/svg+xml")
+    return _download(figure.render(_complete(analysis_id, ec_run, mapping, roof), kind), f"house_of_quality_{analysis_id}.{kind}", "image/png" if kind == "png" else "image/svg+xml")
 
 
 @router.get("/analysis/{analysis_id}/hoq/{ec_run}/{table}.csv")
-def house_csv(analysis_id: str, ec_run: str, table: str, mapping: str = ""):
-    x = _complete(analysis_id, ec_run, mapping)
+def house_csv(analysis_id: str, ec_run: str, table: str, mapping: str = "", roof: str = ""):
+    x = _complete(analysis_id, ec_run, mapping, roof)
     cr, ec, docs = {c["cr_id"]: c["cr_label"] for c in x["cr"]}, {e["ec_id"]: e["ec_name"] for e in x["ec"]}, x["documents"]
     bukti = lambda e, awal="": {awal + k: v for k, v in _flat(e, docs).items()} if e else {}
     if table == "hubungan_cr_ec":

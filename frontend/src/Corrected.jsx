@@ -10,7 +10,7 @@ import { Alert, PageHead, useData } from "./ui.jsx";
 
 const NONE = "Belum ada koreksi, jadi versi terkoreksi belum diperlukan: hasil yang Anda setujui sama dengan jawaban AI. Versi ini dapat dibuat setelah ada yang ditandai Tidak setuju";
 
-const Versions = ({ list }) => (
+const History = ({ list }) => (
   <section className="card">
     <h2>Versi terkoreksi yang sudah ada</h2>
     {list.length === 0 ? <p className="muted">Belum ada.</p> : <ul className="runs">{list.map((v) => <li key={v.id}><a href={v.href} onClick={v.open}><strong>{v.title}</strong><span className="muted">{v.note}</span><span className={"tag " + v.status}>{STATUS[v.status]}</span></a></li>)}</ul>}
@@ -37,7 +37,7 @@ export function CorrectedCr({ run }) {
           {changes > 0 && <p className="muted small">Tombol ini membuat run baru. Setelah itu Anda diarahkan ke halaman Run ANDAL untuk melihat biayanya dan menekan Mulai run.</p>}
         </section>
       )}
-      {all && <Versions list={versions} />}
+      {all && <History list={versions} />}
     </>
   );
 }
@@ -48,9 +48,9 @@ function describe(key, m, data) {
   const [kind, id] = key.split(":");
   const ec = Object.fromEntries(data.ec.map((e) => [e.ec_id, e.ec_name]));
   const [a, b] = id.split("_");
-  const name = kind === "ec" || kind === "grup" ? ec[id] : `${data.cr.find((c) => c.cr_id === a)?.cr_label ?? ec[a]} ${kind === "atap" ? "↔" : "×"} ${ec[b]}`;
+  const name = kind === "ec" ? data.unique.find((u) => u.unique_id === id).ec_name : kind === "grup" ? ec[id] : `${data.cr.find((c) => c.cr_id === a)?.cr_label ?? ec[a]} ${kind === "atap" ? "↔" : "×"} ${ec[b]}`;
   const change = {
-    ec: () => ({ keluarkan: "dikeluarkan", gabung: `digabung ke ${ec[m.into]}`, ubah: `menjadi ${m.ec_name} [${m.unit}]` })[m.action], grup: () => `${m.out.length} anggota dipisah`,
+    ec: () => ({ keluarkan: "dikeluarkan", ubah: `menjadi ${m.ec_name} [${m.unit}]` })[m.action], grup: () => [m.out.length > 0 && `${m.out.length} anggota dipisah`, m.into && `digabung ke ${ec[m.into]}`].filter(Boolean).join(", "),
     atap: () => `menjadi ${m.correlation.replace("-", "−")}`, arah: () => `menjadi ${m.direction}`,
   }[kind] ?? (() => `menjadi ${m.score}${m.direction ? ` ${m.direction}` : ""}`);
   return { name, text: `${KIND[kind]} ${change()}. ${data.reasons[kind][m.reason] ?? ""}${m.why ? `. ${m.why}` : ""}` };
@@ -80,7 +80,7 @@ function Create({ analysis, runId, review, after, onCreated }) {
       {data && (
         <section className="card">
           <h2>{n ? `${number(n)} koreksi siap dipakai` : "Buat versi terkoreksi"}</h2>
-          {n === 0 ? <p className="muted">{NONE} di <a href={review}>halaman Evaluasi</a>.</p> : (
+          {n === 0 ? <p className="muted">{NONE} di {review.map(([href, label], i) => <span key={href}>{i > 0 && " atau "}<a href={href}>{label}</a></span>)}.</p> : (
             <>
               <ul className="crs">
                 {marks.map(([k, m]) => { const x = describe(k, m, data); return <li key={k}><b>{x.name}</b><span className="muted">{x.text}</span></li>; })}
@@ -104,35 +104,40 @@ export function CorrectedEc({ run }) {
     .map((m) => ({ id: m.module_run_id, href: `#/run/${run.id}/master`, open: () => remember(run.id, m.module_run_id), title: `${number(m.counts.master_ec)} Master EC`, note: `${date(m.created)} · ${number(m.correction.changes)} koreksi`, status: m.status }));
   return (
     <>
-      <PageHead label="EC DISCOVERY" title="Run versi terkoreksi" intro={INTRO}>{chooser}</PageHead>
+      <PageHead label="EC" title="Run versi terkoreksi" intro={INTRO}>{chooser}</PageHead>
       <Alert>{error}</Alert>
       {none}
       {current?.counts.master_ec > 0 && (
-        <Create key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} review={`#/run/${run.id}/evaluasi_ec`}
+        <Create key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} review={[[`#/run/${run.id}/ekstraksi_ec`, "Ekstraksi EC"], [`#/run/${run.id}/konsolidasi_ec`, "Semantic consolidation"]]}
           after="Master EC baru dibuat tanpa AI. Setelah itu mapping dan atap perlu dijalankan lagi; pasangan yang EC-nya tidak berubah memakai jawaban lama tanpa biaya."
           onCreated={(id) => { remember(run.id, id); location.hash = `/run/${run.id}/mapping`; }} />
       )}
-      {current && <Versions list={versions} />}
+      {current && <History list={versions} />}
     </>
   );
 }
 
-const correctedModule = (module, label, review, after) => function CorrectedModule({ run }) {
+const MODULE = {
+  mapping: { start: "mapping", review: [["joint", "Joint assessment"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Prioritas teknis, sinergi, dan trade-off ikut dihitung ulang." },
+  roof: { start: "atap", review: [["korelasi", "Technical correlation"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Sinergi dan trade-off ikut dihitung ulang." },
+};
+
+const correctedOf = (module) => function CorrectedModule({ run }) {
   const house = useHouse(run);
   const { data } = house;
+  const m = MODULE[module];
   const id = data?.[module + "_run"];
-  const versions = (data?.steps[module]?.runs ?? []).filter((m) => m.parent && m.correction && m.output_version === "terkoreksi")
-    .map((m) => ({ id: m.module_run_id, href: `#/run/${run.id}/hoq`, open: () => module === "mapping" && house.choose(m.module_run_id), title: id === m.module_run_id ? "Yang sedang dipakai" : "Versi sebelumnya", note: `${date(m.created)} · ${number(m.correction.changes)} koreksi`, status: m.status }));
+  const versions = (data?.steps[module]?.runs ?? []).filter((v) => v.parent && v.output_version === "terkoreksi")
+    .map((v) => ({ id: v.module_run_id, href: `#/run/${run.id}/hoq`, open: () => module === "mapping" && house.choose(v.module_run_id), title: id === v.module_run_id ? "Yang sedang dipakai" : "Versi sebelumnya", note: `${date(v.created)} · ${number(v.correction.changes)} koreksi`, status: v.status }));
   return (
     <>
-      <PageHead label={label} title="Run versi terkoreksi" intro={INTRO}>{house.chooser}</PageHead>
+      <PageHead label="HOQ" title="Run versi terkoreksi" intro={INTRO}>{house.chooser}</PageHead>
       <Alert>{house.error}</Alert>
       {house.ec.none}
-      {data && !id && <section className="card"><p className="muted">Belum ada hasil untuk dikoreksi. <a href={`#/run/${run.id}/${module === "mapping" ? "mapping" : "atap"}`}>Jalankan dulu</a></p></section>}
-      {id && data.ec.length > 0 && <Create key={id} analysis={data.analysis.analysis_id} runId={id} review={`#/run/${run.id}/${review}`} after={after} onCreated={() => { house.showNewest(); location.hash = `/run/${run.id}/hoq`; }} />}
-      {id && <Versions list={versions} />}
+      {data && !id && <section className="card"><p className="muted">Belum ada hasil untuk dikoreksi. <a href={`#/run/${run.id}/${m.start}`}>Jalankan dulu</a></p></section>}
+      {id && data.ec.length > 0 && <Create key={id} analysis={data.analysis.analysis_id} runId={id} review={m.review.map(([page, label]) => [`#/run/${run.id}/${page}`, label])} after={m.after} onCreated={() => { house.showNewest(); location.hash = `/run/${run.id}/hoq`; }} />}
+      {id && <History list={versions} />}
     </>
   );
 };
-export const CorrectedMapping = correctedModule("mapping", "CR–EC MAPPING", "evaluasi_map", "Dihitung kode, tanpa AI dan tanpa biaya. Prioritas teknis, sinergi, dan trade-off ikut dihitung ulang.");
-export const CorrectedRoof = correctedModule("roof", "HOQ ROOF", "evaluasi_atap", "Dihitung kode, tanpa AI dan tanpa biaya. Sinergi dan trade-off ikut dihitung ulang.");
+export const CorrectedMapping = correctedOf("mapping"), CorrectedRoof = correctedOf("roof");

@@ -1,15 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { get } from "./api.js";
 import { number } from "./format.js";
 
 export const Alert = ({ children }) => (children ? <p className="notice bad" role="alert">{children}</p> : null);
 
 /** Judul halaman dengan label kecil di atasnya dan tombol di kanan. */
+/** Letak halaman yang sedang dibuka: "produk / kelompok". Diisi main.jsx. */
+export const Place = createContext("");
+
 export function PageHead({ label, title, intro, children }) {
+  const place = useContext(Place);
   return (
     <div className="head">
       <div>
-        <p className="eyebrow">ANDAL / {label}</p>
+        <p className="place">{place ? `${place} / ${title}` : `ANDAL / ${label}`}</p>
         <h1>{title}</h1>
         {intro && <p className="intro">{intro}</p>}
       </div>
@@ -94,3 +98,11 @@ export function CleaningFacts({ info }) {
     </>
   );
 }
+
+/** Sakelar jawaban AI asli atau versi terkoreksi. has = versi terkoreksinya sudah ada. */
+export const Versions = ({ corrected, has, choose }) => (
+  <div className="tabs versions" role="group" aria-label="Versi hasil">
+    <button aria-pressed={!corrected} onClick={() => choose(false)}>Automatic</button>
+    <button aria-pressed={corrected} disabled={!has} title={has ? undefined : "Belum ada versi terkoreksi"} onClick={() => choose(true)}>Corrected</button>
+  </div>
+);

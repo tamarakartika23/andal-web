@@ -4,7 +4,7 @@ import { date, number, usd } from "./format.js";
 import { Job, Quote, RunStatus, useEc } from "./Hoq.jsx";
 import { percent as share, range, StageBar, VERDICTS } from "./Evaluation.jsx";
 import KeyForm from "./KeyForm.jsx";
-import { Alert, PageHead, useData } from "./ui.jsx";
+import { Alert, PageHead, useData, Versions } from "./ui.jsx";
 
 const percent = (value, digits = 0) => (value == null ? "–" : number(value * 100, digits) + "%");
 const RELATED = ["9", "3", "1"];
@@ -21,23 +21,25 @@ export function useHouse(run) {
   const [tick, setTick] = useState(0);
   const id = ec.current?.module_run_id;
   const base = ec.current ? `/hoq/analysis/${ec.current.analysis_id}/hoq/${id}` : null;
-  const query = picked[id] ? `?mapping=${picked[id]}` : "";
+  const view = picked[id] ?? {}; // {mapping, automatic}
+  const query = `?mapping=${view.mapping ?? ""}&roof=${view.automatic ? "otomatis" : ""}`;
   const job = ec.hoq.state?.job;
   const { data, error } = useData(base && base + query, `${tick} ${job?.status} ${job?.module}`);
   const maps = data?.steps.mapping?.runs.filter((m) => m.status === "done") ?? [];
-  const chooser = (
+  const parents = Object.fromEntries(maps.map((m) => [m.module_run_id, m.parent]));
+  const rootOf = (m) => (parents[m] ? rootOf(parents[m]) : m);
+  const root = data?.mapping_run && rootOf(data.mapping_run);
+  const newest = (of) => maps.find((m) => rootOf(m.module_run_id) === of)?.module_run_id;
+  const use = (value) => { picked[id] = value; setTick((n) => n + 1); };
+  const originals = maps.filter((m) => !m.parent);
+  const has = Boolean(root) && (newest(root) !== root || data.roof_corrected);
+  const chooser = ec.current && (
     <>
-      {ec.chooser}
-      {maps.length > 1 && (
-        <label className="row">Mapping
-          <select value={data.mapping_run} onChange={(e) => { picked[id] = e.target.value; setTick(tick + 1); }}>
-            {maps.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {Object.values(m.models).join(", ")}{m.parent && " · terkoreksi"}</option>)}
-          </select>
-        </label>
-      )}
+      {originals.length > 1 && <label className="row">Mapping<select value={root} onChange={(e) => use({ mapping: newest(e.target.value) })}>{originals.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {[...new Set(Object.values(m.models))].join(", ")}</option>)}</select></label>}
+      {root && <Versions corrected={has && !view.automatic} has={has} choose={(corrected) => use({ mapping: corrected ? newest(root) : root, automatic: !corrected })} />}
     </>
   );
-  return { ec, base, query, data, error: ec.error || error, chooser, job, choose: (m) => { picked[id] = m; }, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
+  return { ec, base, query, data, error: ec.error || error, chooser, job, choose: (m) => { picked[id] = { mapping: m }; }, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
 }
 
 export const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
@@ -68,7 +70,7 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
   const shown = step?.runs.find((m) => m.module_run_id === done);
   return (
     <>
-      <PageHead label={module === "mapping" ? "CR–EC MAPPING" : "HOQ ROOF"} title={title} intro={intro}>
+      <PageHead label="HOQ" title={title} intro={intro}>
         {chooser}
         {data?.priority && <a className="button primary" href={`#/run/${run.id}/hoq`}>Lihat House of Quality</a>}
       </PageHead>
@@ -82,8 +84,7 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
           <Job job={job} except={module} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})} />
           <RunStatus module={module} job={job} last={shown ?? step?.runs[0]} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})}>
             <p className="row">
-              <a className="button primary" href={`#/run/${run.id}/${module === "mapping" ? "matriks" : "korelasi"}`}>Baca hasil</a>
-              <a className="button" href={`#/run/${run.id}/${module === "mapping" ? "evaluasi_map" : "evaluasi_atap"}`}>Periksa hasil</a>
+              <a className="button primary" href={`#/run/${run.id}/${module === "mapping" ? "joint" : "korelasi"}`}>Baca dan periksa hasil</a>
             </p>
           </RunStatus>
           <Step data={data} status={status} disabled={busy || running || !data.documents_here} module={module} step={step} done={done} title={stepTitle} text={step ? text(data) : waiting}
@@ -160,7 +161,7 @@ export function House({ run }) {
   const file = (name) => fileUrl(`${base}/${name}${query}`);
   return (
     <>
-      <PageHead label="HOQ OUTPUT" title="House of Quality" intro={data ? `${data.analysis.product_name}. Klik sel, atap, atau nama EC untuk membaca buktinya.` : "Matriks hubungan, atap, dan prioritas teknis."}>{chooser}</PageHead>
+      <PageHead label="HOQ" title="House of Quality" intro={data ? `${data.analysis.product_name}. Klik sel, atap, atau nama EC untuk membaca buktinya.` : "Matriks hubungan, atap, dan prioritas teknis."}>{chooser}</PageHead>
       <Alert>{error}</Alert>
       {ec.none}
       {data && !data.ec.length && <NoEc run={run} />}
@@ -180,7 +181,7 @@ export function House({ run }) {
                 {data.pairs && <a download href={file("atap.csv")}>CSV atap</a>}<a download href={file("prioritas_teknis.csv")}>CSV prioritas</a>
               </p>
             </div>
-            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/evaluasi_map`}>Periksa</a></p>}
+            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/joint`}>Periksa</a></p>}
             {human > 0 && <p className="notice warn">{number(human)} sel dikoreksi manusia, ditandai M. Klik selnya untuk melihat jawaban AI semula dan alasannya.</p>}
             {!data.pairs && <p className="notice warn">Atap belum dinilai. <a href={`#/run/${run.id}/atap`}>Jalankan atap</a></p>}
             <div className="scroll"><Matrix data={data} open={open} pick={(x) => setOpen(open?.key === x.key ? null : x)} /></div>
@@ -377,23 +378,32 @@ export function Ranking({ data }) {
 
 /* ---------- evaluasi ---------- */
 
-export function HouseEvaluation({ run }) {
+const PARTS = { ec: ["ec", "grup"], mapping: ["skor", "nol", "arah"], roof: ["atap"] };
+const PART_TITLE = { ec: "Evaluasi EC", mapping: "Evaluasi mapping", roof: "Evaluasi roof" };
+const WHERE = { ec: "ekstraksi_ec", grup: "konsolidasi_ec", skor: "joint", nol: "joint", arah: "joint", atap: "korelasi" };
+
+/** Ringkasan pemeriksaan satu bagian besar: EC atau HoQ. Penilaiannya sendiri dilakukan di halaman tahapnya. */
+function Summary({ run, part }) {
   const { ec, base, query, data: house, error, chooser } = useHouse(run);
   const path = base?.replace("/hoq/ec-", "/evaluation/ec-");
   const { data, error: failed } = useData(house?.ec.length ? path + query : null);
-  const sections = data ? Object.entries(data.sections).filter(([, s]) => s.total) : [];
-  const page = { ec: "evaluasi_ec", grup: "evaluasi_ec", skor: "evaluasi_map", nol: "evaluasi_map", arah: "evaluasi_map", atap: "evaluasi_atap" };
+  const sections = data ? PARTS[part].map((k) => [k, data.sections[k]]).filter(([, s]) => s.total) : [];
+  const labels = sections.map(([, s]) => s.label);
+  const marked = sections.some(([, s]) => s.ok + s.no + s.hm + s.carried > 0);
+  const reasons = data?.reasons.filter((r) => labels.includes(r.section)) ?? [];
+  const link = (k) => `#/run/${run.id}/${WHERE[k]}`;
   return (
     <>
-      <PageHead label="HOQ OUTPUT" title="Evaluasi HoQ" intro="Ringkasan penilaian manusia atas EC, mapping, dan atap.">
+      <PageHead label={part.toUpperCase()} title={PART_TITLE[part]} intro="Ringkasan saja. Penilaiannya dilakukan langsung di halaman setiap tahap.">
         {chooser}
         {data?.any && <a className="button primary" download href={fileUrl(`${path}/excel${query}`)}>↓ Excel evaluasi</a>}
       </PageHead>
       <Alert>{error || failed}</Alert>
       {ec.none}
       {house && !house.ec.length && <NoEc run={run} />}
-      {data && !data.any && <p className="notice">Belum ada yang diperiksa. Mulai dari <a href={`#/run/${run.id}/evaluasi_ec`}>Evaluasi EC</a>.</p>}
-      {data?.any && (
+      {data && !sections.length && <section className="card"><p className="muted">Belum ada hasil untuk dievaluasi.</p></section>}
+      {sections.length > 0 && !marked && <p className="notice">Belum ada yang diperiksa. Mulai dari <a href={link(sections[0][0])}>{sections[0][1].label}</a>.</p>}
+      {marked && (
         <>
           <p className="notice warn"><strong>Persetujuan, bukan akurasi.</strong> Penilai melihat jawaban AI sebelum menilai. Yang dinilai: {Object.entries(data.roles).map(([r, n]) => `${r} ${number(n)} item`).join(", ") || "belum ada"}.</p>
           <dl className="tiles five">
@@ -402,11 +412,11 @@ export function HouseEvaluation({ run }) {
           <section className="card">
             <h2>Persetujuan di setiap bagian</h2>
             <p className="muted small">Persen di sini termasuk Tinjau ulang, jadi bisa lebih kecil daripada kotak di atas.</p>
-            {sections.map(([key, s]) => <div key={key}><StageBar label={s.label} stage={s} />{key === "ec" && <p className="muted small">{number(data.finished)} dari {number(s.total)} EC selesai diperiksa.</p>}{s.ok + s.no + s.hm === 0 && <p className="muted small">Belum ditandai. <a href={`#/run/${run.id}/${page[key]}`}>Periksa</a></p>}{s.carried > 0 && <p className="muted small">{number(s.carried)} tanda terbawa dari pemeriksaan sebelumnya dan tidak dihitung lagi.</p>}</div>)}
+            {sections.map(([key, s]) => <div key={key}><StageBar label={s.label} stage={s} />{key === "ec" && <p className="muted small">{number(data.finished)} dari {number(s.total)} EC selesai diperiksa.</p>}{s.ok + s.no + s.hm === 0 && <p className="muted small">Belum ditandai. <a href={link(key)}>Periksa</a></p>}{s.carried > 0 && <p className="muted small">{number(s.carried)} tanda terbawa dari pemeriksaan sebelumnya dan tidak dihitung lagi.</p>}</div>)}
             <p className="key">{VERDICTS.map(([v, label]) => <span key={v}><i className={v} />{label}</span>)}</p>
           </section>
-          <div className="split">
-            <section className="card">
+          <div className={part === "mapping" ? "split" : ""}>
+            {part === "mapping" && <section className="card">
               <h2>Skor menurut dokumen: AI dan manusia</h2>
               <p className="muted small">Baris = skor AI, kolom = skor manusia. Hijau berarti sama.</p>
               <div className="scroll">
@@ -415,12 +425,12 @@ export function HouseEvaluation({ run }) {
                   <tbody>{data.matrix.map((row, i) => <tr key={i}><th>{data.scores[i]}</th>{row.map((n, j) => <td key={j} className={n ? (i === j ? "same" : "differ") : ""}>{n || "·"}</td>)}</tr>)}</tbody>
                 </table>
               </div>
-            </section>
+            </section>}
             <section className="card">
               <h2>Alasan tidak setuju</h2>
-              {data.reasons.length === 0 && <p className="muted">Belum ada koreksi.</p>}
-              <ul className="counts">{data.reasons.map((e) => <li key={e.section + e.label}><span className="row spread"><span>{e.section}: {e.label}</span><strong>{number(e.n)}</strong></span><i style={{ width: `${(100 * e.n) / data.reasons[0].n}%` }} /></li>)}</ul>
-              {data.added.length > 0 && <p className="muted">{number(data.added.length)} EC ditambahkan manusia: {data.added.map((x) => x.ec_name).join(", ")}.</p>}
+              {reasons.length === 0 && <p className="muted">Belum ada koreksi.</p>}
+              <ul className="counts">{reasons.map((e) => <li key={e.section + e.label}><span className="row spread"><span>{e.section}: {e.label}</span><strong>{number(e.n)}</strong></span><i style={{ width: `${(100 * e.n) / reasons[0].n}%` }} /></li>)}</ul>
+              {part === "ec" && data.added.length > 0 && <p className="muted">{number(data.added.length)} EC ditambahkan manusia: {data.added.map((x) => x.ec_name).join(", ")}.</p>}
             </section>
           </div>
         </>
@@ -428,3 +438,7 @@ export function HouseEvaluation({ run }) {
     </>
   );
 }
+
+export const EcEvaluation = ({ run }) => <Summary run={run} part="ec" />;
+export const MapEvaluation = ({ run }) => <Summary run={run} part="mapping" />;
+export const RoofEvaluation = ({ run }) => <Summary run={run} part="roof" />;

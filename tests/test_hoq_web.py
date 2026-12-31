@@ -219,13 +219,15 @@ class WebTest(unittest.TestCase):
         self.post(f"{a}/review/{y['roof_run']}/corrected")
         z = self.get(f"{a}/hoq/{e}")
         self.assertEqual((z["mapping_run"], pair(z)["technical_correlation"], pair(z)["human"]["before"]), (new, "-", "+"))
+        auto = self.get(f"{a}/hoq/{e}?roof=otomatis")      # sakelar Automatic
+        self.assertEqual((z["roof_corrected"], pair(auto)["technical_correlation"]), (True, "+"))
         self.assertEqual(self.web.get(f"/api/hoq{a}/hoq/{e}/figure.png").status_code, 200)
 
         v = self.get(f"{a}/evaluation/{e}")
-        self.assertEqual({s: (d["ok"], d["no"], d["hm"], d["total"]) for s, d in v["sections"].items()}, {"ec": (0, 0, 0, 3), "grup": (0, 0, 0, 1), "skor": (0, 1, 1, 6), "nol": (0, 1, 0, 1), "arah": (1, 0, 0, 3), "atap": (0, 1, 0, 3)})
+        self.assertEqual({s: (d["ok"], d["no"], d["hm"], d["total"]) for s, d in v["sections"].items()}, {"ec": (0, 0, 0, 4), "grup": (0, 0, 0, 3), "skor": (0, 1, 1, 6), "nol": (0, 1, 0, 1), "arah": (1, 0, 0, 3), "atap": (0, 1, 0, 3)})
         self.assertEqual((v["matrix"][4][0], v["matrix"][0][1], v["roles"]), (0, 1, {"Pakar": 5}))
         book = load_workbook(io.BytesIO(self.web.get(f"/api/hoq{a}/evaluation/{e}/excel").content))
-        self.assertEqual(book.sheetnames, ["Ringkasan", "EC", "Penggabungan EC", "Skor menurut dokumen", "Sel tanpa bukti", "Arah", "Atap"])
+        self.assertEqual(book.sheetnames, ["Ringkasan", "Ekstraksi EC", "Konsolidasi EC", "Skor menurut dokumen", "Sel tanpa bukti", "Arah", "Atap"])
 
         shutil.rmtree(cfg.DATA)      # komputer lain: pemeriksaan dan versi terkoreksi ikut lewat riwayat/
         history.sync()
@@ -249,7 +251,7 @@ class WebTest(unittest.TestCase):
         runs.write_json(f, m)
         self.assertEqual([s["stage"] for s in self.get(f"{a}/run/{x['mapping_run']}/prompts")["stages"]], ["joint"])
         self.assertFalse(self.get(f"{a}/hoq/{e}")["steps"]["mapping"]["runs"][0]["current_prompts"])
-        self.post(f"{a}/review/{e}/mark", {"key": f"ec:{x['ec'][0]['ec_id']}", "mark": {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"}, "by": {"role": "peneliti"}})
+        self.post(f"{a}/review/{e}/mark", {"key": f"ec:{x['ec'][0]['representative_id']}", "mark": {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"}, "by": {"role": "peneliti"}})
         self.post(f"{a}/review/{e}/corrected")
         self.assertEqual(self.get(path), {"ec": "done", "mapping": "none", "roof": "none"})      # EC baru: mapping-nya belum dijalankan
 
@@ -284,17 +286,26 @@ class WebTest(unittest.TestCase):
         mark(x["mapping_run"], f"skor:{COOL}_{power}", {"v": "hm"})
         mark(x["mapping_run"], f"skor:{COOL}_{tank}", {"v": "ok"})
         members = next(v for v in x["ec"] if v["ec_id"] == air)["member_ids"]
+        u_power, u_tank = (next(v for v in x["ec"] if v["ec_id"] == i)["representative_id"] for i in (power, tank))
+        mark(e, f"ec:{power}", {"v": "ok"}, 400)      # yang dinilai di ekstraksi adalah EC hasil ekstraksi, bukan Master EC
+        mark(e, f"grup:{power}", {"v": "no", "reason": "sama"}, 400)
+        mark(e, f"grup:{power}", {"v": "no", "into": air, "reason": "sama"})
+        joined = self.get(f"{a}/hoq/{self.post(f'{a}/review/{e}/corrected')['module_run_id']}")["ec"]
+        self.assertEqual({v["ec_id"]: len(v["member_ids"]) for v in joined}, {air: 3, tank: 1})
+        mark(e, f"grup:{power}", None)
         mark(e, f"grup:{air}", {"v": "no", "out": members, "reason": "beda_besaran"}, 400)      # tidak boleh memisah semuanya
         mark(e, f"grup:{air}", {"v": "no", "out": members[1:], "reason": "beda_besaran"})
-        mark(e, f"ec:{tank}", {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"})
+        mark(e, f"ec:{u_tank}", {"v": "no", "action": "keluarkan", "reason": "tidak_berlaku"})
         tick = lambda ec, value=True, code=200: self.post(f"{a}/review/{e}/finished", {"ec_id": ec, "value": value}, code)
-        tick(power, code=400)      # belum ditandai
-        tick(air, code=400)      # penggabungannya sudah ditandai, EC-nya belum
-        mark(e, f"ec:{power}", {"v": "ok"})
-        self.assertEqual((tick(power)["finished"], tick(tank)["finished"], tick(tank, False)["finished"]), ([power], sorted([power, tank]), [power]))
-        self.assertEqual(mark(e, f"ec:{power}", None)["finished"], [])
-        mark(e, f"ec:{power}", {"v": "ok"})
-        tick(power)
+        tick(u_power, code=400)      # belum ditandai
+        tick(power, code=400)
+        mark(e, f"ec:{u_power}", {"v": "ok"})
+        self.assertEqual((tick(u_power)["finished"], tick(u_tank)["finished"], tick(u_tank, False)["finished"]), ([u_power], sorted([u_power, u_tank]), [u_power]))
+        self.assertEqual(mark(e, f"ec:{u_power}", None)["finished"], [])
+        f = engine.run_folder(a.split("/")[-1], e) / "pemeriksaan.json"      # tanda dari versi lama merujuk Master EC
+        old = runs.read_json(f)
+        runs.write_json(f, old | {"marks": old["marks"] | {f"ec:{power}": {"v": "ok", "by": by | {"info": ""}}}, "finished": [power]})
+        self.assertEqual(self.get(f"{a}/review/{e}")["finished"], [u_power])
         self.assertEqual(self.get(f"{a}/evaluation/{e}")["finished"], 1)
         extra = {"ec_name": "tingkat kebisingan", "ec_definition": "tekanan suara", "measurement_object": "kipas", "unit": "dB", "origin_cr_ids": [COOL]}
         self.post(f"{a}/review/{e}/added", {"items": [extra], "by": by}, 400)      # dasar wajib
