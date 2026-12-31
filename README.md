@@ -120,7 +120,8 @@ Tingkat persetujuan bukan akurasi: penilainya satu orang yang sudah melihat jawa
 | `backend/llm.py` | Pemanggil OpenRouter dan skema jawaban |
 | `backend/config.py` | Daftar model, parameter, perkiraan biaya, ukuran batch |
 | `backend/prompts/` | Salinan prompt arsip, tidak diubah |
-| `backend/hoq/` | Pengembangan House of Quality: dokumen teknis, EC, CR–EC mapping, atap, dan prioritas teknis. Dijalankan lewat `python hoq.py`; belum terhubung ke tampilan. Kelima prompt sudah disetujui peneliti dan dikunci; belum pernah dijalankan dengan API sungguhan |
+| `backend/hoq/` | Modul House of Quality: dokumen teknis, EC, CR–EC mapping, atap, dan prioritas teknis; tersedia lewat web dan CLI `python hoq.py`. Prompt produksi dikunci berdasarkan versi yang disetujui. |
+| `experiments/ec_direction/` | Eksperimen prompt joint assessment EC terisolasi tanpa web (A–D); tidak mengubah pipeline produksi. |
 | `backend/andal/` | Skrip prioritas dan ekspor dari skill |
 | `frontend/src/` | Tampilan React (satu file per halaman); hasil build ada di `frontend/dist/` |
 | `data/` | Hasil run di komputer ini; tidak masuk Git |
@@ -143,4 +144,8 @@ Untuk mengubah tampilan, pasang Node.js, lalu di `frontend/` jalankan `npm insta
 
 ## Rencana
 
-Saat ini ANDAL berhenti di kandidat CR untuk House of Quality. Tahap berikutnya yang direncanakan: engineering characteristics (EC) dari dokumen teknis, matriks hubungan CR–EC, arah pengembangan EC, dan atap HoQ.
+Pipeline CR, EC Discovery, mapping, dan prioritas teknis sudah tersedia; hasil pilot dan evaluasi manusia masih bersifat eksploratif. Per 31 Desember 2026, pengembangan direction EC dipisahkan sementara dari aplikasi untuk menguji hilangnya konteks VOC, definisi EC, dan generalisasi evidence teknis.
+
+### Eksperimen EC tanpa web
+
+Lihat [README eksperimen](experiments/ec_direction/README.md) dan [protokol penelitian](experiments/ec_direction/PROTOCOL.md). Eksperimen memakai CR terkoreksi dan Master EC serta urutan chunk mapping dari pilot Aerostreet Hoops Low 2.0 (30 ulasan), membandingkan empat varian prompt. Jalankan `python experiments/ec_direction/run.py plan` (tanpa API). Prompt produksi dan hasil lama tidak diubah. Integrasi kembali setelah evaluasi dan persetujuan peneliti.
