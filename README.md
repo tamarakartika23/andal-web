@@ -19,6 +19,8 @@ Pilihan: `--port 8080` bila port 8000 terpakai, `--no-browser` supaya browser ti
 
 **Riwayat run di repo.** Setiap run yang selesai otomatis dicadangkan ke `riwayat/<id run>.zip`. Commit dan push folder itu lewat GitHub Desktop; aplikasi tidak melakukannya sendiri. Saat aplikasi dibuka, run di `riwayat/` yang belum ada di komputer itu dipulihkan. Isinya sama dengan ekspor, tetapi tanpa vektor embedding dan pasangan yang tersaring. File di atas 95 MB tidak disimpan, karena GitHub menolak file di atas 100 MB. **Repo ini publik:** teks ulasan dan hasil run dapat dibaca siapa pun, dan sulit dihapus setelah masuk riwayat Git. API key tidak ikut.
 
+**Hasil HoQ** ikut dicadangkan ke `riwayat/hoq/`, satu ZIP per modul yang selesai: hasil, manifest, log, CR sumber, keterangan dokumen, dan kutipan pendek yang menjadi bukti. Dokumen teknis, potongan teksnya, prompt terisi, dan cache jawaban tidak ikut; semuanya hanya ada di `data/`. Di komputer lain hasilnya dapat dibuka, tetapi untuk menjalankan analisis lagi dokumennya perlu diunggah lagi.
+
 **Komputer kedua:** clone repo, buat `.env` di sana, jalankan perintah yang sama. Run yang belum selesai dipindahkan dengan **Ekspor run ini** dan **Impor run**.
 
 ## Alur

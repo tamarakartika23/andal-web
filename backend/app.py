@@ -10,12 +10,14 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import config as cfg
 from . import demo, evaluation, figures, llm, review, runs, sent
+from .hoq import history as hoq_history
 
 
 @asynccontextmanager
 async def lifespan(_):
     runs.recover()
     runs.sync_history()
+    hoq_history.sync()
     yield
 
 

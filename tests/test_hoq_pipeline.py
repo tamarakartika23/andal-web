@@ -17,7 +17,7 @@ import docx
 import numpy as np
 
 from backend import config as cfg, llm, runs
-from backend.hoq import cli, documents, ec, engine, evidence, mapping, pilot, pipeline, priority, products, prompting, retrieval, roof
+from backend.hoq import cli, documents, ec, engine, evidence, history, mapping, pilot, pipeline, priority, products, prompting, retrieval, roof
 
 DATA = Path(__file__).resolve().parent / "data" / "hoq"
 FIXED, GOJEK = "20261230-161719-47fe87", "20261230-162910-f2a120"
@@ -251,6 +251,25 @@ class PipelineTest(unittest.TestCase):
         m = self.start("mapping", {"ec": e})["module_run_id"]
         with self.assertRaisesRegex(runs.UserError, "dibuat dari EC"):
             pipeline.estimate(self.id, "roof", {"ec": self.start("ec")["module_run_id"], "mapping": m})
+
+    def test_results_travel_without_documents(self):
+        e, m, r, p = self.full()
+        files = sorted((cfg.HISTORY / "hoq").glob("*.zip"))
+        self.assertEqual(len(files), 4)
+        text = "".join(z.read(n).decode() for f in files for z in [zipfile.ZipFile(f)] for n in z.namelist())
+        self.assertIn(AIRFLOW, text)      # kutipan bukti ikut
+        self.assertNotIn("filler", text)      # isi dokumen tidak
+        before = {x["module_run_id"]: x for x in pipeline.module_runs(self.id)}
+        result = engine.output(self.id, p, "priority")
+        shutil.rmtree(cfg.DATA)      # komputer lain: hanya riwayat/ yang ada
+        (cfg.HISTORY / "hoq" / f"H-20260101-000000-abcd__{e}.zip").write_bytes(files[0].read_bytes())      # nama tidak cocok dengan isi
+        with redirect_stdout(io.StringIO()) as said:
+            history.sync()
+        self.assertIn("dilewati", said.getvalue())
+        self.assertEqual(({x["module_run_id"]: x for x in pipeline.module_runs(self.id)}, engine.output(self.id, p, "priority")), (before, result))
+        self.assertFalse((cfg.DATA / "produk").exists() or (cfg.DATA / "hoq" / "H-20260101-000000-abcd").exists())
+        with redirect_stdout(io.StringIO()):
+            cli.main(["lihat", self.id])
 
     def test_guided_run(self):
         folder = Path(self.model_folder())

@@ -2,7 +2,7 @@
 from .. import config as cfg
 from .. import runs
 from ..runs import UserError
-from . import adapter, documents, ec, engine, mapping, priority, products, prompting, retrieval, roof
+from . import adapter, documents, ec, engine, history, mapping, priority, products, prompting, retrieval, roof
 from .engine import MODULES, STAGE_MODELS, analysis_folder, output, run_folder
 
 NEEDS = {"ec": (), "mapping": ("ec",), "roof": ("ec", "mapping"), "priority": ("mapping",)}
@@ -129,4 +129,6 @@ def start(analysis_id, module, refs=None, models=None, approved_calls=None, use_
         runs.write_json(path / "manifest.json", manifest)
         raise
     runs.write_json(path / "manifest.json", manifest)
+    if manifest["status"] == "done":
+        history.save(analysis_id, run_id)
     return manifest
