@@ -191,6 +191,8 @@ class PipelineTest(unittest.TestCase):
         with self.assertRaisesRegex(runs.UserError, "2 panggilan"):
             pipeline.start(self.id, "ec")
         pipeline.allow_draft_prompts = False
+        old, prompting.APPROVED = prompting.APPROVED, {}      # seolah-olah belum ada prompt yang disetujui
+        self.addCleanup(setattr, prompting, "APPROVED", old)
         with self.assertRaisesRegex(runs.UserError, "belum disetujui"):
             self.start("ec")
         self.assertEqual((self.model.calls, self.model.texts), (Counter(), Counter()))
