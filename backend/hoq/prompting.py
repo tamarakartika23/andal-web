@@ -12,6 +12,7 @@ APPROVED = {
     "ekstraksi_ec": "f59064ce6c8e7ca4d795d728df236ffe567559f1f6a315a0eab29a741c151523",      # 31 Desember 2026, keputusan 41
     "relasi_ec": "2e2cc21a88f8101f9ef331895e6e28c0f48a8ccebba6689828e673bcefd41265",      # 31 Desember 2026, keputusan 43
     "wakil_ec": "8cfa81fa077bf986cb588a216c7f57d14d8c3a1e40e2c249b518790784e66587",      # 31 Desember 2026, keputusan 44
+    "joint": "63440aef7f584303bd45fbeea445de5832eea1c3293ce4b0a460ffe716a44a7c",      # 31 Desember 2026, keputusan 46
 }
 SLOT = re.compile(r"\{(nama_produk|cr|ec|ec_a|ec_b|chunks|pairs|groups)\}")
 
