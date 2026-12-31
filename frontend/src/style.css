@@ -327,9 +327,38 @@ summary { color: var(--accent); }
 .ranking strong { text-align: right; }
 .apart { margin-top: 22px; }
 .waiting-card { opacity: 0.7; }
-.fold { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; border-top: 1px solid #355a4c; border-radius: 0; color: #fff; padding: 12px 14px 10px; text-align: left; }
-.fold b { display: block; font-size: 1.0625rem; }
-.fold small { color: var(--side-ink); font-weight: 400; }
+.fold { width: 100%; display: flex; gap: 12px; align-items: center; background: none; border: 0; color: #fff; padding: 12px 10px 6px; font-size: 0.875rem; letter-spacing: 0.04em; text-align: left; }
+.fold svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--lime); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.branch { margin: 0 0 8px 19px; padding-left: 10px; border-left: 1px solid #45695b; }
+.branch .item { padding: 6px 12px; margin: 0 0 2px; font-weight: 500; }
+.branch .item[aria-current] { font-weight: 700; }
+.project { margin: 14px 0 0; padding: 0 10px 14px; border-bottom: 1px solid #355a4c; }
+.project .group { margin: 0 0 6px; }
+.project b { display: block; color: #fff; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.side > .group:not(:first-of-type) { margin: 18px 10px 2px; }
+.place { color: var(--muted); font-size: 0.875rem; margin: 0 0 6px; max-width: none; }
+.steps-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.versions button:disabled { opacity: 0.45; }
+.anchor { scroll-margin-top: 16px; }
+h2 + .scroll, .row + .scroll { margin-top: 14px; }
+.joint { border-collapse: separate; border-spacing: 6px 0; font-size: 0.9375rem; }
+.joint th, .joint td { padding: 8px 4px; text-align: center; vertical-align: middle; white-space: normal; border-bottom: 1px solid var(--line); }
+.joint thead th span, .joint thead th small { display: block; font-weight: 500; }
+.joint thead th span { max-width: 130px; margin: 2px auto; }
+.joint th:first-child { text-align: left; min-width: 170px; padding-left: 10px; }
+.joint tbody th { background: none; color: var(--ink); font-size: 0.9375rem; font-weight: 500; }
+.joint tbody th small { display: block; color: var(--muted); }
+.joint tfoot th { font-size: 0.875rem; } .joint tfoot td { font-weight: 700; color: var(--accent); background: var(--soft); }
+.joint tfoot tr:first-child > * { border-top: 3px solid var(--accent); }
+.cell-button { position: relative; width: 100%; min-width: 62px; min-height: 44px; border: 2px solid transparent; padding: 6px 10px; font-weight: 700; white-space: nowrap; }
+.cell-button[aria-pressed="true"] { border-color: var(--accent); }
+.r9 { background: #bfe5d3; } .r3 { background: #dbeee4; } .r1 { background: #edf6ee; } .r0 { background: #f1f4f1; } .rNA { background: var(--warn-bg); color: var(--warn); }
+.cplus, .cminus { background: #dbeee4; } .czero { background: #f1f4f1; } .cunknown { background: var(--warn-bg); color: var(--warn); }
+.cell-button.human { border-color: #d9a520; }
+.verdict { position: absolute; top: 1px; right: 4px; font-style: normal; font-size: 0.6875rem; } .verdict.ok { color: var(--accent); } .verdict.no { color: var(--bad); } .verdict.hm { color: var(--warn); }
+.joint-key { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 0.8125rem; max-width: none; }
+.joint-key > span > i:not(.verdict) { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; } .joint-key .human { border: 2px solid #d9a520; }
+.joint-key .verdict { position: static; font-weight: 700; }
 .short { max-width: 460px; }
 .bottom { align-items: flex-end; }
 .bottom .short { flex: 1; }
@@ -359,7 +388,7 @@ summary { color: var(--accent); }
   .side { position: static; height: auto; padding: 14px; }
   .side { display: block; }
   .side .group, .proto { display: none; }
-  .fold { width: auto; }
+  .branch { border: 0; margin: 0; padding: 0; }
   .docs li { grid-template-columns: auto minmax(0, 1fr); }
   .docs li > select { grid-column: 2; }
   .hoq-vote, .proposal div { grid-template-columns: minmax(0, 1fr); }

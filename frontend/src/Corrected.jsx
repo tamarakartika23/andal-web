@@ -10,7 +10,7 @@ import { Alert, PageHead, useData } from "./ui.jsx";
 
 const NONE = "Belum ada koreksi, jadi versi terkoreksi belum diperlukan: hasil yang Anda setujui sama dengan jawaban AI. Versi ini dapat dibuat setelah ada yang ditandai Tidak setuju";
 
-const Versions = ({ list }) => (
+const History = ({ list }) => (
   <section className="card">
     <h2>Versi terkoreksi yang sudah ada</h2>
     {list.length === 0 ? <p className="muted">Belum ada.</p> : <ul className="runs">{list.map((v) => <li key={v.id}><a href={v.href} onClick={v.open}><strong>{v.title}</strong><span className="muted">{v.note}</span><span className={"tag " + v.status}>{STATUS[v.status]}</span></a></li>)}</ul>}
@@ -37,7 +37,7 @@ export function CorrectedCr({ run }) {
           {changes > 0 && <p className="muted small">Tombol ini membuat run baru. Setelah itu Anda diarahkan ke halaman Run ANDAL untuk melihat biayanya dan menekan Mulai run.</p>}
         </section>
       )}
-      {all && <Versions list={versions} />}
+      {all && <History list={versions} />}
     </>
   );
 }
@@ -108,23 +108,22 @@ export function CorrectedEc({ run }) {
       <Alert>{error}</Alert>
       {none}
       {current?.counts.master_ec > 0 && (
-        <Create key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} review={[[`#/run/${run.id}/ekstraksi_ec`, "Ekstraksi EC"], [`#/run/${run.id}/konsolidasi_ec`, "Konsolidasi EC"]]}
+        <Create key={current.module_run_id} analysis={current.analysis_id} runId={current.module_run_id} review={[[`#/run/${run.id}/ekstraksi_ec`, "Ekstraksi EC"], [`#/run/${run.id}/konsolidasi_ec`, "Semantic consolidation"]]}
           after="Master EC baru dibuat tanpa AI. Setelah itu mapping dan atap perlu dijalankan lagi; pasangan yang EC-nya tidak berubah memakai jawaban lama tanpa biaya."
           onCreated={(id) => { remember(run.id, id); location.hash = `/run/${run.id}/mapping`; }} />
       )}
-      {current && <Versions list={versions} />}
+      {current && <History list={versions} />}
     </>
   );
 }
 
 const MODULE = {
-  mapping: { tab: "Mapping CR–EC", start: "mapping", review: [["matriks", "Relationship matrix"], ["arah", "Direction of improvement"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Prioritas teknis, sinergi, dan trade-off ikut dihitung ulang." },
-  roof: { tab: "Atap", start: "atap", review: [["korelasi", "Technical correlation"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Sinergi dan trade-off ikut dihitung ulang." },
+  mapping: { start: "mapping", review: [["joint", "Joint assessment"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Prioritas teknis, sinergi, dan trade-off ikut dihitung ulang." },
+  roof: { start: "atap", review: [["korelasi", "Technical correlation"]], after: "Dihitung kode, tanpa AI dan tanpa biaya. Sinergi dan trade-off ikut dihitung ulang." },
 };
 
-export function CorrectedHoq({ run }) {
+const correctedOf = (module) => function CorrectedModule({ run }) {
   const house = useHouse(run);
-  const [module, setModule] = useState("mapping");
   const { data } = house;
   const m = MODULE[module];
   const id = data?.[module + "_run"];
@@ -134,11 +133,11 @@ export function CorrectedHoq({ run }) {
     <>
       <PageHead label="HOQ" title="Run versi terkoreksi" intro={INTRO}>{house.chooser}</PageHead>
       <Alert>{house.error}</Alert>
-      <div className="tabs stage-tabs" role="group" aria-label="Bagian">{Object.entries(MODULE).map(([k, x]) => <button key={k} aria-pressed={k === module} onClick={() => setModule(k)}>{x.tab}</button>)}</div>
       {house.ec.none}
       {data && !id && <section className="card"><p className="muted">Belum ada hasil untuk dikoreksi. <a href={`#/run/${run.id}/${m.start}`}>Jalankan dulu</a></p></section>}
       {id && data.ec.length > 0 && <Create key={id} analysis={data.analysis.analysis_id} runId={id} review={m.review.map(([page, label]) => [`#/run/${run.id}/${page}`, label])} after={m.after} onCreated={() => { house.showNewest(); location.hash = `/run/${run.id}/hoq`; }} />}
-      {id && <Versions list={versions} />}
+      {id && <History list={versions} />}
     </>
   );
-}
+};
+export const CorrectedMapping = correctedOf("mapping"), CorrectedRoof = correctedOf("roof");

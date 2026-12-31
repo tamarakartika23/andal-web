@@ -15,9 +15,8 @@ const RELATED = ["9", "3", "1"];
 const INTRO = {
   ec: "Periksa apakah setiap EC adalah besaran yang dapat diukur pada produk, dan apakah kutipannya mengaitkannya dengan kebutuhan pelanggan.",
   grup: "Periksa apakah anggota setiap Master EC memang mengukur hal yang sama, dan apakah ada EC lain yang seharusnya digabung.",
-  skor: "Baca kutipannya, lalu nilai skornya. Untuk sel yang tidak dibahas dokumen ada dua pertanyaan: apakah AI benar bahwa dokumennya tidak membahas, dan berapa nilai yang dipakai di HoQ. Isi 0 hanya bila tidak ada mekanisme yang masuk akal, langsung maupun lewat karakteristik lain; kalau ragu, biarkan N/A.",
-  arah: "Nilai apakah EC ini perlu dinaikkan, diturunkan, atau punya nilai optimum menurut kutipannya.",
-  atap: "Nilai hanya korelasi teknisnya: bila nilai EC pertama naik, apakah yang kedua ikut naik (+), turun (−), atau tidak berubah (0)? Sinergi dan trade-off dihitung kode.",
+  skor: "Klik sel di matriks, baca kutipannya, lalu nilai skor dan arahnya secara terpisah. Untuk sel yang tidak dibahas dokumen ada dua pertanyaan: apakah AI benar bahwa dokumennya tidak membahas, dan berapa nilai yang dipakai di HoQ. Isi 0 hanya bila tidak ada mekanisme yang masuk akal, langsung maupun lewat karakteristik lain; kalau ragu, biarkan N/A.",
+  atap: "Klik pasangan di atap, lalu nilai hanya korelasi teknisnya: bila nilai EC pertama naik, apakah yang kedua ikut naik (+), turun (−), atau tidak berubah (0)? Sinergi dan trade-off dihitung kode.",
 };
 /** Skor menurut dokumen saja. Sel dengan usulan 0 tetap N/A menurut dokumen. */
 const byDocument = (c) => (c.proposal ? "N/A" : c.score);
@@ -27,13 +26,15 @@ const KEY = "andal-penilai";
 const savedReviewer = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? { role: "peneliti", info: "" }; } catch { return { role: "peneliti", info: "" }; } };
 
 /** Pemeriksaan satu tahap. kinds = jenis tanda yang dinilai di halaman ini. Yang diperiksa selalu jawaban AI asli, juga ketika versi terkoreksinya yang dibuka. */
-export default function Check({ analysis, runId, kinds, evaluation, corrected, next }) {
+export default function Check({ analysis, runId, kinds, evaluation, corrected, next, picture }) {
   const base = `/hoq/analysis/${analysis}/review/${runId}`;
   const { data: loaded, error: loadError } = useData(base);
   const [saved, setSaved] = useState(null);
   const [by, setBy] = useState(savedReviewer);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
+  const [focus, setFocus] = useState(null); // satu item yang diklik di gambar
+  const list = useRef(null);
   const [dialog, setDialog] = useState(null);
   if (!loaded) return loadError ? <Alert>{loadError}</Alert> : <p className="muted">Memuat...</p>;
   const data = { ...loaded, ...saved };
@@ -44,7 +45,7 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
   const count = (v) => keys.filter((k) => marks[k]?.v === v).length;
   const [ok, no, hm] = ["ok", "no", "hm"].map(count);
   const changes = Object.values(marks).filter((m) => m.v === "no").length + added.length; // seluruh modul, karena versi terkoreksi memuat semuanya
-  const show = (list) => filter === "all" || list.some((k) => keys.includes(k) && (filter === "none" ? !marks[k] : marks[k]?.v === filter));
+  const show = (list) => focus ? list.some((k) => k.endsWith(":" + focus)) : filter === "all" || list.some((k) => keys.includes(k) && (filter === "none" ? !marks[k] : marks[k]?.v === filter));
   const ec = Object.fromEntries(data.ec.map((e) => [e.ec_id, e]));
   const cr = Object.fromEntries(data.cr.map((c) => [c.cr_id, c.cr_label]));
 
@@ -99,7 +100,7 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
       </section>
     ));
   } else if (stage === "skor") {
-    items = data.cells.map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`skor:${id}`, `nol:${id}`])).map(([id, c]) => (
+    items = data.cells.map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`skor:${id}`, `nol:${id}`, `arah:${id}`])).map(([id, c]) => (
       <section className="card" key={id}>
         <p className="eyebrow">{c.cr_id} × {c.ec_id}</p>
         <h2>{cr[c.cr_id]} × {ec[c.ec_id].ec_name}</h2>
@@ -114,15 +115,12 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
             {vote(`nol:${id}`, `Pakai ${c.score}`, { kind: "nol", item: c }, (m) => `${c.score} menjadi ${m.score}${m.direction ? `, arah ${m.direction}` : ""}.`)}
           </div>
         )}
-      </section>
-    ));
-  } else if (stage === "arah") {
-    items = data.cells.filter((c) => c.direction !== null).map((c) => [`${c.cr_id}_${c.ec_id}`, c]).filter(([id]) => show([`arah:${id}`])).map(([id, c]) => (
-      <section className="card" key={id}>
-        <p className="eyebrow">{c.cr_id} × {c.ec_id} · SKOR {c.score}</p>
-        <h2>{cr[c.cr_id]} × {ec[c.ec_id].ec_name}</h2>
-        <Answer label="Arah AI" value={c.direction} text={c.direction_rationale + (c.range_condition ? ` Rentang atau kondisi: ${c.range_condition}` : "")} evidence={c.direction_evidence} data={data} />
-        {vote(`arah:${id}`, "Arah", { kind: "arah", item: c }, (m) => `${c.direction} menjadi ${m.direction}.`)}
+        {c.direction !== null && (
+          <>
+            <Answer label="Arah AI" value={c.direction} text={c.direction_rationale + (c.range_condition ? ` Rentang atau kondisi: ${c.range_condition}` : "")} evidence={c.direction_evidence} data={data} same={JSON.stringify(c.direction_evidence?.quotes) === JSON.stringify(c.relationship_evidence?.quotes)} />
+            {vote(`arah:${id}`, "Arah", { kind: "arah", item: c }, (m) => `${c.direction} menjadi ${m.direction}.`)}
+          </>
+        )}
       </section>
     ));
   } else {
@@ -140,6 +138,7 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
   const width = (n) => ({ width: `${keys.length ? (100 * n) / keys.length : 0}%` });
   return (
     <>
+      {picture?.({ marks, focus, pick: (id) => { setFocus(id === focus ? null : id); if (id !== focus) requestAnimationFrame(() => list.current?.scrollIntoView({ behavior: "smooth", block: "start" })); } })}
       <h2 className="section-title">Periksa</h2>
       <p className="muted">{INTRO[stage]} Pemeriksaan ini tidak wajib.</p>
       <section className="card">
@@ -159,6 +158,8 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
         {next && ok + no + hm === keys.length && <p className="notice good">✓ Semua sudah ditandai. {next}</p>}
       </section>
       <Alert>{error}</Alert>
+      <div ref={list} className="anchor" />
+      {focus && <p className="row"><b>Menampilkan satu item yang dipilih.</b> <button className="small-button" onClick={() => setFocus(null)}>Tampilkan semua</button></p>}
       {items}
       {items.length === 0 && <p className="muted">Tidak ada yang cocok dengan pilihan ini.</p>}
       {stage === "ec" && (
@@ -180,11 +181,11 @@ export default function Check({ analysis, runId, kinds, evaluation, corrected, n
   );
 }
 
-function Answer({ label, value, text, evidence, data }) {
+function Answer({ label, value, text, evidence, data, same }) {
   return (
     <div className="answer">
       <p><span className="muted">{label}</span> <b className="value">{value}</b> {text}</p>
-      {evidence && <ul className="evidence"><Quote e={evidence} data={data} /></ul>}
+      {evidence && (same ? <p className="muted small">Kutipannya sama dengan kutipan skor.</p> : <ul className="evidence"><Quote e={evidence} data={data} /></ul>)}
     </div>
   );
 }

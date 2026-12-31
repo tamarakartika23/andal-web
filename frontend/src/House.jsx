@@ -4,7 +4,7 @@ import { date, number, usd } from "./format.js";
 import { Job, Quote, RunStatus, useEc } from "./Hoq.jsx";
 import { percent as share, range, StageBar, VERDICTS } from "./Evaluation.jsx";
 import KeyForm from "./KeyForm.jsx";
-import { Alert, PageHead, useData } from "./ui.jsx";
+import { Alert, PageHead, useData, Versions } from "./ui.jsx";
 
 const percent = (value, digits = 0) => (value == null ? "–" : number(value * 100, digits) + "%");
 const RELATED = ["9", "3", "1"];
@@ -21,23 +21,25 @@ export function useHouse(run) {
   const [tick, setTick] = useState(0);
   const id = ec.current?.module_run_id;
   const base = ec.current ? `/hoq/analysis/${ec.current.analysis_id}/hoq/${id}` : null;
-  const query = picked[id] ? `?mapping=${picked[id]}` : "";
+  const view = picked[id] ?? {}; // {mapping, automatic}
+  const query = `?mapping=${view.mapping ?? ""}&roof=${view.automatic ? "otomatis" : ""}`;
   const job = ec.hoq.state?.job;
   const { data, error } = useData(base && base + query, `${tick} ${job?.status} ${job?.module}`);
   const maps = data?.steps.mapping?.runs.filter((m) => m.status === "done") ?? [];
-  const chooser = (
+  const parents = Object.fromEntries(maps.map((m) => [m.module_run_id, m.parent]));
+  const rootOf = (m) => (parents[m] ? rootOf(parents[m]) : m);
+  const root = data?.mapping_run && rootOf(data.mapping_run);
+  const newest = (of) => maps.find((m) => rootOf(m.module_run_id) === of)?.module_run_id;
+  const use = (value) => { picked[id] = value; setTick((n) => n + 1); };
+  const originals = maps.filter((m) => !m.parent);
+  const has = Boolean(root) && (newest(root) !== root || data.roof_corrected);
+  const chooser = ec.current && (
     <>
-      {ec.chooser}
-      {maps.length > 1 && (
-        <label className="row">Mapping
-          <select value={data.mapping_run} onChange={(e) => { picked[id] = e.target.value; setTick(tick + 1); }}>
-            {maps.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {Object.values(m.models).join(", ")}{m.parent && " · terkoreksi"}</option>)}
-          </select>
-        </label>
-      )}
+      {originals.length > 1 && <label className="row">Mapping<select value={root} onChange={(e) => use({ mapping: newest(e.target.value) })}>{originals.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {[...new Set(Object.values(m.models))].join(", ")}</option>)}</select></label>}
+      {root && <Versions corrected={has && !view.automatic} has={has} choose={(corrected) => use({ mapping: corrected ? newest(root) : root, automatic: !corrected })} />}
     </>
   );
-  return { ec, base, query, data, error: ec.error || error, chooser, job, choose: (m) => { picked[id] = m; }, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
+  return { ec, base, query, data, error: ec.error || error, chooser, job, choose: (m) => { picked[id] = { mapping: m }; }, showNewest: () => { delete picked[id]; setTick((n) => n + 1); }, reload: () => setTick((n) => n + 1) };
 }
 
 export const NoEc = ({ run }) => <section className="card"><p className="muted">Hasil EC ini kosong, jadi tidak ada yang dapat dipetakan. <a href={`#/run/${run.id}/dokumen`}>Tambah dokumen</a></p></section>;
@@ -82,7 +84,7 @@ function ModulePage({ run, status, setStatus, module, title, intro, stepTitle, t
           <Job job={job} except={module} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})} />
           <RunStatus module={module} job={job} last={shown ?? step?.runs[0]} disabled={busy} cancel={() => send(`/hoq/run/${run.id}/cancel`, {})}>
             <p className="row">
-              <a className="button primary" href={`#/run/${run.id}/${module === "mapping" ? "matriks" : "korelasi"}`}>Baca dan periksa hasil</a>
+              <a className="button primary" href={`#/run/${run.id}/${module === "mapping" ? "joint" : "korelasi"}`}>Baca dan periksa hasil</a>
             </p>
           </RunStatus>
           <Step data={data} status={status} disabled={busy || running || !data.documents_here} module={module} step={step} done={done} title={stepTitle} text={step ? text(data) : waiting}
@@ -179,7 +181,7 @@ export function House({ run }) {
                 {data.pairs && <a download href={file("atap.csv")}>CSV atap</a>}<a download href={file("prioritas_teknis.csv")}>CSV prioritas</a>
               </p>
             </div>
-            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/matriks`}>Periksa</a></p>}
+            {data.unreviewed_zero > 0 && <p className="notice warn"><strong>Peringkat sementara:</strong> {number(data.unreviewed_zero)} usulan 0 dari AI (0*) belum diperiksa. Usulan itu dari penalaran, bukan dokumen. <a href={`#/run/${run.id}/joint`}>Periksa</a></p>}
             {human > 0 && <p className="notice warn">{number(human)} sel dikoreksi manusia, ditandai M. Klik selnya untuk melihat jawaban AI semula dan alasannya.</p>}
             {!data.pairs && <p className="notice warn">Atap belum dinilai. <a href={`#/run/${run.id}/atap`}>Jalankan atap</a></p>}
             <div className="scroll"><Matrix data={data} open={open} pick={(x) => setOpen(open?.key === x.key ? null : x)} /></div>
@@ -376,8 +378,9 @@ export function Ranking({ data }) {
 
 /* ---------- evaluasi ---------- */
 
-const PARTS = { ec: ["ec", "grup"], hoq: ["skor", "nol", "arah", "atap"] };
-const WHERE = { ec: "ekstraksi_ec", grup: "konsolidasi_ec", skor: "matriks", nol: "matriks", arah: "arah", atap: "korelasi" };
+const PARTS = { ec: ["ec", "grup"], mapping: ["skor", "nol", "arah"], roof: ["atap"] };
+const PART_TITLE = { ec: "Evaluasi EC", mapping: "Evaluasi mapping", roof: "Evaluasi roof" };
+const WHERE = { ec: "ekstraksi_ec", grup: "konsolidasi_ec", skor: "joint", nol: "joint", arah: "joint", atap: "korelasi" };
 
 /** Ringkasan pemeriksaan satu bagian besar: EC atau HoQ. Penilaiannya sendiri dilakukan di halaman tahapnya. */
 function Summary({ run, part }) {
@@ -391,7 +394,7 @@ function Summary({ run, part }) {
   const link = (k) => `#/run/${run.id}/${WHERE[k]}`;
   return (
     <>
-      <PageHead label={part.toUpperCase()} title={part === "ec" ? "Evaluasi EC" : "Evaluasi HoQ"} intro="Ringkasan saja. Penilaiannya dilakukan langsung di halaman setiap tahap.">
+      <PageHead label={part.toUpperCase()} title={PART_TITLE[part]} intro="Ringkasan saja. Penilaiannya dilakukan langsung di halaman setiap tahap.">
         {chooser}
         {data?.any && <a className="button primary" download href={fileUrl(`${path}/excel${query}`)}>↓ Excel evaluasi</a>}
       </PageHead>
@@ -412,8 +415,8 @@ function Summary({ run, part }) {
             {sections.map(([key, s]) => <div key={key}><StageBar label={s.label} stage={s} />{key === "ec" && <p className="muted small">{number(data.finished)} dari {number(s.total)} EC selesai diperiksa.</p>}{s.ok + s.no + s.hm === 0 && <p className="muted small">Belum ditandai. <a href={link(key)}>Periksa</a></p>}{s.carried > 0 && <p className="muted small">{number(s.carried)} tanda terbawa dari pemeriksaan sebelumnya dan tidak dihitung lagi.</p>}</div>)}
             <p className="key">{VERDICTS.map(([v, label]) => <span key={v}><i className={v} />{label}</span>)}</p>
           </section>
-          <div className={part === "hoq" ? "split" : ""}>
-            {part === "hoq" && <section className="card">
+          <div className={part === "mapping" ? "split" : ""}>
+            {part === "mapping" && <section className="card">
               <h2>Skor menurut dokumen: AI dan manusia</h2>
               <p className="muted small">Baris = skor AI, kolom = skor manusia. Hijau berarti sama.</p>
               <div className="scroll">
@@ -437,4 +440,5 @@ function Summary({ run, part }) {
 }
 
 export const EcEvaluation = ({ run }) => <Summary run={run} part="ec" />;
-export const HouseEvaluation = ({ run }) => <Summary run={run} part="hoq" />;
+export const MapEvaluation = ({ run }) => <Summary run={run} part="mapping" />;
+export const RoofEvaluation = ({ run }) => <Summary run={run} part="roof" />;

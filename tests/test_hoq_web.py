@@ -219,6 +219,8 @@ class WebTest(unittest.TestCase):
         self.post(f"{a}/review/{y['roof_run']}/corrected")
         z = self.get(f"{a}/hoq/{e}")
         self.assertEqual((z["mapping_run"], pair(z)["technical_correlation"], pair(z)["human"]["before"]), (new, "-", "+"))
+        auto = self.get(f"{a}/hoq/{e}?roof=otomatis")      # sakelar Automatic
+        self.assertEqual((z["roof_corrected"], pair(auto)["technical_correlation"]), (True, "+"))
         self.assertEqual(self.web.get(f"/api/hoq{a}/hoq/{e}/figure.png").status_code, 200)
 
         v = self.get(f"{a}/evaluation/{e}")

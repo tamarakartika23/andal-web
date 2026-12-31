@@ -3,7 +3,7 @@ import { fileUrl, get, post, upload } from "./api.js";
 import { date, number, usd } from "./format.js";
 import KeyForm from "./KeyForm.jsx";
 import { Stages } from "./Prompts.jsx";
-import { Alert, DataTable, PageHead, useData } from "./ui.jsx";
+import { Alert, DataTable, PageHead, useData, Versions } from "./ui.jsx";
 
 const TYPES = [
   ["journal_article", "Artikel jurnal"], ["systematic_review", "Tinjauan sistematis"], ["thesis", "Tesis atau disertasi"], ["technical_report", "Laporan uji"],
@@ -373,12 +373,18 @@ export function useEc(run) {
   const current = done.find((m) => m.module_run_id === picked[run.id]) ?? done[0];
   const base = current ? `/hoq/analysis/${current.analysis_id}/ec/${current.module_run_id}` : null;
   const log = current ? `/hoq/analysis/${current.analysis_id}/run/${current.module_run_id}` : null;
-  const chooser = done.length > 1 && (
-    <label className="row">Hasil
-      <select value={current.module_run_id} onChange={(e) => { remember(run.id, e.target.value); redraw((n) => n + 1); }}>
-        {done.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {m.counts.master_ec} EC{m.parent && " · terkoreksi"}</option>)}
-      </select>
-    </label>
+  // Satu keluarga = jawaban AI asli dan semua versi terkoreksinya
+  const parents = Object.fromEntries(done.map((m) => [m.module_run_id, m.parent]));
+  const rootOf = (id) => (parents[id] ? rootOf(parents[id]) : id);
+  const root = current && rootOf(current.module_run_id);
+  const newest = (of) => done.find((m) => rootOf(m.module_run_id) === of)?.module_run_id;
+  const use = (id) => { remember(run.id, id); redraw((n) => n + 1); };
+  const originals = done.filter((m) => !m.parent);
+  const chooser = current && (
+    <>
+      {originals.length > 1 && <label className="row">Hasil<select value={root} onChange={(e) => use(newest(e.target.value))}>{originals.map((m) => <option key={m.module_run_id} value={m.module_run_id}>{date(m.created)} · {m.counts.master_ec} EC</option>)}</select></label>}
+      <Versions corrected={Boolean(current.parent)} has={newest(root) !== root} choose={(corrected) => use(corrected ? newest(root) : root)} />
+    </>
   );
   const none = hoq.state && !current && <section className="card"><p className="muted">Belum ada hasil EC. <a href={`#/run/${run.id}/ec`}>Jalankan EC Discovery</a></p></section>;
   return { hoq, current, base, log, chooser, error: hoq.error, none: run.status !== "done" ? <NotYet /> : none };
