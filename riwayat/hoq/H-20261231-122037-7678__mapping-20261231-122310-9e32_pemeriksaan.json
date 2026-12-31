@@ -1,0 +1,97 @@
+{
+ "updated": "2026-12-31T12:47:39.316058+07:00",
+ "marks": {
+  "skor:MP0009_EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "arah:MP0009_EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC02": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "arah:MP0009_EC02": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC03": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "arah:MP0009_EC03": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC04": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC05": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC06": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC07": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0009_EC08": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0011_EC01": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  },
+  "skor:MP0011_EC02": {
+   "v": "ok",
+   "by": {
+    "role": "peneliti",
+    "info": ""
+   }
+  }
+ },
+ "added": []
+}
